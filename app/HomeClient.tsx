@@ -1,4 +1,5 @@
 "use client";
+import { BRAND_NAME } from "@/lib/siteConfig";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import xss from "xss";
 import { fixContentLinkRels } from "@/lib/seoLinks";
@@ -200,7 +201,7 @@ export default function HomeClient({
   topHeroTitle = "Best Firestick Service in UK",
   topHeroSubtitle = "Premium Streaming Solutions for the UK",
   heroTitle = "Premium UK Streaming Service",
-  heroSubtitle = "Firestick4UK provides premium UK streaming services for Firestick and Android Box users.",
+  heroSubtitle = `${BRAND_NAME} provides premium UK streaming services for Firestick and Android Box users.`,
   initialProducts = [],
   initialSlides = [],
   seasonalPromo = null,
@@ -223,7 +224,7 @@ export default function HomeClient({
     primaryText: "Shop Now",
     primaryLink: "/products",
     primaryShow: true,
-    secondaryText: "About Firestick4UK",
+    secondaryText: `About ${BRAND_NAME}`,
     secondaryLink: "/about",
     secondaryShow: true,
   });
@@ -237,7 +238,7 @@ export default function HomeClient({
 
   // Section data from DB — no invented metrics, reviews, or service claims in fallbacks
   const [sec, setSec] = useState<Record<string,any>>({
-    home_hero: { title:"Premium UK Streaming Service", subtitle:"Firestick4UK provides premium UK streaming services for Firestick and Android Box users.", button_text:"Shop Now", button_link:"/products", secondary_button_text:"About Firestick4UK", secondary_button_link:"/about" },
+    home_hero: { title:"Premium UK Streaming Service", subtitle:`${BRAND_NAME} provides premium UK streaming services for Firestick and Android Box users.`, button_text:"Shop Now", button_link:"/products", secondary_button_text:`About ${BRAND_NAME}`, secondary_button_link:"/about" },
     home_features: { title:"Why Choose Us", items:[] },
     home_testimonials: { title:"What Our Customers Say", items:[] },
     home_newsletter: { title:"Stay in the Loop", subtitle:"Get the latest guides, tips and offers", button_text:"Subscribe" },
@@ -302,7 +303,7 @@ export default function HomeClient({
       primaryText: (data.home_hero_btn_text || "").trim() || "Shop Now",
       primaryLink: (data.home_hero_btn_link || "").trim() || "/products",
       primaryShow: data.home_hero_btn_show !== "0",
-      secondaryText: (data.home_hero_btn2_text || "").trim() || "About Firestick4UK",
+      secondaryText: (data.home_hero_btn2_text || "").trim() || `About ${BRAND_NAME}`,
       secondaryLink: (data.home_hero_btn2_link || "").trim() || "/about",
       secondaryShow: data.home_hero_btn2_show !== "0",
     });
@@ -1099,7 +1100,7 @@ export default function HomeClient({
             ) : (
               <div className="reviews-empty">
                 <p className="reviews-empty-message">
-                  Have you used Firestick4UK? We&apos;d love to hear about your experience. Genuine customer reviews will be featured here with permission.
+                  Have you used {BRAND_NAME}? We&apos;d love to hear about your experience. Genuine customer reviews will be featured here with permission.
                 </p>
                 <a className="reviews-cta" href="/contact">Share Your Experience</a>
               </div>

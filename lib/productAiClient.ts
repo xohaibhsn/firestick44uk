@@ -4,6 +4,7 @@
  * No DB. No CMS writes. No provider calls. No image generation.
  */
 
+import { BRAND_NAME } from "@/lib/siteConfig";
 import { escapeHtml } from "@/lib/contentHtml";
 import {
   IMAGE_BRIEF_SLOTS,
@@ -390,7 +391,7 @@ export function buildNewProductDraftRequest(
 
   const authoritative: Record<string, unknown> = {
     productKind: input.facts.productKind,
-    brand: "Firestick4UK",
+    brand: BRAND_NAME,
     canonicalName: name,
     productId: null,
     active: true,
@@ -760,7 +761,7 @@ export function buildProductImageBriefRequest(
 
   const authoritative: Record<string, unknown> = {
     productKind: input.facts.productKind,
-    brand: "Firestick4UK",
+    brand: BRAND_NAME,
     canonicalName: name,
     productId,
     active: true,

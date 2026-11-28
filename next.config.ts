@@ -15,6 +15,39 @@ const noStoreHeaders = [
   { key: "Cache-Control", value: "no-store, no-cache, must-revalidate" },
 ];
 
+function wwwToApexRedirects(): Array<{
+  source: string;
+  has: Array<{ type: "host"; value: string }>;
+  destination: string;
+  permanent: boolean;
+}> {
+  const raw = String(process.env.NEXT_PUBLIC_SITE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+  if (!raw) return [];
+  let protocol = "https:";
+  let host = "";
+  try {
+    const u = new URL(raw);
+    protocol = u.protocol;
+    host = u.hostname.toLowerCase();
+  } catch {
+    return [];
+  }
+  if (!host || host === "localhost" || host.endsWith(".localhost")) return [];
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return [];
+  const apex = host.replace(/^www\./, "");
+  if (!apex || apex === "localhost") return [];
+  return [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: `www.${apex}` }],
+      destination: `${protocol}//${apex}/:path*`,
+      permanent: true,
+    },
+  ];
+}
+
 const nextConfig: NextConfig = {
   // Hostinger runs the Next.js standalone server; keep this explicit so local
   // builds match production and postbuild can ship scripts/backup into the tree.
@@ -31,19 +64,7 @@ const nextConfig: NextConfig = {
   },
   compress: true,
   async redirects() {
-    return [
-      {
-        source: "/:path*",
-        has: [
-          {
-            type: "host",
-            value: "www.firestick4uk.com",
-          },
-        ],
-        destination: "https://firestick4uk.com/:path*",
-        permanent: true,
-      },
-    ];
+    return [...wwwToApexRedirects()];
   },
   async rewrites() {
     return [

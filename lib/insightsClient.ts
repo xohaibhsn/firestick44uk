@@ -11,6 +11,7 @@ import {
   isCmsPreviewFrame,
   isCmsPreviewFrameFromWindow,
 } from "./cmsPreview";
+import { STORAGE_PREFIX } from "@/lib/siteConfig";
 import { readTrackingConsent } from "./trackingConsent";
 
 /** Query keys that strip when the lower-cased key CONTAINS the token. */
@@ -104,10 +105,11 @@ export function isInsightsExcludedPath(path: string): boolean {
   );
 }
 
-export const INSIGHTS_VISITOR_KEY = "firestick_insights_vid_v1";
-export const INSIGHTS_SESSION_KEY = "firestick_insights_sid_v1";
+export const INSIGHTS_VISITOR_KEY = STORAGE_PREFIX + "insights_vid_v1";
+export const INSIGHTS_SESSION_KEY = STORAGE_PREFIX + "insights_sid_v1";
 /** Admin-browser opt-out (localStorage). When "1", client sends no insights-collect requests. */
-export const INSIGHTS_OPTOUT_KEY = "firestick_insights_optout_v1";
+export const INSIGHTS_OPTOUT_KEY = STORAGE_PREFIX + "insights_optout_v1";
+const CART_STORAGE_KEY = STORAGE_PREFIX + "cart";
 export const INSIGHTS_COLLECT_PATH = "/api/insights-collect";
 
 export const INSIGHTS_VISITOR_TTL_MS = 180 * 24 * 60 * 60 * 1000;
@@ -1152,7 +1154,7 @@ export function createInsightsController(hooks: InsightsRuntimeHooks): InsightsC
 
     if (lastPath === "/cart" || lastPath.startsWith("/cart/")) {
       try {
-        const snap = readCartSnapshot(hooks.localStorage.getItem("firestick_cart"));
+        const snap = readCartSnapshot(hooks.localStorage.getItem(CART_STORAGE_KEY));
         if (snap) {
           enqueue({
             t: "cart_view",

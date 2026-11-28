@@ -394,7 +394,7 @@ function writes(calls) {
   ok("bank_valid_local_200", res.statusCode === 200 && res.body?.success === true);
   ok("bank_valid_local_stored", lastOrderReceipt === localPath);
 
-  const cloudPath = `https://res.cloudinary.com/any/image/upload/firestick4uk/receipts/${"b".repeat(
+  const cloudPath = `https://res.cloudinary.com/any/image/upload/site/receipts/${"b".repeat(
     32
   )}.jpg`;
   res = await invokeOrders(orderBody({ payment_method: "cod", receipt_path: cloudPath }));

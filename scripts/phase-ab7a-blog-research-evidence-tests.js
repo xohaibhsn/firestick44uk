@@ -7,6 +7,8 @@ const path = require("path");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
+if (!process.env.NEXT_PUBLIC_SITE_URL) process.env.NEXT_PUBLIC_SITE_URL = "https://store.test";
+if (!process.env.NEXT_PUBLIC_BRAND_NAME) process.env.NEXT_PUBLIC_BRAND_NAME = "Store";
 let passed = 0;
 let failed = 0;
 
@@ -190,21 +192,21 @@ ok("E_one_source_missing", failedWith(evaluate(oneSource), "INSUFFICIENT_SOURCES
 
 // F/G. External source policy.
 const selfOnly = makeBundle();
-selfOnly.output.sources[0].url = "https://firestick4uk.com/blog/one";
-selfOnly.output.sources[1].url = "https://www.firestick4uk.com/blog/two";
+selfOnly.output.sources[0].url = "https://store.test/blog/one";
+selfOnly.output.sources[1].url = "https://www.store.test/blog/two";
 selfOnly.grounding.groundedUrls = selfOnly.output.sources.map((source) => source.url);
 ok("F_self_site_only_rejected", failedWith(evaluate(selfOnly), "NO_EXTERNAL_SOURCE"));
 
 const subdomainOnly = makeBundle();
-subdomainOnly.output.sources[0].url = "https://firestick4uk.com/blog/one";
-subdomainOnly.output.sources[1].url = "https://support.firestick4uk.com/article/two";
+subdomainOnly.output.sources[0].url = "https://store.test/blog/one";
+subdomainOnly.output.sources[1].url = "https://support.store.test/article/two";
 subdomainOnly.grounding.groundedUrls = subdomainOnly.output.sources.map(
   (source) => source.url
 );
 ok("F_own_subdomains_not_external", failedWith(evaluate(subdomainOnly), "NO_EXTERNAL_SOURCE"));
 
 const mixedSources = makeBundle();
-mixedSources.output.sources[0].url = "https://firestick4uk.com/blog/one";
+mixedSources.output.sources[0].url = "https://store.test/blog/one";
 mixedSources.grounding.groundedUrls = mixedSources.output.sources.map(
   (source) => source.url
 );
@@ -262,7 +264,7 @@ const validUrls = [
   ["https://Example.com/page", "https://example.com/page"],
   ["https://example.com/page?x=1", "https://example.com/page?x=1"],
   ["https://example.com/page#section", "https://example.com/page"],
-  ["https://firestick4uk.com/blog/example", "https://firestick4uk.com/blog/example"],
+  ["https://store.test/blog/example", "https://store.test/blog/example"],
   ["https://example.com:443/page", "https://example.com/page"],
 ];
 for (const [raw, expected] of validUrls) {
@@ -503,7 +505,10 @@ ok(
 ok(
   "AF_only_ab3_bounds_imported",
   /from\s+["']@\/lib\/blogOpportunityEngine["']/.test(evidenceSource) &&
-    !/from\s+["']@\/lib\/(?!blogOpportunityEngine)[^"']+["']/.test(evidenceSource)
+    /from\s+["']@\/lib\/siteConfig["']/.test(evidenceSource) &&
+    !/from\s+["']@\/lib\/(?!blogOpportunityEngine|siteConfig)[^"']+["']/.test(
+      evidenceSource
+    )
 );
 ok("AF_no_db", !/from\s+["'][^"']*(?:db|mysql)[^"']*["']/.test(evidenceSource));
 ok("AF_no_fetch_http", !/\bfetch\s*\(|from\s+["']https?:/.test(evidenceSource));

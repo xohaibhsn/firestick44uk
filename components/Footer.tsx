@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_NAME, BRAND_UPPER } from "@/lib/siteConfig";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { openTrackingPreferences } from "@/lib/trackingConsent";
 
@@ -10,8 +11,8 @@ export default function Footer({
   showSeasonalOffersLink?: boolean;
 } = {}) {
   const { t } = useSiteContent();
-  const logo = t("footer_logo_text", t("site_title", "FIRESTICK4UK")).toUpperCase();
-  const copy = t("footer_text", "© 2026 Firestick4UK. All rights reserved.");
+  const logo = t("footer_logo_text", t("site_title", `${BRAND_UPPER}`)).toUpperCase();
+  const copy = t("footer_text", `© 2026 ${BRAND_NAME}. All rights reserved.`);
   const tagline = t("footer_tagline", "");
   const fb = t("social_facebook", "");
   const ig = t("social_instagram", "");

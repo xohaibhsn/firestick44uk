@@ -10,6 +10,13 @@ const path = require("path");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
+// HTTPS origin so AB-3 isOnSiteFirestickUrl accepts matcher public URLs.
+if (!process.env.NEXT_PUBLIC_SITE_URL) {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://store.test";
+}
+if (!process.env.NEXT_PUBLIC_BRAND_NAME) {
+  process.env.NEXT_PUBLIC_BRAND_NAME = "Store";
+}
 let passed = 0;
 let failed = 0;
 

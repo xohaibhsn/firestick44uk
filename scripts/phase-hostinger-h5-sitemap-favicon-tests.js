@@ -208,7 +208,7 @@ ok(
 );
 ok(
   "favicon_fallback_safe",
-  /FAVICON_FALLBACK_URL\s*=\s*["']https:\/\/firestick4uk\.com\/og-default\.png["']/.test(
+  /FAVICON_FALLBACK_URL\s*=\s*absoluteUrl\(\s*["']\/og-default\.png["']\s*\)/.test(
     faviconLib
   ) &&
     !/og-default\.jpg/.test(faviconLib) &&

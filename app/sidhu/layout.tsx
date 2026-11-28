@@ -1,7 +1,8 @@
+import { absoluteUrl, BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin — Firestick4UK",
+  title: `Admin — ${BRAND_NAME}`,
   robots: {
     index: false,
     follow: false,
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://firestick4uk.com/sidhu",
+    canonical: absoluteUrl("/sidhu"),
   },
 };
 

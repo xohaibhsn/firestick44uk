@@ -9,6 +9,7 @@ import {
   type MediaLibraryPurpose,
 } from "@/lib/mediaLibrary";
 import type { AdminRoleName } from "@/lib/adminPermissions";
+import { MEDIA_FOLDER_PREFIX } from "@/lib/siteConfig";
 
 type MediaAsset = {
   id: number;
@@ -64,12 +65,12 @@ const PURPOSE_LABELS: Record<string, string> = {
 };
 
 const PURPOSE_FOLDERS: Record<string, string> = {
-  blog: "firestick4uk/blog",
-  products: "firestick4uk/products",
-  logo: "firestick4uk/logo",
-  og: "firestick4uk/og",
-  whatsapp: "firestick4uk/whatsapp-icon",
-  hero: "firestick4uk/hero-slides",
+  blog: `${MEDIA_FOLDER_PREFIX}/blog`,
+  products: `${MEDIA_FOLDER_PREFIX}/products`,
+  logo: `${MEDIA_FOLDER_PREFIX}/logo`,
+  og: `${MEDIA_FOLDER_PREFIX}/og`,
+  whatsapp: `${MEDIA_FOLDER_PREFIX}/whatsapp-icon`,
+  hero: `${MEDIA_FOLDER_PREFIX}/hero-slides`,
 };
 
 function Thumb({ url, alt }: { url: string; alt: string }) {

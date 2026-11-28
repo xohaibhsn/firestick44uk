@@ -78,7 +78,7 @@ ok(
 
 function emptySitemapDynamicData() {
   return {
-    subscriptionUrl: "https://firestick4uk.com/iptv-subscriptions-uk",
+    subscriptionUrl: "http://localhost:3000/iptv-subscriptions-uk",
     products: [],
     posts: [],
   };
@@ -142,7 +142,7 @@ ok("invalid_Date_toISOString_throws_RangeError", threw);
       throw new Error("cache boom");
     },
     async () => ({
-      subscriptionUrl: "https://firestick4uk.com/iptv-subscriptions-uk",
+      subscriptionUrl: "http://localhost:3000/iptv-subscriptions-uk",
       products: [{ slug: "firestick-4k", lastModified: "2024-01-02T03:04:05.000Z" }],
       posts: [],
     })
@@ -170,7 +170,7 @@ ok("invalid_Date_toISOString_throws_RangeError", threw);
   ok(
     "empty_helper_shape",
     emptySitemapDynamicData().subscriptionUrl ===
-      "https://firestick4uk.com/iptv-subscriptions-uk"
+      "http://localhost:3000/iptv-subscriptions-uk"
   );
 
   // Static URL inventory still present in route source.

@@ -37,10 +37,24 @@ function loadTsModule(rel) {
       esModuleInterop: true,
     },
   });
-  const sandbox = { exports: {}, require };
+  const localRequire = (id) => {
+    if (id.startsWith("@/")) {
+      const mapped = path.join(ROOT, id.slice(2));
+      for (const c of [mapped, mapped + ".ts", mapped + ".js"]) {
+        if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+          if (c.endsWith(".ts")) {
+            return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+          }
+          return require(c);
+        }
+      }
+    }
+    return require(id);
+  };
+  const sandbox = { exports: {} };
   const fn = new Function("exports", "module", "require", outputText);
   const mod = { exports: sandbox.exports };
-  fn(mod.exports, mod, require);
+  fn(mod.exports, mod, localRequire);
   return mod.exports;
 }
 
@@ -91,8 +105,8 @@ ok(
 ok("norm_lower", normalizeInternalPathname("/BLOG", "source").ok && normalizeInternalPathname("/BLOG", "source").path === "/blog");
 
 ok("reject_root", !normalizeInternalPathname("/", "source").ok);
-ok("reject_abs", !normalizeInternalPathname("https://firestick4uk.com/blog", "source").ok);
-ok("reject_www", !normalizeInternalPathname("https://www.firestick4uk.com/blog", "source").ok);
+ok("reject_abs", !normalizeInternalPathname("http://localhost:3000/blog", "source").ok);
+ok("reject_www", !normalizeInternalPathname("https://www.localhost/blog", "source").ok);
 ok("reject_query", !normalizeInternalPathname("/blog?x=1", "source").ok);
 ok("reject_hash", !normalizeInternalPathname("/blog#section", "source").ok);
 ok("reject_proto_rel", !normalizeInternalPathname("//evil.com/x", "source").ok);
@@ -330,7 +344,7 @@ ok("b1_no_middleware_file", !exists("middleware.ts"));
 ok("product_page_untouched_rm", !/resolveRmA|urlRedirects|__rmA/.test(productPage));
 ok("blog_page_untouched_rm", !/resolveRmA|urlRedirects|__rmA/.test(blogPage));
 ok("subscription_page_untouched_rm", !/resolveRmA|urlRedirects|__rmA/.test(subPage));
-ok("www_rule_unchanged", /www\.firestick4uk\.com/.test(nextConfig) && /async redirects\(/.test(nextConfig));
+ok("www_rule_unchanged", /wwwToApexRedirects|NEXT_PUBLIC_SITE_URL/.test(nextConfig) && /async redirects\(/.test(nextConfig));
 ok(
   "product8_untouched",
   /world-cup-offer-3-years/.test(legacy) && /3-years-season-pass/.test(legacy) && /PRODUCT8_LEGACY_SLUG_REDIRECTS/.test(legacy)

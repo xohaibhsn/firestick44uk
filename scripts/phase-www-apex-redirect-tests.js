@@ -1,5 +1,6 @@
 /**
  * WWW → apex permanent host redirect (next.config redirects).
+ * Asserts next.config derives www→apex from NEXT_PUBLIC_SITE_URL via wwwToApexRedirects().
  */
 const fs = require("fs");
 const path = require("path");
@@ -22,13 +23,18 @@ const nextConfig = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
 
 ok("redirects_fn_present", /async redirects\(\)/.test(nextConfig));
 ok(
-  "host_condition_www_only",
-  /type:\s*["']host["']/.test(nextConfig) &&
-    /value:\s*["']www\.firestick4uk\.com["']/.test(nextConfig)
+  "www_to_apex_helper",
+  /function wwwToApexRedirects\s*\(/.test(nextConfig) &&
+    /NEXT_PUBLIC_SITE_URL/.test(nextConfig)
 );
 ok(
-  "destination_apex_path",
-  /destination:\s*["']https:\/\/firestick4uk\.com\/:path\*["']/.test(nextConfig)
+  "host_condition_www_dynamic",
+  /type:\s*["']host["']/.test(nextConfig) &&
+    /value:\s*`www\.\$\{apex\}`/.test(nextConfig)
+);
+ok(
+  "destination_apex_path_dynamic",
+  /destination:\s*`\$\{protocol\}\/\/\$\{apex\}\/:path\*`/.test(nextConfig)
 );
 ok("permanent_true", /permanent:\s*true/.test(nextConfig));
 ok(
@@ -36,8 +42,13 @@ ok(
   /source:\s*["']\/:path\*["']/.test(nextConfig)
 );
 ok(
-  "no_apex_host_match",
-  !/value:\s*["']firestick4uk\.com["']/.test(nextConfig)
+  "skips_localhost",
+  /host === ["']localhost["']/.test(nextConfig) ||
+    /endsWith\(["']\.localhost["']\)/.test(nextConfig)
+);
+ok(
+  "empty_site_url_returns_empty",
+  /if \(!raw\) return \[\]/.test(nextConfig)
 );
 ok(
   "headers_rewrites_preserved",
@@ -56,6 +67,10 @@ ok(
   !/world-cup-offer-3-years/.test(nextConfig) &&
     !/3-years-season-pass/.test(nextConfig) &&
     !/2-years-subscription/.test(nextConfig)
+);
+ok(
+  "no_hardcoded_legacy_www_host",
+  !/www\.firestick4uk\.com/.test(nextConfig)
 );
 
 console.log(`\nwww-apex-host-redirect: ${passed} passed, ${failed} failed`);

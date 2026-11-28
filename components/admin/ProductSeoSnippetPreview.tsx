@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_NAME, SITE_HOST } from "@/lib/siteConfig";
 import { buildProductSeoSnippetPreview } from "@/lib/productAdminSeoSnippet";
 
 export { buildProductSeoSnippetPreview };
@@ -15,9 +16,9 @@ type Props = {
 /**
  * Google-style SERP snippet preview.
  * Fallback rules match the editor placeholders / API save behaviour:
- * - title: seo_title or name (placeholder also shows "| Firestick4UK" advisory)
+ * - title: seo_title or name (placeholder also shows `| ${BRAND_NAME}` advisory)
  * - description: meta_description or short_description
- * - URL: firestick4uk.com/products/{slug}
+ * - URL: ${SITE_HOST}/products/{slug}
  */
 export default function ProductSeoSnippetPreview({
   name,

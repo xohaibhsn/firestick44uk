@@ -79,7 +79,14 @@ const legacy = read("lib/productLegacyRedirects.ts");
 const rt = loadTsModule("lib/urlRedirectRuntime.ts");
 
 ok("experimental_globalNotFound", /globalNotFound:\s*true/.test(nextConfig));
-ok("www_redirect_intact", /www\.firestick4uk\.com/.test(nextConfig) && /async redirects\(/.test(nextConfig));
+ok(
+  "www_redirect_intact",
+  /function wwwToApexRedirects\s*\(/.test(nextConfig) &&
+    /NEXT_PUBLIC_SITE_URL/.test(nextConfig) &&
+    /value:\s*`www\.\$\{apex\}`/.test(nextConfig) &&
+    /async redirects\(/.test(nextConfig) &&
+    !/www\.firestick4uk\.com/.test(nextConfig)
+);
 
 ok("proxy_exists", exists("proxy.ts"));
 ok("proxy_no_mysql", !/mysql|createPool|from ["']@\/lib\/db/.test(proxy));

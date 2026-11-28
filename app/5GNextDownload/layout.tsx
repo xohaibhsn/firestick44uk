@@ -1,7 +1,8 @@
+import { absoluteUrl, BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "5G Next VPN Download — Firestick4UK",
+  title: `5G Next VPN Download — ${BRAND_NAME}`,
   description:
     "Download the 5G Next VPN APK for Firestick and Android devices.",
   robots: {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://firestick4uk.com/5GNextDownload",
+    canonical: absoluteUrl("/5GNextDownload"),
   },
 };
 

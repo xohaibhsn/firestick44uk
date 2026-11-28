@@ -47,6 +47,25 @@ function loadTs(rel, stubs = {}) {
   const orig = m.require.bind(m);
   m.require = (id) => {
     if (Object.prototype.hasOwnProperty.call(stubs, id)) return stubs[id];
+    if (id.startsWith("@/")) {
+      const mapped = path.join(ROOT, id.slice(2));
+      for (const candidate of [
+        mapped,
+        mapped + ".ts",
+        mapped + ".tsx",
+        mapped + ".js",
+      ]) {
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+          if (candidate.endsWith(".ts") || candidate.endsWith(".tsx")) {
+            return loadTs(
+              path.relative(ROOT, candidate).replace(/\\/g, "/"),
+              stubs
+            );
+          }
+          return orig(candidate);
+        }
+      }
+    }
     if (id.startsWith("./") || id.startsWith("../")) {
       const base = path.normalize(path.join(path.dirname(abs), id));
       for (const candidate of [base + ".ts", base + ".tsx", base + ".js"]) {

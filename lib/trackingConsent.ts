@@ -1,13 +1,23 @@
 /** Client-side tracking preference model (no identity, no DB). */
 
-export const TRACKING_CONSENT_STORAGE_KEY = "firestick_tracking_consent_v1";
-export const TRACKING_CONSENT_VERSION = 2;
-export const TRACKING_OPEN_PREFERENCES_EVENT = "firestick:open-tracking-preferences";
-/** Fired after a preference is written to localStorage (same-tab listeners). */
-export const TRACKING_CONSENT_CHANGED_EVENT = "firestick:tracking-consent-changed";
+import {
+  GA4_ID,
+  GOOGLE_ADS_ID as SITE_GOOGLE_ADS_ID,
+  STORAGE_PREFIX,
+} from "@/lib/siteConfig";
 
-export const GA_MEASUREMENT_ID = "G-055GHH06KD";
-export const GOOGLE_ADS_ID = "AW-18404353244";
+export const TRACKING_CONSENT_STORAGE_KEY =
+  STORAGE_PREFIX + "tracking_consent_v1";
+export const TRACKING_CONSENT_VERSION = 2;
+export const TRACKING_OPEN_PREFERENCES_EVENT = "phx:open-tracking-preferences";
+/** Fired after a preference is written to localStorage (same-tab listeners). */
+export const TRACKING_CONSENT_CHANGED_EVENT = "phx:tracking-consent-changed";
+
+export const GA_MEASUREMENT_ID = GA4_ID;
+export const GOOGLE_ADS_ID = SITE_GOOGLE_ADS_ID;
+
+/** Cart localStorage key — shared with cartContext / insights. */
+export const CART_STORAGE_KEY = STORAGE_PREFIX + "cart";
 
 export type TrackingConsentPreference = {
   version: typeof TRACKING_CONSENT_VERSION;
@@ -85,8 +95,8 @@ export function anyOptionalTrackingGranted(
 }
 
 /**
- * GA4 / gtag first-party cookie names used with G-055GHH06KD.
- * Does not match unrelated names that merely contain "ga".
+ * GA4 / gtag first-party cookie names.
+ * // legacy-note: previously tied to a hardcoded GA4 property id
  */
 export function isGoogleAnalyticsCookieName(name: string): boolean {
   const n = String(name || "");
@@ -116,7 +126,7 @@ export function selectGoogleTrackingCookiesToClear(
     if (!name || seen.has(name)) continue;
     if (
       name === TRACKING_CONSENT_STORAGE_KEY ||
-      name === "firestick_cart" ||
+      name === CART_STORAGE_KEY ||
       name === "orderSuccess" ||
       name.startsWith("admin")
     ) {

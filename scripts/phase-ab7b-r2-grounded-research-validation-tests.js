@@ -7,6 +7,8 @@ const path = require("path");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
+if (!process.env.NEXT_PUBLIC_SITE_URL) process.env.NEXT_PUBLIC_SITE_URL = "https://store.test";
+if (!process.env.NEXT_PUBLIC_BRAND_NAME) process.env.NEXT_PUBLIC_BRAND_NAME = "Store";
 let passed = 0;
 let failed = 0;
 
@@ -272,8 +274,8 @@ async function main() {
   {
     const packet = makeReadyPacket("openai", {
       urls: [
-        "https://firestick4uk.com/blog/one",
-        "https://www.firestick4uk.com/blog/two",
+        "https://store.test/blog/one",
+        "https://www.store.test/blog/two",
       ],
     });
     const { calls, providerCall } = makeProviderCall(async () => ({

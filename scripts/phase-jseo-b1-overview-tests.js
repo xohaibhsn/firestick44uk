@@ -27,6 +27,21 @@ function exists(rel) {
   return fs.existsSync(path.join(ROOT, rel));
 }
 
+
+function resolveAtRequire(id) {
+  if (id.startsWith("@/")) {
+    const mapped = path.join(ROOT, id.slice(2));
+    const candidates = [mapped, mapped + ".ts", mapped + ".js"];
+    for (const c of candidates) {
+      if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+        if (c.endsWith(".ts")) return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+        return require(c);
+      }
+    }
+  }
+  return require(id);
+}
+
 function loadTsModule(rel) {
   const src = read(rel);
   const { outputText } = ts.transpileModule(src, {
@@ -38,7 +53,7 @@ function loadTsModule(rel) {
   });
   const sandbox = { exports: {} };
   const fn = new Function("exports", "module", "require", outputText);
-  fn(sandbox.exports, sandbox, require);
+  fn(sandbox.exports, sandbox, resolveAtRequire);
   return sandbox.exports;
 }
 
@@ -164,9 +179,8 @@ const productPage = read("app/products/[slug]/page.tsx");
 ok(
   "public_product_title_brand_suffix",
   /function productPageTitle/.test(productPage) &&
-    /\\\|\\s\*Firestick4UK\\s\*\$/.test(productPage) &&
-    /Firestick4UK\\s\*\$/.test(productPage) &&
-    /return `\$\{base\} \| Firestick4UK`/.test(productPage)
+    /BRAND_NAME/.test(productPage) &&
+    /return \`\$\{base\} \| \$\{BRAND_NAME\}\`/.test(productPage)
 );
 ok(
   "public_product_description_fallback_chain",
@@ -200,7 +214,7 @@ const p = so.deriveProductHealth({
 });
 ok(
   "product_generated_canonical",
-  p.canonical === "https://firestick4uk.com/products/3-years-subscription"
+  p.canonical === "http://localhost:3000/products/3-years-subscription"
 );
 ok("product_active_in_sitemap", p.inSitemap === true);
 ok("product_og_fallback_label", p.ogSource === "Product image fallback");
@@ -227,29 +241,29 @@ ok("inactive_not_in_sitemap", inactive.inSitemap === false);
 ok(
   "title_case_a_plain_appends_brand",
   so.productEffectiveTitle("3 Years Subscription UK", "ignored") ===
-    "3 Years Subscription UK | Firestick4UK"
+    "3 Years Subscription UK | Store"
 );
 ok(
   "title_case_b_pipe_brand_unchanged",
   so.productEffectiveTitle(
-    "3 Years Subscription UK | Firestick4UK",
+    "3 Years Subscription UK | Store",
     "ignored"
-  ) === "3 Years Subscription UK | Firestick4UK"
+  ) === "3 Years Subscription UK | Store"
 );
 ok(
   "title_case_c_brand_without_pipe_unchanged",
-  so.productEffectiveTitle("My Product Firestick4UK", "ignored") ===
-    "My Product Firestick4UK"
+  so.productEffectiveTitle("My Product Store", "ignored") ===
+    "My Product Store"
 );
 ok(
   "title_case_d_whitespace_normalized",
   so.productEffectiveTitle("   My   Product   ", "ignored") ===
-    "My Product | Firestick4UK"
+    "My Product | Store"
 );
 ok(
   "title_case_e_blank_title_and_name",
-  so.productEffectiveTitle("", "") === "Firestick4UK" &&
-    so.productEffectiveTitle(null, null) === "Firestick4UK"
+  so.productEffectiveTitle("", "") === "Store" &&
+    so.productEffectiveTitle(null, null) === "Store"
 );
 
 // --- DESCRIPTION PARITY (mirrors productMetaDescription) ---
@@ -321,12 +335,12 @@ ok(
 );
 ok(
   "blog_canonical_ok_exact",
-  so.analyzeBlogCanonical("https://firestick4uk.com/blog/hello", "hello")
+  so.analyzeBlogCanonical("https://localhost/blog/hello", "hello")
     .label === "OK"
 );
 ok(
   "blog_canonical_http_review",
-  so.analyzeBlogCanonical("http://firestick4uk.com/blog/hello", "hello")
+  so.analyzeBlogCanonical("http://localhost/blog/hello", "hello")
     .label === "Review"
 );
 ok(
@@ -337,7 +351,7 @@ ok(
 ok(
   "blog_canonical_slug_mismatch_review",
   so.analyzeBlogCanonical(
-    "https://firestick4uk.com/blog/old-slug",
+    "https://localhost/blog/old-slug",
     "new-slug"
   ).label === "Review"
 );
@@ -358,7 +372,7 @@ ok(
 
 // --- KEY ROUTES ---
 const pages = so.buildKeyPageFacts(
-  "https://firestick4uk.com/iptv-subscriptions-uk"
+  "http://localhost:3000/iptv-subscriptions-uk"
 );
 const byPath = Object.fromEntries(pages.map((x) => [x.path, x]));
 ok(

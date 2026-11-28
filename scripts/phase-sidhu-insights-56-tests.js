@@ -51,6 +51,20 @@ function loadTsModule(rel, stubs = {}) {
   const sandbox = { exports: {}, module: { exports: {} } };
   const localRequire = (id) => {
     if (Object.prototype.hasOwnProperty.call(stubs, id)) return stubs[id];
+    if (id.startsWith("@/")) {
+      const mapped = path.join(ROOT, id.slice(2));
+      for (const c of [mapped, mapped + ".ts", mapped + ".tsx", mapped + ".js"]) {
+        if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+          if (c.endsWith(".ts") || c.endsWith(".tsx")) {
+            return loadTsModule(
+              path.relative(ROOT, c).replace(/\\/g, "/"),
+              stubs
+            );
+          }
+          return require(c);
+        }
+      }
+    }
     if (id.startsWith(".") || id.startsWith("..")) {
       const base = path.normalize(path.join(path.dirname(path.join(ROOT, rel)), id));
       for (const c of [base + ".ts", base + ".js", path.join(base, "index.ts")]) {

@@ -33,10 +33,34 @@ function loadTsModule(rel) {
       esModuleInterop: true,
     },
   });
-  const sandbox = { exports: {} };
+  const sandbox = { exports: {}, module: { exports: {} } };
+  const localRequire = (id) => {
+    if (id.startsWith("@/")) {
+      const mapped = path.join(ROOT, id.slice(2));
+      for (const c of [mapped, mapped + ".ts", mapped + ".tsx", mapped + ".js"]) {
+        if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+          if (c.endsWith(".ts") || c.endsWith(".tsx")) {
+            return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+          }
+          return require(c);
+        }
+      }
+    }
+    if (id.startsWith("./") || id.startsWith("../")) {
+      const base = path.resolve(path.dirname(path.join(ROOT, rel)), id);
+      for (const c of [base + ".ts", base + ".tsx", base + ".js"]) {
+        if (fs.existsSync(c)) {
+          return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+        }
+      }
+    }
+    return require(id);
+  };
   const fn = new Function("exports", "module", "require", outputText);
-  fn(sandbox.exports, sandbox, require);
-  return sandbox.exports;
+  fn(sandbox.exports, sandbox.module, localRequire);
+  return sandbox.module.exports && Object.keys(sandbox.module.exports).length
+    ? sandbox.module.exports
+    : sandbox.exports;
 }
 
 const sidhu = read("app/sidhu/page.tsx");

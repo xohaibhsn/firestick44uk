@@ -1,4 +1,6 @@
 "use client";
+import { INSIGHTS_OPTOUT_KEY } from "@/lib/insightsClient";
+import { SITE_ORIGIN, BRAND_NAME, BRAND_UPPER, SITE_HOST, MEDIA_FOLDER_PREFIX } from "@/lib/siteConfig";
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from "react";
 import dynamic from "next/dynamic";
 import { toEditorHtml } from "@/lib/contentHtml";
@@ -1190,7 +1192,7 @@ function AdminPageInner() {
           setAdminHintCookie();
           // F6: auto-exclude this admin browser from Insights (localStorage only).
           try {
-            window.localStorage.setItem("firestick_insights_optout_v1", "1");
+            window.localStorage.setItem(INSIGHTS_OPTOUT_KEY, "1");
           } catch {
             /* ignore */
           }
@@ -2039,7 +2041,7 @@ function AdminPageInner() {
     try {
       const base64 = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.onerror = rej; r.readAsDataURL(file); });
       const data = await fetch("/api/upload", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", ...getRoleHeaders() },
-        body: JSON.stringify({ file: base64, name: file.name, folder: "firestick4uk/logo" }),
+        body: JSON.stringify({ file: base64, name: file.name, folder: `${MEDIA_FOLDER_PREFIX}/logo` }),
       }).then(r => r.json());
       if (data.path) {
         setSiteContent(s => ({ ...s, site_logo_url: data.path }));
@@ -2067,7 +2069,7 @@ function AdminPageInner() {
         r.readAsDataURL(file);
       });
       const data = await fetch("/api/upload", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", ...getRoleHeaders() },
-        body: JSON.stringify({ file: base64, name: file.name, folder: "firestick4uk/hero-slides" }),
+        body: JSON.stringify({ file: base64, name: file.name, folder: `${MEDIA_FOLDER_PREFIX}/hero-slides` }),
       }).then((r) => r.json());
       if (data.path) {
         setSiteContent((s) => ({ ...s, [key]: data.path }));
@@ -2091,7 +2093,7 @@ function AdminPageInner() {
     try {
       const base64 = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.onerror = rej; r.readAsDataURL(file); });
       const data = await fetch("/api/upload", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", ...getRoleHeaders() },
-        body: JSON.stringify({ file: base64, name: file.name, folder: "firestick4uk/whatsapp-icon" }),
+        body: JSON.stringify({ file: base64, name: file.name, folder: `${MEDIA_FOLDER_PREFIX}/whatsapp-icon` }),
       }).then(r => r.json());
       if (data.path) {
         const url = `${data.path}${data.path.includes("?") ? "&" : "?"}v=${Date.now()}`;
@@ -2119,7 +2121,7 @@ function AdminPageInner() {
         r.readAsDataURL(file);
       });
       const data = await fetch("/api/upload", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", ...getRoleHeaders() },
-        body: JSON.stringify({ file: base64, name: file.name, folder: "firestick4uk/og" }),
+        body: JSON.stringify({ file: base64, name: file.name, folder: `${MEDIA_FOLDER_PREFIX}/og` }),
       }).then((r) => r.json());
       if (data.path) {
         const url = `${data.path}${data.path.includes("?") ? "&" : "?"}v=${Date.now()}`;
@@ -2674,7 +2676,7 @@ function AdminPageInner() {
         method:"POST",
         credentials:"include",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({file:base64,name:file.name,folder:"firestick4uk/blog"}),
+        body:JSON.stringify({file:base64,name:file.name,folder:`${MEDIA_FOLDER_PREFIX}/blog`}),
       });
       if (r.status === 401) { handleSessionExpired(); return; }
       if (r.status === 403) { showPermError(); return; }
@@ -3416,7 +3418,7 @@ function AdminPageInner() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ file: base64, name: file.name, folder: "firestick4uk/products" }),
+        body: JSON.stringify({ file: base64, name: file.name, folder: `${MEDIA_FOLDER_PREFIX}/products` }),
       }).then(async (r) => {
         if (r.status === 401) { handleSessionExpired(); return {}; }
         if (r.status === 403) { showPermError(); return {}; }
@@ -5183,7 +5185,7 @@ function AdminPageInner() {
         <style>{styles}</style>
         <div className="login-screen">
           <div className="login-box">
-            <div className="login-logo">FIRESTICK4UK</div>
+            <div className="login-logo">{BRAND_UPPER}</div>
             <div className="login-sub">Checking session…</div>
           </div>
         </div>
@@ -5197,7 +5199,7 @@ function AdminPageInner() {
         <style>{styles}</style>
         <div className="login-screen">
           <div className="login-box">
-            <div className="login-logo">FIRESTICK4UK</div>
+            <div className="login-logo">{BRAND_UPPER}</div>
             <div className="login-sub">Admin Panel</div>
             <input className="login-input" type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} onKeyDown={e => e.key==="Enter" && handleLogin()} />
             <input className="login-input" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key==="Enter" && handleLogin()} />
@@ -5686,7 +5688,7 @@ function AdminPageInner() {
             {productModal !== "new" ? (
               <div className="product-editor-permalink" data-testid="product-editor-permalink">
                 <span style={{opacity:0.7}}>Permalink:</span>{" "}
-                <code>firestick4uk.com/products/{editProduct.slug || "product-slug"}</code>
+                <code>${SITE_HOST}/products/{editProduct.slug || "product-slug"}</code>
                 {productModal?.id && can("products.manage") && can("redirects.manage") ? (
                   <button
                     type="button"
@@ -5722,7 +5724,7 @@ function AdminPageInner() {
                 style={productModal !== "new" ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
               />
               <small style={{display:"block",marginTop:4,fontSize:11,color:"rgba(255,255,255,0.35)"}}>
-                URL: firestick4uk.com/products/{editProduct.slug || "product-slug"}
+                URL: ${SITE_HOST}/products/{editProduct.slug || "product-slug"}
               </small>
               {productModal !== "new" && (
                 <small style={{display:"block",marginTop:6,fontSize:11,color:"#EA580C",lineHeight:1.45}}>
@@ -6027,7 +6029,7 @@ function AdminPageInner() {
                 <label style={{display:"flex",justifyContent:"space-between"}}>
                   <span>SEO Title{productHistoryBtn("seo_title","SEO Title")}</span> <span style={{fontSize:11,color:editProduct.seo_title.length>55?"#ff6666":editProduct.seo_title.length>40?"#00c864":"rgba(255,255,255,0.3)"}}>{editProduct.seo_title.length}/60</span>
                 </label>
-                <input placeholder={`Auto: "${editProduct.name || 'Product Name'} | Firestick4UK"`} maxLength={60} value={editProduct.seo_title} onChange={e => setEditProduct({...editProduct,seo_title:e.target.value})} />
+                <input placeholder={`Auto: ${(editProduct.name || 'Product Name')} | ${BRAND_NAME}`} maxLength={60} value={editProduct.seo_title} onChange={e => setEditProduct({...editProduct,seo_title:e.target.value})} />
                 <div className="char-bar" style={{background:"rgba(255,255,255,0.08)",width:"100%"}}><div className="char-bar" style={{width:`${Math.min(100,(editProduct.seo_title.length/60)*100)}%`,background:editProduct.seo_title.length>55?"#ff6666":editProduct.seo_title.length>40?"#00c864":"rgba(139,0,255,0.5)"}} /></div>
               </div>
               <div className="modal-field">
@@ -7066,9 +7068,9 @@ function AdminPageInner() {
               <div className="modal-field"><label>Focus Keyword</label><input placeholder="e.g. firestick uk" value={editBlog.focus_keyword} onChange={e=>setEditBlog(p=>({...p,focus_keyword:e.target.value}))} /></div>
               <div className="modal-field" style={{marginBottom:0}}>
                 <label>Canonical URL</label>
-                <input placeholder={`https://firestick4uk.com/blog/${editBlog.slug||"post-slug"}`} value={editBlog.canonical_url} onChange={e=>setEditBlog(p=>({...p,canonical_url:e.target.value}))} />
+                <input placeholder={`${SITE_ORIGIN}/blog/${editBlog.slug||"post-slug"}`} value={editBlog.canonical_url} onChange={e=>setEditBlog(p=>({...p,canonical_url:e.target.value}))} />
                 <div style={{fontSize:11,color:"rgba(255,255,255,0.3)",marginTop:3}}>
-                  Leave empty to auto-generate from slug. Canonical must use the current Firestick4UK blog URL.
+                  Leave empty to auto-generate from slug. Canonical must use the current {BRAND_NAME} blog URL.
                 </div>
               </div>
             </div>
@@ -7166,7 +7168,7 @@ function AdminPageInner() {
         {/* SIDEBAR */}
         <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
           <div className="sidebar-logo">
-            <div className="sidebar-logo-text">FIRESTICK4UK</div>
+            <div className="sidebar-logo-text">{BRAND_UPPER}</div>
             <div className="sidebar-label">Admin Panel</div>
           </div>
           <AdminSidebarNav
@@ -7186,7 +7188,7 @@ function AdminPageInner() {
             canManageProducts={can("products.manage")}
           />
           <div className="sidebar-footer" style={{padding:"12px 10px"}}>
-            <div style={{fontSize:11,color:"rgba(255,255,255,0.3)",textAlign:"center",letterSpacing:"1px"}}>FIRESTICK4UK ADMIN</div>
+            <div style={{fontSize:11,color:"rgba(255,255,255,0.3)",textAlign:"center",letterSpacing:"1px"}}>{BRAND_UPPER} ADMIN</div>
           </div>
         </aside>
 
@@ -8278,7 +8280,7 @@ function AdminPageInner() {
                             setHeroImgUploading(true);
                             try {
                               const base64=await new Promise<string>((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result as string); r.onerror=rej; r.readAsDataURL(file); });
-                              const data=await fetch("/api/upload",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:base64,name:file.name,folder:"firestick4uk/hero-slides"})}).then(async r=>{
+                              const data=await fetch("/api/upload",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:base64,name:file.name,folder:`${MEDIA_FOLDER_PREFIX}/hero-slides`})}).then(async r=>{
                                 if(r.status===401){handleSessionExpired();return{};}
                                 if(r.status===403){showPermError();return{};}
                                 return r.json();
@@ -8922,7 +8924,7 @@ function AdminPageInner() {
                 fieldCount={6}
                 testId="settings-section-branding"
               >
-                <div className="modal-field"><label>Website Title{settingsHistoryBtn("site_title","Website Title")}</label><input className="modal-field" style={{width:"100%"}} value={siteContent.site_title||""} onChange={e=>setSiteContent(s=>({...s,site_title:e.target.value}))} placeholder="Firestick4UK" /></div>
+                <div className="modal-field"><label>Website Title{settingsHistoryBtn("site_title","Website Title")}</label><input className="modal-field" style={{width:"100%"}} value={siteContent.site_title||""} onChange={e=>setSiteContent(s=>({...s,site_title:e.target.value}))} placeholder={BRAND_NAME} /></div>
                 <div className="modal-field"><label>Website Tagline{settingsHistoryBtn("site_tagline","Website Tagline")}</label><input className="modal-field" style={{width:"100%"}} value={siteContent.site_tagline||""} onChange={e=>setSiteContent(s=>({...s,site_tagline:e.target.value}))} placeholder="Best Firestick Service in UK" /></div>
                 <div className="modal-field">
                   <label style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:12}}>
@@ -9272,7 +9274,7 @@ function AdminPageInner() {
                       style={{width:"100%"}}
                       value={siteContent.contact_whatsapp||siteContent.whatsapp_number||""}
                       onChange={e=>setSiteContent(s=>({...s,contact_whatsapp:e.target.value,whatsapp_number:e.target.value}))}
-                      placeholder="447518787653"
+                      placeholder="WhatsApp number"
                     />
                     <div style={{fontSize:11,color:"#888",marginTop:4}}>(without + sign)</div>
                   </div>
@@ -9283,7 +9285,7 @@ function AdminPageInner() {
                       style={{width:"100%"}}
                       value={siteContent.contact_phone||""}
                       onChange={e=>setSiteContent(s=>({...s,contact_phone:e.target.value}))}
-                      placeholder="+447518787653"
+                      placeholder="Phone number"
                     />
                   </div>
                   <div className="modal-field">
@@ -9293,7 +9295,7 @@ function AdminPageInner() {
                       style={{width:"100%"}}
                       value={siteContent.contact_email||""}
                       onChange={e=>setSiteContent(s=>({...s,contact_email:e.target.value}))}
-                      placeholder="firestick4uk@gmail.com"
+                      placeholder="email@example.com"
                     />
                   </div>
                   <div className="modal-field">
@@ -9303,7 +9305,7 @@ function AdminPageInner() {
                       style={{width:"100%"}}
                       value={siteContent.contact_telegram||""}
                       onChange={e=>setSiteContent(s=>({...s,contact_telegram:e.target.value}))}
-                      placeholder="@firestick44"
+                      placeholder="@handle"
                     />
                   </div>
                   {contentMsg && (
@@ -9517,7 +9519,7 @@ function AdminPageInner() {
                 <div className="modal-field" style={{marginTop:24,paddingTop:20,borderTop:"1px solid #E5E5E5"}}>
                   <label style={{fontWeight:700,fontSize:14,color:"#111"}}>Tracking</label>
                   <div style={{fontSize:11,color:"#888888",marginBottom:12,lineHeight:1.5}}>
-                    Google Ads conversion labels. Paste only the label part after AW-18404353244/. Empty or invalid labels disable that conversion. Fires only after the visitor accepts advertising cookies; never on /sidhu.
+                    Google Ads conversion labels. Paste only the label part after AW-XXXXXXXXXX/. Empty or invalid labels disable that conversion. Fires only after the visitor accepts advertising cookies; never on /sidhu.
                   </div>
                   <div className="modal-field">
                     <label>Ads conversion label — Website order (purchase){settingsHistoryBtn("ads_conv_label_purchase","Ads label (purchase)")}</label>
@@ -9531,7 +9533,7 @@ function AdminPageInner() {
                           ads_conv_label_purchase: e.target.value.trim(),
                         }))
                       }
-                      placeholder="Paste only the label part after AW-18404353244/"
+                      placeholder="Paste only the label part after AW-XXXXXXXXXX/"
                       autoComplete="off"
                       spellCheck={false}
                     />
@@ -9548,7 +9550,7 @@ function AdminPageInner() {
                           ads_conv_label_whatsapp: e.target.value.trim(),
                         }))
                       }
-                      placeholder="Paste only the label part after AW-18404353244/"
+                      placeholder="Paste only the label part after AW-XXXXXXXXXX/"
                       autoComplete="off"
                       spellCheck={false}
                     />
@@ -9896,7 +9898,7 @@ function AdminPageInner() {
                   <div className="section-header" style={{marginBottom:20}}><div className="section-title">🏠 Home Page Content</div></div>
                   <div className="modal-field">
                     <label>Meta Title <CmsUpdatesAfterSaveChip fieldKey="home_meta_title" /> <span style={{fontSize:11,color:(siteContent.home_meta_title||"").length>55?"#ff6666":(siteContent.home_meta_title||"").length>40?"#00c864":"rgba(255,255,255,0.3)"}}>{(siteContent.home_meta_title||"").length}/60</span></label>
-                    <input style={{width:"100%"}} maxLength={60} value={siteContent.home_meta_title||""} onChange={e=>setSiteContent(s=>({...s,home_meta_title:e.target.value}))} placeholder="Firestick4UK — Best Streaming Service UK" />
+                    <input style={{width:"100%"}} maxLength={60} value={siteContent.home_meta_title||""} onChange={e=>setSiteContent(s=>({...s,home_meta_title:e.target.value}))} placeholder={`${BRAND_NAME} — Best Streaming Service UK`} />
                   </div>
                   <div className="modal-field">
                     <label>Meta Description <CmsUpdatesAfterSaveChip fieldKey="home_meta_description" /> <span style={{fontSize:11,color:(siteContent.home_meta_description||"").length>160?"#ff6666":(siteContent.home_meta_description||"").length>120?"#00c864":"rgba(255,255,255,0.3)"}}>{(siteContent.home_meta_description||"").length}/180</span></label>
@@ -9909,7 +9911,7 @@ function AdminPageInner() {
 
                   <div style={{margin:"20px 0 12px",paddingTop:16,borderTop:"1px solid rgba(255,255,255,0.08)",fontSize:13,fontWeight:700,color:"#5B21B6"}}>MAIN HERO (below products — title, buttons, features, stats)</div>
                   <div className="modal-field" data-cms-field="home_hero_title"><label>Main Hero Title <CmsUpdatesAfterSaveChip fieldKey="home_hero_title" /></label><input style={{width:"100%"}} value={siteContent.home_hero_title||""} onChange={e=>setSiteContent(s=>({...s,home_hero_title:e.target.value}))} placeholder="Premium UK Streaming Service" /></div>
-                  <div className="modal-field"><label>Main Hero Subtitle <CmsUpdatesAfterSaveChip fieldKey="home_hero_subtitle" /></label><textarea rows={3} style={{width:"100%",resize:"vertical"}} value={siteContent.home_hero_subtitle||""} onChange={e=>setSiteContent(s=>({...s,home_hero_subtitle:e.target.value}))} placeholder="Firestick4UK provides premium UK streaming services for Firestick and Android Box users." /></div>
+                  <div className="modal-field"><label>Main Hero Subtitle <CmsUpdatesAfterSaveChip fieldKey="home_hero_subtitle" /></label><textarea rows={3} style={{width:"100%",resize:"vertical"}} value={siteContent.home_hero_subtitle||""} onChange={e=>setSiteContent(s=>({...s,home_hero_subtitle:e.target.value}))} placeholder={`${BRAND_NAME} provides premium UK streaming services for Firestick and Android Box users.`} /></div>
                   <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
                     <div className="modal-field"><label>Primary Button Text</label><input style={{width:"100%"}} value={siteContent.home_hero_btn_text||""} onChange={e=>setSiteContent(s=>({...s,home_hero_btn_text:e.target.value}))} placeholder="Shop Now" /></div>
                     <div className="modal-field"><label>Primary Button Link</label><input style={{width:"100%"}} value={siteContent.home_hero_btn_link||""} onChange={e=>setSiteContent(s=>({...s,home_hero_btn_link:e.target.value}))} placeholder="/products" /></div>
@@ -10105,8 +10107,8 @@ function AdminPageInner() {
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
                       <div className="modal-field"><label>Phone Number{settingsHistoryBtn("contact_phone","Phone Number")}</label><input style={{width:"100%"}} value={siteContent.contact_phone||""} onChange={e=>setSiteContent(s=>({...s,contact_phone:e.target.value}))} /></div>
                       <div className="modal-field"><label>Email Address{settingsHistoryBtn("contact_email","Email Address")}</label><input style={{width:"100%"}} value={siteContent.contact_email||""} onChange={e=>setSiteContent(s=>({...s,contact_email:e.target.value}))} /></div>
-                      <div className="modal-field"><label>WhatsApp (numbers only){settingsHistoryBtn("contact_whatsapp","WhatsApp")}</label><input style={{width:"100%"}} value={siteContent.contact_whatsapp||""} onChange={e=>setSiteContent(s=>({...s,contact_whatsapp:e.target.value,whatsapp_number:e.target.value}))} placeholder="447518787653" /></div>
-                      <div className="modal-field"><label>Telegram Handle{settingsHistoryBtn("contact_telegram","Telegram Handle")}</label><input style={{width:"100%"}} value={siteContent.contact_telegram||""} onChange={e=>setSiteContent(s=>({...s,contact_telegram:e.target.value}))} placeholder="@firestick44" /></div>
+                      <div className="modal-field"><label>WhatsApp (numbers only){settingsHistoryBtn("contact_whatsapp","WhatsApp")}</label><input style={{width:"100%"}} value={siteContent.contact_whatsapp||""} onChange={e=>setSiteContent(s=>({...s,contact_whatsapp:e.target.value,whatsapp_number:e.target.value}))} placeholder="WhatsApp number" /></div>
+                      <div className="modal-field"><label>Telegram Handle{settingsHistoryBtn("contact_telegram","Telegram Handle")}</label><input style={{width:"100%"}} value={siteContent.contact_telegram||""} onChange={e=>setSiteContent(s=>({...s,contact_telegram:e.target.value}))} placeholder="@handle" /></div>
                       <div className="modal-field"><label>Business Hours{settingsHistoryBtn("contact_hours","Business Hours")}</label><input style={{width:"100%"}} value={siteContent.contact_hours||""} onChange={e=>setSiteContent(s=>({...s,contact_hours:e.target.value}))} /></div>
                       <div className="modal-field"><label>Address{settingsHistoryBtn("contact_address","Address")}</label><input style={{width:"100%"}} value={siteContent.contact_address||""} onChange={e=>setSiteContent(s=>({...s,contact_address:e.target.value}))} /></div>
                     </div>

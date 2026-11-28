@@ -182,7 +182,7 @@ ok(
   strongTopic.ok &&
     strongTopic.linkSuggestions[0]?.href === "/blog/target-2" &&
     strongTopic.linkSuggestions[0]?.canonicalUrl ===
-      "https://firestick4uk.com/blog/target-2" &&
+      "http://localhost:3000/blog/target-2" &&
     strongTopic.linkSuggestions[0]?.anchorText ===
       "Firestick Buffering Speed Repair Guide"
 );
@@ -233,9 +233,9 @@ ok(
 // J/K/L. EXISTING LINK SUPPRESSION + NORMALIZATION
 for (const [name, href] of [
   ["J_relative", "/blog/target-8"],
-  ["K_absolute", "https://firestick4uk.com/blog/target-8"],
+  ["K_absolute", "https://localhost/blog/target-8"],
   ["L_relative_trailing", "/blog/target-8/"],
-  ["L_absolute_trailing", "https://firestick4uk.com/blog/target-8/"],
+  ["L_absolute_trailing", "https://localhost/blog/target-8/"],
 ]) {
   const result = planBlogInternalLinks(source({ existingInternalHrefs: [href] }), [row(8)]);
   ok(
@@ -248,15 +248,15 @@ for (const [name, href] of [
 }
 ok(
   "L_normalizer_comparison_form",
-  normalizeExistingBlogInternalHref("https://firestick4uk.com/blog/example-slug/") ===
+  normalizeExistingBlogInternalHref("https://localhost/blog/example-slug/") ===
     "/blog/example-slug"
 );
 
 // M. MALFORMED EXISTING HREF
 const malformedHrefs = [
   "//evil.example/x",
-  "http://firestick4uk.com/blog/target-9",
-  "https://www.firestick4uk.com/blog/target-9",
+  "http://localhost/blog/target-9",
+  "https://www.localhost/blog/target-9",
   "https://evil.example/blog/target-9",
   "javascript:alert(1)",
   "data:text/plain,x",

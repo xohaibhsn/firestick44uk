@@ -1,9 +1,10 @@
+import { absoluteUrl, BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Order Confirmation — Firestick4UK",
+  title: `Order Confirmation — ${BRAND_NAME}`,
   description:
-    "Your Firestick4UK order confirmation. This page is for customers completing checkout.",
+    `Your ${BRAND_NAME} order confirmation. This page is for customers completing checkout.`,
   robots: {
     index: false,
     follow: false,
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://firestick4uk.com/cart/success",
+    canonical: absoluteUrl("/cart/success"),
   },
 };
 

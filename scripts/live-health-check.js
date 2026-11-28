@@ -2,7 +2,7 @@
 /**
  * F4UK-MULTI-93 — reusable live health check (public surface only).
  * Usage:
- *   node scripts/live-health-check.js [--base https://firestick4uk.com] [--write-baseline] [--out <dir>]
+ *   node scripts/live-health-check.js [--base http://localhost:3000] [--write-baseline] [--out <dir>]
  * Exit 0 when all checks pass; 1 on any failure. ≤ 3 req/s.
  */
 "use strict";
@@ -15,7 +15,9 @@ const {
 } = require("./lib/seoHealthDiff");
 
 const ROOT = path.resolve(__dirname, "..");
-const DEFAULT_BASE = "https://firestick4uk.com";
+const DEFAULT_BASE =
+  String(process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "") ||
+  "http://localhost:3000";
 const BASELINE_PATH = path.join(ROOT, "scripts", "baselines", "seo-baseline.json");
 const MIN_GAP_MS = 340; // ≤ 3 req/s
 

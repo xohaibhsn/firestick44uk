@@ -89,7 +89,7 @@ function activeProduct(overrides = {}) {
     name: "Sample Product",
     slug: "sample-product",
     active: 1,
-    seo_title: "Sample Product | Firestick4UK",
+    seo_title: "Sample Product | Store",
     meta_description: "A short effective description under the limit for SEO.",
     short_description: "A short effective description under the limit for SEO.",
     full_description: "<p>Body copy with enough detail for the product page.</p>",

@@ -1,3 +1,4 @@
+import { absoluteUrl, BRAND_NAME, SITE_HOST } from "@/lib/siteConfig";
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { randomInt } from 'crypto';
 import { RL_GENERAL, getClientIp } from '../../lib/rateLimit';
@@ -632,7 +633,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 <div style="max-width:620px;margin:30px auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e5e5">
   <div style="background:#5B21B6;padding:28px 32px">
     <h2 style="color:#fff;margin:0;font-size:22px;letter-spacing:1px">🛍️ New Order Received</h2>
-    <p style="color:rgba(255,255,255,0.7);margin:6px 0 0;font-size:13px">firestick4uk.com</p>
+    <p style="color:rgba(255,255,255,0.7);margin:6px 0 0;font-size:13px">${SITE_HOST}</p>
   </div>
   <div style="padding:28px 32px">
     <div style="background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:14px 20px;margin-bottom:24px;display:inline-block">
@@ -666,12 +667,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     </div>
   </div>
   <div style="background:#f9f9f9;padding:14px 32px;border-top:1px solid #e5e5e5;text-align:center">
-    <p style="color:#aaa;font-size:12px;margin:0">Automated notification from firestick4uk.com</p>
+    <p style="color:#aaa;font-size:12px;margin:0">Automated notification from ${SITE_HOST}</p>
   </div>
 </div></body></html>`;
 
       transporter.sendMail({
-        from: `"Firestick4UK Orders" <noreply@firestick4uk.com>`,
+        from: `"${BRAND_NAME} Orders" <noreply@${SITE_HOST}>`,
         to: contact.email,
         subject: `🛍️ New Order ${order_id} — ${subjectCustomerName}`,
         html,
@@ -716,7 +717,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 <div style="max-width:620px;margin:30px auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e5e5">
   <div style="background:#5B21B6;padding:28px 32px">
     <h2 style="color:#fff;margin:0;font-size:22px;letter-spacing:1px">Order Confirmation</h2>
-    <p style="color:rgba(255,255,255,0.7);margin:6px 0 0;font-size:13px">firestick4uk.com</p>
+    <p style="color:rgba(255,255,255,0.7);margin:6px 0 0;font-size:13px">${SITE_HOST}</p>
   </div>
   <div style="padding:28px 32px">
     <p style="color:#333;font-size:15px;line-height:1.6;margin:0 0 16px">Hi ${safeName},</p>
@@ -738,21 +739,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     </table>
     ${digitalSection}
     <p style="color:#555;font-size:13px;line-height:1.7;margin:0">
-      <a href="https://firestick4uk.com/terms" style="color:#5B21B6">Terms &amp; Conditions</a> ·
-      <a href="https://firestick4uk.com/refund-policy" style="color:#5B21B6">Refund Policy</a> ·
-      <a href="https://firestick4uk.com/privacy-policy" style="color:#5B21B6">Privacy Policy</a>
+      <a href="${absoluteUrl("/terms")}" style="color:#5B21B6">Terms &amp; Conditions</a> ·
+      <a href="${absoluteUrl("/refund-policy")}" style="color:#5B21B6">Refund Policy</a> ·
+      <a href="${absoluteUrl("/privacy-policy")}" style="color:#5B21B6">Privacy Policy</a>
     </p>
   </div>
   <div style="background:#f9f9f9;padding:14px 32px;border-top:1px solid #e5e5e5;text-align:center">
-    <p style="color:#aaa;font-size:12px;margin:0">Firestick4UK · firestick4uk.com</p>
+    <p style="color:#aaa;font-size:12px;margin:0">${BRAND_NAME} · ${SITE_HOST}</p>
   </div>
 </div></body></html>`;
 
         transporter
           .sendMail({
-            from: `"Firestick4UK" <noreply@firestick4uk.com>`,
+            from: `"${BRAND_NAME}" <noreply@${SITE_HOST}>`,
             to: customer_email,
-            subject: `Firestick4UK Order Confirmation — ${order_id}`,
+            subject: `${BRAND_NAME} Order Confirmation — ${order_id}`,
             html: customerHtml,
           })
           .catch((err: any) =>

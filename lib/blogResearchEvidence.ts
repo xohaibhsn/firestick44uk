@@ -11,6 +11,7 @@
  * evidence age and a future freshness policy.
  */
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import {
   MAX_INTENT_CHARS,
   MAX_OPPORTUNITY_ID_CHARS,
@@ -134,7 +135,7 @@ const REQUIRED_CLAIM_KEYS = new Set(["claim", "sourceIds"]);
 const GROUNDING_KEYS = new Set(["groundedUrls", "searchQueries"]);
 const REQUIRED_GROUNDING_KEYS = new Set(["groundedUrls"]);
 const SOURCE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
-const SELF_SITE_HOST = "firestick4uk.com";
+const SELF_SITE_HOST = `${SITE_HOST}`;
 
 function snapshotDataObject(
   raw: unknown,

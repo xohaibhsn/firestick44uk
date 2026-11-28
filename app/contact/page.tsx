@@ -208,24 +208,30 @@ export default function ContactPage() {
 
         {/* CONTACT CARDS */}
         <div className="contact-cards">
+          {contact.whatsappUrl ? (
           <a href={contact.whatsappUrl} className="contact-card-featured" target="_blank" rel="noopener noreferrer">
             <span className="contact-card-icon">💬</span>
             <div className="contact-card-title">{t("contact_wa_title", "WhatsApp")}</div>
-            <div className="contact-card-value">{contact.phone}</div>
+            <div className="contact-card-value">{contact.phone || contact.whatsapp}</div>
             <div className="contact-card-sub">✦ {t("contact_wa_sub", "Fastest response")}</div>
           </a>
+          ) : null}
+          {contact.telegramUrl ? (
           <a href={contact.telegramUrl} className="contact-card" target="_blank" rel="noopener noreferrer">
             <span className="contact-card-icon">✈️</span>
             <div className="contact-card-title">{t("contact_tg_title", "Telegram")}</div>
             <div className="contact-card-value">{contact.telegram}</div>
             <div className="contact-card-sub">{t("contact_tg_sub", "Message us anytime")}</div>
           </a>
+          ) : null}
+          {contact.email ? (
           <a href={`mailto:${contact.email}`} className="contact-card">
             <span className="contact-card-icon">📧</span>
             <div className="contact-card-title">{t("contact_email_title", "Email")}</div>
             <div className="contact-card-value">{contact.email}</div>
             <div className="contact-card-sub">{t("contact_email_sub", "Reply within 24 hours")}</div>
           </a>
+          ) : null}
           <div className="contact-card">
             <span className="contact-card-icon">🕐</span>
             <div className="contact-card-title">{t("contact_hours_title", "Support Hours")}</div>
@@ -315,13 +321,17 @@ export default function ContactPage() {
               <div className="info-card-body">
                 {t("contact_sidebar_wa_body", "Send us a message on WhatsApp or Telegram for instant support. We typically reply within minutes during business hours.")}
               </div>
+              {contact.whatsappUrl ? (
               <a href={contact.whatsappUrl} className="info-card-link" target="_blank" rel="noopener noreferrer">
                 {t("contact_sidebar_wa_btn", "Chat Now on WhatsApp →")}
               </a>
-              <br />
+              ) : null}
+              {contact.whatsappUrl && contact.telegramUrl ? <br /> : null}
+              {contact.telegramUrl ? (
               <a href={contact.telegramUrl} className="info-card-link" target="_blank" rel="noopener noreferrer">
                 Message {contact.telegram} on Telegram →
               </a>
+              ) : null}
             </div>
 
             <div className="info-card">

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/siteConfig";
 /**
  * Shared SEO AI types, request/output validation, and prompt construction.
  * Provider adapters live in seoAiServer.ts (server-only).
@@ -879,7 +880,7 @@ export function parseExplanationJsonText(
 
 export function buildSeoAiSystemInstruction(): string {
   return [
-    "Explain ONE VERIFIED Firestick4UK deterministic SEO finding.",
+    `Explain ONE VERIFIED ${BRAND_NAME} deterministic SEO finding.`,
     "The deterministic diagnostic rule is the source of truth — do not question whether the issue exists.",
     "Explain clearly and practically for a CMS editor.",
     "Recommend a human-controlled correction only.",
@@ -1068,7 +1069,7 @@ export function htmlToPlainTextBounded(html: unknown, max = 600): string {
 
 export function buildSeoAiMetadataSystemInstruction(): string {
   return [
-    "Draft SEO title and meta description suggestions for ONE Firestick4UK CMS entity.",
+    `Draft SEO title and meta description suggestions for ONE ${BRAND_NAME} CMS entity.`,
     "Use the authoritative saved fields and any unsaved editor overrides as context only.",
     "Return 1 to 3 distinct title options and 1 to 3 distinct meta description options.",
     `Product SEO titles must be at most ${PRODUCT_TITLE_MAX} characters; blog SEO titles at most ${BLOG_TITLE_MAX}.`,
@@ -1649,7 +1650,7 @@ export function buildProductFieldsSystemInstruction(
     (f) => `${f}<=${PRODUCT_AI_FIELD_MAX[f as ProductAiNewEditableField]}`
   );
   return [
-    "You are the Firestick4UK CMS product content assistant.",
+    `You are the ${BRAND_NAME} CMS product content assistant.`,
     "Supplied authoritative facts are the only source of business truth.",
     "Do not invent missing business facts.",
     "Do not rewrite price, stock, active, category, image URL, or OG image URL.",
@@ -1923,7 +1924,7 @@ export function mergeProductAuthoritativeWithDb(
     imageUrl: String(row.image || "").trim() || null,
     ogImageUrl: String(row.og_image || "").trim() || null,
     productKind: client.productKind,
-    brand: client.brand || "Firestick4UK",
+    brand: client.brand || BRAND_NAME,
   };
 }
 
@@ -2073,7 +2074,7 @@ export function buildReviewProductSystemInstruction(
   context: ProductAiReviewContext
 ): string {
   return [
-    "You are the Firestick4UK CMS existing-product copy reviewer.",
+    `You are the ${BRAND_NAME} CMS existing-product copy reviewer.`,
     "You advise on wording and SEO copy only. You are NOT the SEO health authority.",
     "Deterministic CMS diagnostics remain authoritative for SEO health.",
     "Supplied dbTruth is the only source of protected business identity facts.",
@@ -2526,7 +2527,7 @@ export function buildImageBriefSystemInstruction(
   context: ProductAiImageBriefContext
 ): string {
   return [
-    "You are the Firestick4UK CMS product image brief generator.",
+    `You are the ${BRAND_NAME} CMS product image brief generator.`,
     "Return structured image-generation briefs only. Do NOT generate images or URLs.",
     "Ground every brief only in verified/supplied product facts from the context.",
     "Never invent discounts, sale percentages, free trials, channel counts, ratings,",
@@ -2562,7 +2563,7 @@ export function buildImageBriefUserPrompt(
       productId: context.productId,
       productKind: context.productKind,
       authoritative: {
-        brand: context.authoritative.brand || "Firestick4UK",
+        brand: context.authoritative.brand || BRAND_NAME,
         canonicalName: context.authoritative.canonicalName,
         category: context.authoritative.category,
         priceGbp: context.authoritative.priceGbp,

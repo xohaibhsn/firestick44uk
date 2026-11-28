@@ -1,5 +1,7 @@
+import { SITE_ORIGIN as CONFIG_SITE_ORIGIN } from "@/lib/siteConfig";
+
 export const DEFAULT_SUBSCRIPTION_SLUG = "iptv-subscriptions-uk";
-export const SITE_ORIGIN = "https://firestick4uk.com";
+export const SITE_ORIGIN = CONFIG_SITE_ORIGIN;
 
 /** Single-segment App Router / system paths that must never become the subscription slug. */
 export const RESERVED_SUBSCRIPTION_SLUGS = new Set(

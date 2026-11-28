@@ -39,9 +39,10 @@ ok(
   !/AW-18404353244/.test(layout) || !/gtag\(['"]config['"]/.test(layout)
 );
 ok(
-  "D_verification_meta_present",
-  /google-site-verification/.test(layout) &&
-    /bE3BpMEsptGDckTW4IX1nVwGibbaaiphTCCbQp9y-FY/.test(layout)
+  "D_verification_meta_gated",
+  /GOOGLE_SITE_VERIFICATION/.test(layout) &&
+    /google-site-verification/.test(layout) &&
+    !/bE3BpMEsptGDckTW4IX1nVwGibbaaiphTCCbQp9y-FY/.test(layout)
 );
 
 // E–F no-choice / reject do not inject
@@ -108,11 +109,20 @@ ok(
   })()
 );
 ok(
-  "J4_ga_ads_ids_unchanged",
-  /G-055GHH06KD/.test(consentLib) &&
-    /AW-18404353244/.test(consentLib) &&
+  "J4_ga_ads_ids_from_site_config",
+  /GA4_ID/.test(consentLib) &&
+    /STORAGE_PREFIX/.test(consentLib) &&
+    !/G-055GHH06KD/.test(consentLib) &&
+    !/AW-18404353244/.test(consentLib) &&
+    /GA_MEASUREMENT_ID\s*=\s*GA4_ID/.test(consentLib) &&
     /GA_MEASUREMENT_ID/.test(tracking) &&
     /GOOGLE_ADS_ID/.test(tracking)
+);
+ok(
+  "J4b_empty_ids_skip_gtag_config",
+  /if\s*\(\s*preference\.analytics\s*&&\s*GA_MEASUREMENT_ID/.test(tracking) &&
+    /if\s*\(\s*preference\.advertising\s*&&\s*GOOGLE_ADS_ID/.test(tracking) &&
+    /GA_MEASUREMENT_ID\s*\|\|\s*GOOGLE_ADS_ID/.test(tracking)
 );
 
 // Local runtime proof: stub must queue Arguments-like entries, not Arrays
@@ -133,7 +143,7 @@ ok(
         }
       }
       ensureGtagStub();
-      window.gtag("config", "G-055GHH06KD");
+      window.gtag("config", "G-TEST");
       const entry = window.dataLayer[0];
       ({
         isArray: Array.isArray(entry),
@@ -150,7 +160,7 @@ ok(
       result.type === "[object Arguments]" &&
       result.hasCallee === true &&
       result.zero === "config" &&
-      result.one === "G-055GHH06KD";
+      result.one === "G-TEST";
     detail = JSON.stringify(result);
   } catch (e) {
     detail = String(e && e.message ? e.message : e);
@@ -199,8 +209,9 @@ ok(
 
 ok(
   "Q_cleanup_cannot_remove_cart",
-  !/removeItem\(\s*["']firestick_cart["']\s*\)/.test(consentLib) &&
-    /name === ["']firestick_cart["']/.test(consentLib)
+  !/removeItem\(\s*["']phx_cart["']\s*\)/.test(consentLib) &&
+    (/name === CART_STORAGE_KEY/.test(consentLib) ||
+      /name === ["']phx_cart["']/.test(consentLib))
 );
 
 ok(
@@ -220,7 +231,7 @@ ok(
   /TRACKING_CONSENT_STORAGE_KEY/.test(consentLib) &&
     /clearRevokedGoogleTrackingCookies/.test(consentLib) &&
     !/removeItem\(\s*TRACKING_CONSENT_STORAGE_KEY/.test(consentLib) &&
-    !/removeItem\(\s*["']firestick_tracking_consent_v1["']/.test(consentLib)
+    !/removeItem\(\s*["']phx_tracking_consent_v1["']/.test(consentLib)
 );
 
 ok(
@@ -245,11 +256,13 @@ ok(
 );
 
 ok(
-  "Y_seo_verification_not_gated",
-  /google-site-verification/.test(layout) && !/TrackingConsent/.test(
-    layout.split("google-site-verification")[0].slice(-200) +
-      layout.split("google-site-verification")[1].slice(0, 80)
-  )
+  "Y_seo_verification_not_gated_by_consent",
+  /GOOGLE_SITE_VERIFICATION/.test(layout) &&
+    /google-site-verification/.test(layout) &&
+    !/TrackingConsent/.test(
+      layout.split("google-site-verification")[0].slice(-200) +
+        (layout.split("google-site-verification")[1] || "").slice(0, 80)
+    )
 );
 
 const sidhu = fs.existsSync(path.join(ROOT, "app/sidhu/page.tsx"))
@@ -306,8 +319,8 @@ try {
         const name = String(raw || "").trim();
         if (!name || seen.has(name)) continue;
         if (
-          name === "firestick_tracking_consent_v1" ||
-          name === "firestick_cart" ||
+          name === "phx_tracking_consent_v1" ||
+          name === "phx_cart" ||
           name === "orderSuccess" ||
           name.startsWith("admin")
         ) {
@@ -328,10 +341,10 @@ try {
       "_gat",
       "_gcl_au",
       "_gac_AW-18404353244",
-      "firestick_cart",
+      "phx_cart",
       "orderSuccess",
       "admin_session",
-      "firestick_tracking_consent_v1",
+      "phx_tracking_consent_v1",
       "sessionid",
     ];
     module.exports = {
@@ -372,9 +385,9 @@ ok(
     analyticsOnly.includes("_ga_055GHH06KD") &&
     analyticsOnly.includes("_gat") &&
     !analyticsOnly.includes("_gcl_au") &&
-    !analyticsOnly.includes("firestick_cart") &&
+    !analyticsOnly.includes("phx_cart") &&
     !analyticsOnly.includes("admin_session") &&
-    !analyticsOnly.includes("firestick_tracking_consent_v1"),
+    !analyticsOnly.includes("phx_tracking_consent_v1"),
   JSON.stringify(analyticsOnly)
 );
 ok(
@@ -383,7 +396,7 @@ ok(
     adsOnly.includes("_gcl_au") &&
     adsOnly.includes("_gac_AW-18404353244") &&
     !adsOnly.includes("_ga") &&
-    !adsOnly.includes("firestick_cart"),
+    !adsOnly.includes("phx_cart"),
   JSON.stringify(adsOnly)
 );
 ok(

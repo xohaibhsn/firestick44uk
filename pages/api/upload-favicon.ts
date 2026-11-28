@@ -18,6 +18,7 @@ import {
   classifySiteContentEntityType,
   recordContentRevision,
 } from "../../lib/contentRevisions";
+import { MEDIA_FOLDER_PREFIX } from "../../lib/siteConfig";
 
 export const config = { api: { bodyParser: { sizeLimit: "2mb" } } };
 
@@ -70,7 +71,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const cloudinary = (await import("../../lib/cloudinary")).default;
         // Unique public_id so Cloudinary URL changes on each upload (busts CDN/browser cache)
         const result = await cloudinary.uploader.upload(parsed.data.dataUrl, {
-          folder: "firestick4uk/favicon",
+          folder: `${MEDIA_FOLDER_PREFIX}/favicon`,
           public_id: `favicon-${stamp}`,
           overwrite: true,
           invalidate: true,

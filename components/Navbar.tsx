@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_NAME, BRAND_UPPER } from "@/lib/siteConfig";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { logoSrc } from "@/lib/cloudinaryDelivery";
@@ -79,11 +80,10 @@ export default function Navbar({
     );
     return {
       alt:
-        (sc.nav_logo_alt || sc.site_title || "Firestick4UK").trim() ||
-        "Firestick4UK",
+        (sc.nav_logo_alt || sc.site_title || BRAND_NAME).trim() || BRAND_NAME,
       text:
-        (sc.nav_logo_text || sc.site_title || "FIRESTICK4UK").trim() ||
-        "FIRESTICK4UK",
+        (sc.nav_logo_text || sc.site_title || `${BRAND_UPPER}`).trim() ||
+        `${BRAND_UPPER}`,
       cart: (sc.nav_cart_label || "Cart").trim() || "Cart",
       shop: (sc.nav_shop_label || "Shop Now").trim() || "Shop Now",
       subscription:

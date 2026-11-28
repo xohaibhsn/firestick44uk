@@ -6,6 +6,7 @@
  * Does not mutate candidates, CMS data, or Issue Memory.
  */
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import { diagnoseBlog, type SeoDiagnosticIssue } from "@/lib/seoDiagnostics";
 import { normalizeBlogDiagnosticRow } from "@/lib/seoDiagnosticRows";
 import { stripHtml } from "@/lib/seoOverview";
@@ -265,17 +266,17 @@ function classifyHref(href: string): { ok: boolean; evidence: string } {
     } catch {
       return { ok: false, evidence: `Malformed absolute URL: ${href.slice(0, 64)}` };
     }
-    if (u.hostname === "firestick4uk.com" || u.hostname === "www.firestick4uk.com") {
+    if (u.hostname === SITE_HOST || u.hostname === `www.${SITE_HOST}`) {
       if (u.protocol !== "https:") {
         return {
           ok: false,
-          evidence: "Internal absolute links must use HTTPS apex firestick4uk.com.",
+          evidence: `Internal absolute links must use HTTPS apex ${SITE_HOST}.`,
         };
       }
-      if (u.hostname !== "firestick4uk.com") {
+      if (u.hostname !== SITE_HOST) {
         return {
           ok: false,
-          evidence: "Internal absolute links must use apex firestick4uk.com (no www).",
+          evidence: `Internal absolute links must use apex ${SITE_HOST} (no www).`,
         };
       }
       return { ok: true, evidence: "" };

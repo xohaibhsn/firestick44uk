@@ -248,7 +248,7 @@ const {
       "x-content-type-options",
       "diffSeoBaselines",
       "MIN_GAP_MS = 340",
-      "firestick4uk.com",
+      "localhost:3000",
     ];
     for (const s of probeSnippets) {
       ok(
@@ -297,7 +297,9 @@ const {
     ok(
       "no_new_network_hosts",
       hosts.length > 0 &&
-        hosts.every((h) => h === "firestick4uk.com"),
+        hosts.every(
+          (h) => h === "localhost" || h === "127.0.0.1" || h === "localhost:3000"
+        ),
       hosts.join(",")
     );
   }

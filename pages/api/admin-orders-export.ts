@@ -10,6 +10,7 @@ import {
   itemsListForOrderIds,
   parseOrderFilters,
 } from "../../lib/adminOrdersQuery";
+import { brandOrdersCsvSlug } from "../../lib/siteConfig";
 
 function rowToCsv(cols: unknown[]): string {
   return cols.map(csvEscapeCell).join(",");
@@ -140,7 +141,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="firestick4uk-orders-${dateStamp}.csv"`
+      `attachment; filename="${brandOrdersCsvSlug()}-orders-${dateStamp}.csv"`
     );
     return res.status(200).send(csv);
   } catch (error: any) {

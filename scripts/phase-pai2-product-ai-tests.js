@@ -102,7 +102,7 @@ function makeOpenAiStub() {
             suggestions: {
               seo_title: {
                 unavailable: false,
-                value: "IPTV Subscription | Firestick4UK",
+                value: "IPTV Subscription | Store",
                 reason: "Clear product SEO title",
               },
             },
@@ -134,7 +134,7 @@ global.fetch = async (url, init) => {
                   suggestions: {
                     seo_title: {
                       unavailable: false,
-                      value: "Gemini IPTV Title | Firestick4UK",
+                      value: "Gemini IPTV Title | Store",
                       reason: "Drafted",
                     },
                   },
@@ -205,7 +205,7 @@ function baseNewRequest(overrides = {}) {
       productKind: "digital_subscription",
       canonicalName: "1 Year IPTV Subscription",
       category: "Subscription",
-      brand: "Firestick4UK",
+      brand: "Store",
     },
     currentEditorCopy: {},
     ...overrides,
@@ -513,7 +513,7 @@ console.log("\nPAI-2 Product AI Drafting Contract\n");
       suggestions: {
         seo_title: {
           unavailable: false,
-          value: "Good Title | Firestick4UK",
+          value: "Good Title | Store",
           reason: "Fits SERP",
         },
       },
@@ -523,7 +523,7 @@ console.log("\nPAI-2 Product AI Drafting Contract\n");
   ok(
     "O_valid_single_field",
     parsed.ok === true &&
-      parsed.suggestions.seo_title.value === "Good Title | Firestick4UK"
+      parsed.suggestions.seo_title.value === "Good Title | Store"
   );
 }
 
@@ -762,7 +762,7 @@ console.log("\nPAI-2 Product AI Drafting Contract\n");
         "G_digital_guards",
         /channel counts/i.test(d) &&
           /do not invent missing business facts/i.test(d) &&
-          /Firestick4UK CMS/i.test(d)
+          /Store CMS/i.test(d)
       );
       ok(
         "G_physical_guards",

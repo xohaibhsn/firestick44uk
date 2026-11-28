@@ -12,6 +12,12 @@ import {
 } from "@/lib/socialMetadata";
 import { getDefaultOgImageFromSettings } from "@/lib/socialMetadataServer";
 import {
+  SITE_ORIGIN,
+  absoluteUrl,
+  BRAND_NAME,
+  SITE_INDEXABLE,
+} from "@/lib/siteConfig";
+import {
   normalizeProductSlug,
   resolveProductLegacyRedirect,
   PRODUCT8_LEGACY_SLUG_REDIRECTS,
@@ -90,14 +96,17 @@ function productPageTitle(seoTitle: string | null | undefined, name: string): st
   const base = String(seoTitle || name || "")
     .trim()
     .replace(/\s+/g, " ");
-  if (!base) return "Firestick4UK";
-  // Avoid "... | Firestick4UK | Firestick4UK" when seo_title already ends with the brand
-  if (/\|\s*Firestick4UK\s*$/i.test(base)) return base;
-  if (/Firestick4UK\s*$/i.test(base) && !/\|\s*Firestick4UK\s*$/i.test(base)) {
-    // e.g. "My Product Firestick4UK" — leave as stored; do not append again
+  if (!base) return BRAND_NAME;
+  const esc = BRAND_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const brandRe = new RegExp(esc + "\\s*$", "i");
+  const pipeBrandRe = new RegExp("\\|\\s*" + esc + "\\s*$", "i");
+  // Avoid duplicate brand suffix when seo_title already ends with the brand
+  if (pipeBrandRe.test(base)) return base;
+  if (brandRe.test(base) && !pipeBrandRe.test(base)) {
+    // leave as stored; do not append again
     return base;
   }
-  return `${base} | Firestick4UK`;
+  return `${base} | ${BRAND_NAME}`;
 }
 
 function productMetaDescription(product: Product): string {
@@ -206,7 +215,7 @@ function buildProductJsonLd(
     name: product.name,
     brand: {
       "@type": "Brand",
-      name: "Firestick4UK",
+      name: BRAND_NAME,
     },
   };
 
@@ -220,7 +229,7 @@ function buildProductJsonLd(
       url: productUrl,
       seller: {
         "@type": "Organization",
-        name: "Firestick4UK",
+        name: BRAND_NAME,
       },
     };
     // ONLY seasonal products with a valid window get priceValidUntil (London date of end).
@@ -255,12 +264,12 @@ export async function generateMetadata({
     // Metadata for redirecting aliases is unused after permanentRedirect in page,
     // but keep canonical pointing at authoritative slug if this path is evaluated.
     return {
-      alternates: { canonical: `https://firestick4uk.com/products/${resolved.toSlug}` },
+      alternates: { canonical: `${SITE_ORIGIN}/products/${resolved.toSlug}` },
     };
   }
 
   if (resolved.status === "missing") {
-    return { title: "Product Not Found | Firestick4UK" };
+    return { title: `Product Not Found | ${BRAND_NAME}` };
   }
 
   const product = resolved.product;
@@ -268,7 +277,7 @@ export async function generateMetadata({
   const title = productPageTitle(product.seo_title, product.name);
   const description = productMetaDescription(product);
   const image = String(product.og_image || product.image || "").trim();
-  const canonical = `https://firestick4uk.com/products/${canonicalSlug}`;
+  const canonical = `${SITE_ORIGIN}/products/${canonicalSlug}`;
   const cmsDefault = await getDefaultOgImageFromSettings();
   const social = defaultSocialImages(
     resolveSocialImagePrecedence(image, cmsDefault),
@@ -284,7 +293,7 @@ export async function generateMetadata({
       title,
       ...(description ? { description } : {}),
       url: canonical,
-      siteName: "Firestick4UK",
+      siteName: BRAND_NAME,
       type: "website",
       images: social.images,
     },
@@ -377,7 +386,7 @@ export default async function ProductDetailPage({
     3
   );
 
-  const productUrl = `https://firestick4uk.com/products/${canonicalSlug}`;
+  const productUrl = `${SITE_ORIGIN}/products/${canonicalSlug}`;
   const productLd = buildProductJsonLd(product, productUrl, {
     includeOffer: purchasable,
     nowMs,
@@ -387,8 +396,8 @@ export default async function ProductDetailPage({
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://firestick4uk.com" },
-          { name: "Products", url: "https://firestick4uk.com/products" },
+          { name: "Home", url: SITE_ORIGIN },
+          { name: "Products", url: absoluteUrl("/products") },
           { name: product.name || canonicalSlug, url: productUrl },
         ]}
       />

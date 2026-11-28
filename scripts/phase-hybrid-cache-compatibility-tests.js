@@ -228,9 +228,12 @@ ok(
 ok(
   "Z_favicon_transform_fallback",
   /c_fit,w_48,h_48,f_png,q_auto/.test(faviconLib) &&
-    /FAVICON_FALLBACK_URL\s*=\s*["']https:\/\/firestick4uk\.com\/og-default\.png["']/.test(
+    (/FAVICON_FALLBACK_URL\s*=\s*absoluteUrl\(\s*["']\/og-default\.png["']\s*\)/.test(
       faviconLib
-    )
+    ) ||
+      /FAVICON_FALLBACK_URL\s*=\s*[`'"]\$\{SITE_ORIGIN\}\/og-default\.png[`'"]/.test(
+        faviconLib
+      ))
 );
 ok(
   "AA_cms_query_mapping_unchanged",

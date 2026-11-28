@@ -1,22 +1,83 @@
 /**
- * F4UK-MULTI-133 / TRACK-PREVIEW-EXCL-1 —
- * Exclude admin preview iframes (?cms_preview=1 AND iframe) from Insights + Ads conversions.
- * Mocked / static / pure helpers only. No .env*, no real DB, no network.
+ * F4UK-MULTI-136 / TRACK-ADMIN-EXCL-1 —
+ * Suppress Google tags on /sidhu and admin preview iframes (incl. after cms_preview lost).
+ * Pure + mocked window only. No network, no DB, no .env*.
  */
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const Module = require("module");
 const ts = require("typescript");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
-const NODE =
-  process.env.F4UK_NODE ||
-  (process.platform === "win32"
-    ? "C:\\Users\\LENOVO\\.local-tools\\node-v20.20.2-win-x64\\node.exe"
-    : "node");
+const BASE_SHA = "7c7aed87c78a34326bc6c758023fdad30cf2e69f";
+const BASE_MARKUP_SHA256 =
+  "f3e94141590215d564c145112bcddf55af540d1834484d4a9b3c9bf3dac9915e";
+
+// F4UK-MULTI-160: speed fix 2 — exact strips for hash/byte compares
+
+const LAYOUT_MULTI160_BLOCK = `
+        <script
+          dangerouslySetInnerHTML={{
+            __html: \`(function(){try{var k=\${JSON.stringify(consentKey)};var raw=localStorage.getItem(k);var known=false;if(raw&&String(raw).trim()){try{var p=JSON.parse(raw);if(p&&typeof p==='object'&&p.version===2&&typeof p.analytics==='boolean'&&typeof p.advertising==='boolean')known=true;}catch(e2){known=false;}}var d=document.documentElement;if(known){d.setAttribute('data-consent-known','1');}else{d.setAttribute('data-consent-known','0');d.setAttribute('data-consent-banner','1');}}catch(e){}})();\`,
+          }}
+        />
+        <noscript>
+          <style>{".tc-banner--ssr{display:none!important}"}</style>
+        </noscript>`;
+
+function stripMulti160TrackingConsent(src) {
+  let s = String(src).replace(/\r\n/g, "\n");
+  if (!s.includes("tc-banner--ssr") && !s.includes("const tcStyle")) {
+    return s;
+  }
+  const styleM = s.match(/const tcStyle = `([\s\S]*?)`;/);
+  const biM = s.match(/const bannerInner = \(\n([\s\S]*?)\n  \);/);
+  if (!styleM || !biM) return s;
+  let styleBody = styleM[1].replace(
+    /\n        html\[data-consent-known="1"\] \.tc-banner--ssr \{ display:none !important; \}/,
+    ""
+  );
+  const bannerInner = biM[1];
+  let cut = s.indexOf("\n\n  // Pre-hydration:");
+  if (cut < 0) cut = s.indexOf("\n\n  const tcStyle = `");
+  if (cut < 0) return s;
+  const prefix = s.slice(0, cut);
+  const dialogIdx = s.indexOf("      {dialogOpen && (");
+  if (dialogIdx < 0) return s;
+  const returnTail = s.slice(dialogIdx);
+  return (
+    prefix +
+    "\n\n  if (!hydrated) return null;\n\n  return (\n    <>\n      <style>{`" +
+    styleBody +
+    "`}</style>\n\n      {bannerVisible && (\n        <div\n          className=\"tc-banner\"\n          role=\"region\"\n          aria-label=\"Privacy choices\"\n        >\n" +
+    bannerInner +
+    "\n        </div>\n      )}\n\n" +
+    returnTail
+  );
+}
+
+function stripMulti160Layout(src) {
+  let s = String(src).replace(/\r\n/g, "\n");
+  const block = LAYOUT_MULTI160_BLOCK.replace(/\r\n/g, "\n");
+  if (s.includes(block)) return s.replace(block, "");
+  // Fallback: remove between consent key script and following noscript style
+  return s.replace(
+    /\n        <script\n          dangerouslySetInnerHTML=\{\{\n            __html:\s*`?\(function\(\)\{try\{var k=(?:\$\{JSON\.stringify\(consentKey\)\}|'phx_tracking_consent_v1')[\s\S]*?catch\(e\)\{\}\)\(\);`?,?\n          \}\}\n        \/>\n        <noscript>\n          <style>\{\\.tc-banner--ssr\{display:none!important\}<\/style>\n        <\/noscript>/,
+    ""
+  );
+}
+
+function stripMulti160MainTags(src) {
+  return String(src)
+    .replace(/<main className="page-wrapper">/g, '<div className="page-wrapper">')
+    .replace(/<main className="wrap">/g, '<div className="wrap">')
+    .replace(/<\/main>/g, "</div>");
+}
+
 
 let passed = 0;
 let failed = 0;
@@ -88,127 +149,72 @@ function loadTs(rel, stubs = {}) {
   return m.exports;
 }
 
-function makeStorage() {
-  const store = new Map();
-  return {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => {
-      store.set(String(k), String(v));
-    },
-    removeItem: (k) => {
-      store.delete(k);
-    },
-    clear: () => store.clear(),
-  };
-}
-
-function installWindow(opts = {}) {
-  const gtagCalls = [];
-  const fetchCalls = [];
-  const beaconCalls = [];
-  const localStorage = makeStorage();
-  const sessionStorage = makeStorage();
-  const selfObj = {};
-  const topObj = opts.isIframe ? {} : selfObj;
-  const win = {
-    gtag: opts.gtag === false ? undefined : (...args) => gtagCalls.push(args),
-    location: {
-      pathname: opts.pathname || "/",
-      search: opts.search != null ? opts.search : "",
-      href: opts.href || "https://firestick4uk.com/",
-      hostname: "firestick4uk.com",
-    },
-    localStorage,
-    sessionStorage,
-    self: selfObj,
-    top: topObj,
-  };
-  // Point self at the window-like object for identity checks used by helper.
-  win.self = win;
-  if (!opts.isIframe) win.top = win;
-  else win.top = topObj;
-
-  global.window = win;
-  global.localStorage = localStorage;
-  global.sessionStorage = sessionStorage;
-  global.navigator = {
-    sendBeacon: (url, data) => {
-      beaconCalls.push({ url, data });
-      return true;
-    },
-  };
-  global.fetch = (url, init) => {
-    fetchCalls.push({ url, init });
-    return Promise.resolve({ status: 204, ok: true });
-  };
-  global.Blob =
-    global.Blob ||
-    class Blob {
-      constructor(parts) {
-        this._parts = parts;
-      }
-    };
-
-  return { gtagCalls, fetchCalls, beaconCalls, localStorage, sessionStorage, win };
-}
-
-function setConsent(storage, pref) {
-  if (!pref) {
-    storage.removeItem("firestick_tracking_consent_v1");
-    return;
-  }
-  storage.setItem(
-    "firestick_tracking_consent_v1",
-    JSON.stringify({
-      version: 2,
-      analytics: !!pref.analytics,
-      advertising: !!pref.advertising,
-      updatedAt: new Date().toISOString(),
-    })
-  );
-}
-
 function clearWindow() {
   try {
     delete global.window;
   } catch {
     global.window = undefined;
   }
-  try {
-    delete global.navigator;
-  } catch {
-    global.navigator = undefined;
+}
+
+function installWindow(opts = {}) {
+  const selfObj = {};
+  const topObj = opts.isIframe ? {} : selfObj;
+  const win = {
+    location: {
+      pathname: opts.pathname || "/",
+      search: opts.search != null ? opts.search : "",
+      href: opts.href || "http://localhost:3000/",
+      hostname: "localhost:3000",
+    },
+    self: selfObj,
+    top: topObj,
+    parent: opts.parent || null,
+  };
+  win.self = win;
+  if (!opts.isIframe) win.top = win;
+  else win.top = topObj;
+  if (!win.parent) win.parent = opts.isIframe ? { location: { pathname: opts.parentPathname || "/" } } : win;
+
+  if (opts.parentThrows) {
+    Object.defineProperty(win, "parent", {
+      get() {
+        throw new Error("cross-origin");
+      },
+    });
+  } else if (opts.parentPathname != null || opts.isIframe) {
+    win.parent = {
+      location: {
+        pathname:
+          opts.parentPathname != null ? opts.parentPathname : "/sidhu",
+      },
+    };
   }
-  try {
-    delete global.fetch;
-  } catch {
-    global.fetch = undefined;
-  }
+
+  global.window = win;
+  return win;
 }
 
 const APPROVED = new Set([
   "lib/cmsPreview.ts",
-  "lib/insightsClient.ts",
-  "lib/adsConversions.ts",
-  "scripts/phase-multi-133-tests.js",
-  // Coupled-suite allowlist plumbing only (assertions not weakened).
+  "components/TrackingConsent.tsx",
+  "scripts/phase-multi-136-tests.js",
+  // Coupled-suite allowlist / resolution plumbing only.
   "scripts/phase-multi-116-tests.js",
   "scripts/phase-multi-130-tests.js",
   "scripts/phase-multi-131-tests.js",
   "scripts/phase-multi-132-tests.js",
-  "scripts/phase-multi-101-tests.js",
-  "scripts/phase-sidhu-insights-56-tests.js",
+  "scripts/phase-multi-133-tests.js",
+  "scripts/phase-multi-135-tests.js",
+  "scripts/phase-city-cleanup-64-tests.js",
+  "scripts/phase-tracking-consent-final-tests.js",
+  "scripts/phase20g3b-tracking-consent-tests.js",
+  "scripts/phase-insights-slim-67-tests.js",
+  "scripts/phase-insights-live-63-tests.js",
   "scripts/phase-sidhu-insights-57-tests.js",
   "scripts/phase-ads-conv-70-tests.js",
-  "scripts/phase-ads-csp-77-tests.js",
-  "scripts/phase-tracking-consent-final-tests.js",
-  "scripts/phase-city-cleanup-64-tests.js",
-  // F4UK-MULTI-135 public bank-identity redaction (+ plumbing).
-  "lib/publicSiteContentFilter.ts",
-  "scripts/phase-multi-135-tests.js",
-  // F4UK-MULTI-136 suppress Google tags on /sidhu + admin preview iframes.
-  "components/TrackingConsent.tsx",
-  "scripts/phase-multi-136-tests.js",
+  "scripts/phase-csp-report-only-tests.js",
+  "scripts/phase-proc-clarity-71-tests.js",
   // F4UK-MULTI-137 stale-write guards + coupled plumbing.
   "lib/couponBaseHash.ts",
   "lib/reviewModerationHash.ts",
@@ -225,6 +231,8 @@ const APPROVED = new Set([
   "scripts/phase-multi-126-tests.js",
   "scripts/phase-multi-130-tests.js",
   "scripts/phase-multi-131-tests.js",
+  "scripts/phase-multi-132-tests.js",
+  "scripts/phase-multi-133-tests.js",
   "scripts/phase-coupon-validation-tests.js",
   "scripts/phase-multi-105-tests.js",
   // F4UK-MULTI-139: atomic staff password + SEO reconcile lock (+ plumbing).
@@ -237,8 +245,6 @@ const APPROVED = new Set([
   "scripts/phase-multi-139-tests.js",
   "scripts/phase-multi-116-tests.js",
   "scripts/phase-multi-130-tests.js",
-  "scripts/phase-multi-135-tests.js",
-  "scripts/phase-multi-136-tests.js",
   "scripts/phase-multi-137-tests.js",
   "scripts/phase-multi-138-tests.js",
   // F4UK-MULTI-140: content_drafts check-only migrate + Draft/Publish design doc.
@@ -264,6 +270,7 @@ const APPROVED = new Set([
   "scripts/phase-multi-116-tests.js",
   "scripts/phase-multi-131-tests.js",
   "scripts/phase-multi-132-tests.js",
+  "scripts/phase-multi-133-tests.js",
   "scripts/phase-multi-139-tests.js",
   "scripts/phase-multi-140-tests.js",
   "scripts/phase-multi-142-tests.js",
@@ -277,7 +284,7 @@ const APPROVED = new Set([
   "scripts/phase-multi-116-tests.js",
   "scripts/phase-multi-131-tests.js",
   "scripts/phase-multi-132-tests.js",
-  "scripts/phase-multi-136-tests.js",
+  "scripts/phase-multi-133-tests.js",
   "scripts/phase-multi-138-tests.js",
   "scripts/phase-multi-140-tests.js",
   "scripts/phase-multi-142-tests.js",
@@ -474,357 +481,353 @@ const APPROVED = new Set([
     "scripts/phase-multi-160-tests.js",
 ]);
 
-const LABEL_OK = "AbCdEf123456";
-const LABEL_WA = "WaLabel_99xyz";
+const NOT_APPROVED = [
+  "lib/insightsClient.ts",
+  "lib/adsConversions.ts",
+  "lib/trackingConsent.ts",
+  "components/SidhuInsightsBeacon.tsx",
+  "components/AdsConversionTracking.tsx",
+  // F4UK-MULTI-160: app/layout.tsx head script/noscript owned by speed fix 2 (stripped in hash suites)
+];
 
 (async () => {
-  ok("phase_tests_exist", exists("scripts/phase-multi-133-tests.js"));
+  ok("phase_tests_exist", exists("scripts/phase-multi-136-tests.js"));
   ok("cmsPreview_lib_exists", exists("lib/cmsPreview.ts"));
-  ok("insightsClient_exists", exists("lib/insightsClient.ts"));
-  ok("adsConversions_exists", exists("lib/adsConversions.ts"));
+  ok("tracking_consent_exists", exists("components/TrackingConsent.tsx"));
 
   const cms = loadTs("lib/cmsPreview.ts");
   ok(
-    "exports_isCmsPreviewFrame",
+    "exports_isSidhuAdminPathname",
+    typeof cms.isSidhuAdminPathname === "function"
+  );
+  ok(
+    "exports_isCmsPreviewFrame_pair",
     typeof cms.isCmsPreviewFrame === "function" &&
       typeof cms.isCmsPreviewFrameFromWindow === "function"
   );
 
-  // ── Helper truth table: param × iframe ───────────────────────────────────
-  const truth = [
-    { search: "", isIframe: false, expect: false, name: "no_param_top" },
-    { search: "?cms_preview=1", isIframe: false, expect: false, name: "param_top_NOT_excluded" },
-    { search: "cms_preview=1", isIframe: false, expect: false, name: "param_noq_top_NOT_excluded" },
-    { search: "", isIframe: true, expect: false, name: "iframe_no_param" },
-    { search: "?foo=1", isIframe: true, expect: false, name: "iframe_other_param" },
-    { search: "?cms_preview=1", isIframe: true, expect: true, name: "param_iframe_excluded" },
-    { search: "cms_preview=1", isIframe: true, expect: true, name: "param_noq_iframe_excluded" },
-    { search: "?cms_preview=0", isIframe: true, expect: false, name: "param_zero_iframe" },
-    { search: "?cms_preview=1&x=1", isIframe: true, expect: true, name: "param_with_extra_iframe" },
+  // isSidhuAdminPathname truth table
+  const sidhuRows = [
+    ["/sidhu", true],
+    ["/sidhu/", true],
+    ["/sidhu/a", true],
+    ["/sidhux", false],
+    ["/", false],
+    ["", false],
+    [null, false],
+    [undefined, false],
   ];
-  for (const row of truth) {
+  for (const [p, expect] of sidhuRows) {
     ok(
-      `helper_${row.name}`,
-      cms.isCmsPreviewFrame({ search: row.search, isIframe: row.isIframe }) === row.expect
+      `sidhu_pathname_${String(p)}`,
+      cms.isSidhuAdminPathname(p) === expect
     );
   }
 
-  // Window wrapper SSR-safe
+  // Full truth table: param × iframe × parentPathname
+  const params = ["", "?cms_preview=1"];
+  const iframes = [false, true];
+  const parents = [null, "/", "/sidhu", "/sidhu/x", "/sidhuX"];
+  for (const search of params) {
+    for (const isIframe of iframes) {
+      for (const parentPathname of parents) {
+        const expect =
+          isIframe === true &&
+          (cms.isCmsPreviewQueryParam(search) ||
+            cms.isSidhuAdminPathname(parentPathname));
+        const got = cms.isCmsPreviewFrame({
+          search,
+          isIframe,
+          parentPathname,
+        });
+        ok(
+          `tt_p=${search || "none"}_if=${isIframe}_pp=${parentPathname}`,
+          got === expect
+        );
+      }
+    }
+  }
+
+  // Old MULTI-133 cases (no parentPathname) unchanged
+  const legacy = [
+    { search: "", isIframe: false, expect: false, name: "no_param_top" },
+    {
+      search: "?cms_preview=1",
+      isIframe: false,
+      expect: false,
+      name: "param_top_NOT_excluded",
+    },
+    { search: "", isIframe: true, expect: false, name: "iframe_no_param" },
+    {
+      search: "?cms_preview=1",
+      isIframe: true,
+      expect: true,
+      name: "param_iframe_excluded",
+    },
+    {
+      search: "?cms_preview=0",
+      isIframe: true,
+      expect: false,
+      name: "param_zero_iframe",
+    },
+  ];
+  for (const row of legacy) {
+    ok(
+      `legacy_${row.name}`,
+      cms.isCmsPreviewFrame({ search: row.search, isIframe: row.isIframe }) ===
+        row.expect
+    );
+  }
+
+  // Wrapper cases
   clearWindow();
   ok("wrapper_ssr_false", cms.isCmsPreviewFrameFromWindow() === false);
 
   {
-    const { win } = installWindow({ search: "?cms_preview=1", isIframe: true });
-    ok("wrapper_preview_frame_true", cms.isCmsPreviewFrameFromWindow(win) === true);
-  }
-  {
-    const { win } = installWindow({ search: "?cms_preview=1", isIframe: false });
+    const win = installWindow({ search: "?cms_preview=1", isIframe: false });
     ok(
-      "wrapper_normal_tab_param_false",
+      "wrapper_top_level_param_false",
       cms.isCmsPreviewFrameFromWindow(win) === false
     );
   }
-
-  // ── shouldRecordInsights ─────────────────────────────────────────────────
-  clearWindow();
-  // Bust cache so insightsClient picks up cmsPreview + fresh window reads
-  cache.clear();
-  const client = loadTs("lib/insightsClient.ts");
-  const consentYes = { analytics: true, advertising: true };
-
-  ok(
-    "sri_normal_consent_on",
-    client.shouldRecordInsights({ preference: consentYes, pathname: "/" }) === true
-  );
-  ok(
-    "sri_preview_frame_opts_off",
-    client.shouldRecordInsights({
-      preference: consentYes,
-      pathname: "/",
-      search: "?cms_preview=1",
-      isIframe: true,
-    }) === false
-  );
-  ok(
-    "sri_param_top_tab_opts_on",
-    client.shouldRecordInsights({
-      preference: consentYes,
-      pathname: "/",
-      search: "?cms_preview=1",
-      isIframe: false,
-    }) === true
-  );
-  ok(
-    "sri_iframe_no_param_opts_on",
-    client.shouldRecordInsights({
-      preference: consentYes,
-      pathname: "/products",
+  {
+    const win = installWindow({ search: "?cms_preview=1", isIframe: true });
+    ok(
+      "wrapper_iframe_param_true",
+      cms.isCmsPreviewFrameFromWindow(win) === true
+    );
+  }
+  {
+    const win = installWindow({
       search: "",
       isIframe: true,
-    }) === true
+      parentPathname: "/sidhu",
+    });
+    ok(
+      "wrapper_iframe_parent_sidhu_no_param_true",
+      cms.isCmsPreviewFrameFromWindow(win) === true
+    );
+  }
+  {
+    const win = installWindow({
+      search: "",
+      isIframe: true,
+      parentThrows: true,
+    });
+    ok(
+      "wrapper_parent_throws_falls_back_param_only",
+      cms.isCmsPreviewFrameFromWindow(win) === false
+    );
+  }
+  {
+    const win = installWindow({
+      search: "?cms_preview=1",
+      isIframe: true,
+      parentThrows: true,
+    });
+    ok(
+      "wrapper_parent_throws_but_param_true",
+      cms.isCmsPreviewFrameFromWindow(win) === true
+    );
+  }
+
+  // TrackingConsent source assertions
+  const tracking = read("components/TrackingConsent.tsx");
+  const applyStart = tracking.indexOf("function applyTrackingPreference");
+  const applyEnd = tracking.indexOf(
+    "export default function TrackingConsent"
   );
-
-  {
-    installWindow({ search: "?cms_preview=1", isIframe: true, pathname: "/" });
-    ok(
-      "sri_window_preview_frame_off",
-      client.shouldRecordInsights({ preference: consentYes, pathname: "/" }) === false
-    );
-  }
-  {
-    installWindow({ search: "?cms_preview=1", isIframe: false, pathname: "/" });
-    ok(
-      "sri_window_normal_tab_param_on",
-      client.shouldRecordInsights({ preference: consentYes, pathname: "/" }) === true
-    );
-  }
-
-  // ── Zero network in mocked preview frame with consent true ───────────────
-  {
-    const { beaconCalls, fetchCalls, localStorage, sessionStorage } = installWindow({
-      search: "?cms_preview=1",
-      isIframe: true,
-      pathname: "/",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    const timers = [];
-    const hooks = {
-      getPathname: () => "/",
-      getSearch: () => "?cms_preview=1",
-      getReferrer: () => "",
-      getTitle: () => "Home",
-      getLanguage: () => "en",
-      getScreen: () => ({ w: 1280, h: 720 }),
-      localStorage,
-      sessionStorage,
-      now: () => Date.now(),
-      schedule: (fn, ms) => {
-        const id = setTimeout(fn, ms || 0);
-        timers.push(id);
-        return id;
-      },
-      clearSchedule: (id) => clearTimeout(id),
-      transport: () => {
-        fetchCalls.push({ via: "transport" });
-        return { status: 204, ok: true };
-      },
-    };
-    const ctrl = client.createInsightsController(hooks);
-    ctrl.start();
-    ok("preview_controller_not_running", ctrl.isRunning() === false);
-    ok("preview_queue_empty", ctrl.getQueueLength() === 0);
-    ctrl.enqueue({
-      t: "page_view",
-      ts: new Date().toISOString(),
-      path: "/",
-    });
-    ctrl.flush({ force: true });
-    for (const t of timers) clearTimeout(t);
-    ok(
-      "preview_zero_network",
-      beaconCalls.length === 0 &&
-        fetchCalls.length === 0 &&
-        ctrl.getQueueLength() === 0,
-      `beacon=${beaconCalls.length} fetch=${fetchCalls.length} q=${ctrl.getQueueLength()}`
-    );
-  }
-
-  // Normal tab with param still starts
-  {
-    const { localStorage, sessionStorage } = installWindow({
-      search: "?cms_preview=1",
-      isIframe: false,
-      pathname: "/",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    let transported = 0;
-    const hooks = {
-      getPathname: () => "/",
-      getSearch: () => "?cms_preview=1",
-      getReferrer: () => "",
-      getTitle: () => "Home",
-      getLanguage: () => "en",
-      getScreen: () => ({ w: 1280, h: 720 }),
-      localStorage,
-      sessionStorage,
-      now: () => Date.now(),
-      schedule: (fn) => setTimeout(fn, 0),
-      clearSchedule: (id) => clearTimeout(id),
-      transport: () => {
-        transported += 1;
-        return { status: 200, ok: true };
-      },
-    };
-    const ctrl = client.createInsightsController(hooks);
-    ctrl.start();
-    ok("normal_tab_param_controller_runs", ctrl.isRunning() === true);
-    ok("normal_tab_param_queued_page_view", ctrl.getQueueLength() >= 1);
-    ctrl.stop({ dropQueue: true });
-    ok("normal_tab_transport_optional", transported >= 0);
-  }
-
-  // ── firePurchase / fireWhatsAppClick ─────────────────────────────────────
-  cache.clear();
-  const ads = loadTs("lib/adsConversions.ts");
-
-  {
-    const { gtagCalls, localStorage } = installWindow({
-      search: "?cms_preview=1",
-      isIframe: true,
-      pathname: "/",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    ads.firePurchase({
-      orderId: "ORD-PREV",
-      value: 10,
-      currency: "GBP",
-      contentMap: {
-        ads_conv_label_purchase: LABEL_OK,
-        ads_conv_label_whatsapp: LABEL_WA,
-      },
-    });
-    ok("purchase_preview_frame_noop", gtagCalls.length === 0);
-  }
-  {
-    const { gtagCalls, localStorage } = installWindow({
-      search: "?cms_preview=1",
-      isIframe: false,
-      pathname: "/",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    ads.firePurchase({
-      orderId: "ORD-TOP",
-      value: 10,
-      currency: "GBP",
-      contentMap: { ads_conv_label_purchase: LABEL_OK },
-    });
-    const conv = gtagCalls.find((c) => c[0] === "event" && c[1] === "conversion");
-    const purchase = gtagCalls.find((c) => c[0] === "event" && c[1] === "purchase");
-    ok(
-      "purchase_normal_tab_param_fires",
-      !!conv && !!purchase,
-      `calls=${gtagCalls.length}`
-    );
-  }
-  {
-    const { gtagCalls, localStorage } = installWindow({
-      search: "",
-      isIframe: false,
-      pathname: "/",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    ads.firePurchase({
-      orderId: "ORD-NORM",
-      value: 12,
-      currency: "GBP",
-      contentMap: { ads_conv_label_purchase: LABEL_OK },
-    });
-    ok(
-      "purchase_normal_unchanged",
-      gtagCalls.some((c) => c[0] === "event" && c[1] === "conversion") &&
-        gtagCalls.some((c) => c[0] === "event" && c[1] === "purchase")
-    );
-  }
-  {
-    const { gtagCalls, localStorage } = installWindow({
-      search: "?cms_preview=1",
-      isIframe: true,
-      pathname: "/contact",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    ads.fireWhatsAppClick("/contact", {
-      ads_conv_label_whatsapp: LABEL_WA,
-    });
-    ok("wa_preview_frame_noop", gtagCalls.length === 0);
-  }
-  {
-    const { gtagCalls, localStorage } = installWindow({
-      search: "?cms_preview=1",
-      isIframe: false,
-      pathname: "/contact",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    ads.fireWhatsAppClick("/contact", {
-      ads_conv_label_whatsapp: LABEL_WA,
-    });
-    ok(
-      "wa_normal_tab_param_fires",
-      gtagCalls.some((c) => c[0] === "event" && c[1] === "conversion") &&
-        gtagCalls.some((c) => c[0] === "event" && c[1] === "generate_lead")
-    );
-  }
-  {
-    const { gtagCalls, localStorage } = installWindow({
-      search: "",
-      isIframe: false,
-      pathname: "/products",
-    });
-    setConsent(localStorage, { analytics: true, advertising: true });
-    ads.fireWhatsAppClick("/products", {
-      ads_conv_label_whatsapp: LABEL_WA,
-    });
-    ok(
-      "wa_normal_unchanged",
-      gtagCalls.some((c) => c[0] === "event" && c[1] === "conversion") &&
-        gtagCalls.some((c) => c[0] === "event" && c[1] === "generate_lead")
-    );
-  }
-
-  // ── Source assertions: guards beside isSidhuPath; no api/ingest edits ────
-  const adsSrc = read("lib/adsConversions.ts");
-  const clientSrc = read("lib/insightsClient.ts");
-  const cmsSrc = read("lib/cmsPreview.ts");
+  const applyBody =
+    applyStart >= 0 && applyEnd > applyStart
+      ? tracking.slice(applyStart, applyEnd)
+      : "";
 
   ok(
-    "ads_purchase_guard_beside_sidhu",
-    /export function firePurchase[\s\S]*?if \(isSidhuPath\(\)\) return;\s*\n\s*if \(isCmsPreviewFrameFromWindow\(\)\) return;/.test(
-      adsSrc
+    "tc_suppression_after_revoke_and_hasOptional",
+    /if\s*\(\s*!hasOptional\s*\)/.test(applyBody) &&
+      /if\s*\(\s*options\?\.reloadIfRevoked\s*&&\s*revoked/.test(applyBody) &&
+      /isGoogleTagSuppressedContext\(\)/.test(applyBody)
+  );
+
+  const revokeIdx = applyBody.indexOf("if (!hasOptional)");
+  const reloadRevokedIdx = applyBody.indexOf(
+    "if (options?.reloadIfRevoked && revoked"
+  );
+  const suppressIdx = applyBody.indexOf("isGoogleTagSuppressedContext()");
+  const defaultsIdx = applyBody.indexOf("issueConsentDefaults()");
+  const injectIdx = applyBody.indexOf("injectGtagScriptOnce()");
+  ok(
+    "tc_suppress_before_issueConsentDefaults",
+    suppressIdx > reloadRevokedIdx &&
+      suppressIdx > revokeIdx &&
+      suppressIdx < defaultsIdx &&
+      defaultsIdx < injectIdx &&
+      defaultsIdx >= 0
+  );
+
+  ok(
+    "tc_mount_still_calls_applyTrackingPreference",
+    /if\s*\(\s*saved\s*&&\s*anyOptionalTrackingGranted\(saved\)\s*\)\s*\{\s*applyTrackingPreference\(saved\);/s.test(
+      tracking
     )
   );
   ok(
-    "ads_wa_guard_beside_sidhu",
-    /export function fireWhatsAppClick[\s\S]*?if \(isSidhuPath\(\)\) return;\s*\n\s*if \(isCmsPreviewFrameFromWindow\(\)\) return;/.test(
-      adsSrc
-    )
+    "tc_usePathname_watcher_present",
+    /usePathname\(\)/.test(tracking) &&
+      /\[hydrated,\s*pathname\]/.test(tracking) &&
+      /session\.pendingApply/.test(tracking)
   );
   ok(
-    "insights_imports_cms_preview",
-    /isCmsPreviewFrameFromWindow/.test(clientSrc) &&
-      /from ["']\.\/cmsPreview["']/.test(clientSrc)
-  );
-  ok(
-    "insights_shouldRecord_uses_preview",
-    /isCmsPreviewFrame\(/.test(clientSrc) &&
-      /isCmsPreviewFrameFromWindow\(\)/.test(clientSrc)
-  );
-  ok(
-    "insights_networkAllowed_preview",
-    /networkAllowed[\s\S]*!isCmsPreviewFrameFromWindow\(\)/.test(clientSrc)
-  );
-  ok(
-    "cms_helper_pure_and_wrapper",
-    /export function isCmsPreviewFrame\(/.test(cmsSrc) &&
-      /export function isCmsPreviewFrameFromWindow\(/.test(cmsSrc) &&
-      // MULTI-136: iframe AND (cms_preview param OR same-origin /sidhu parent).
-      // Without parentPathname, isSidhuAdminPathname is false → MULTI-133 truth table unchanged.
-      /opts\.isIframe === true &&\s*\(\s*isCmsPreviewQueryParam\(opts\.search\)\s*\|\|\s*isSidhuAdminPathname\(opts\.parentPathname\)\s*\)/.test(
-        cmsSrc
-      )
-  );
-  ok(
-    "existing_cms_exports_preserved",
-    /export function isCmsPreviewQueryParam/.test(cmsSrc) &&
-      /export function shouldAttachCmsPreviewListener/.test(cmsSrc) &&
-      /export function cmsPreviewHref/.test(cmsSrc)
+    "tc_ga_disable_both_ids",
+    /ga-disable-["']\s*\+\s*GA_MEASUREMENT_ID/.test(tracking) &&
+      /ga-disable-["']\s*\+\s*GOOGLE_ADS_ID/.test(tracking)
   );
 
+  // JSX/CSS block unchanged vs base SHA (banner/dialog return only)
+  // F4UK-MULTI-160: speed fix 2 — pre-hydration shell contract (was: if (!hydrated) return null;)
+  function extractMarkup(src) {
+    const norm = stripMulti160TrackingConsent(src).replace(/\r\n/g, "\n");
+    const marker = "if (!hydrated) return null;";
+    const i = norm.indexOf(marker);
+    const rest = i >= 0 ? norm.slice(i + marker.length) : norm;
+    const r = rest.indexOf("return (");
+    return r >= 0 ? rest.slice(r) : "";
+  }
+  const markup = extractMarkup(tracking);
+  const markupHash = crypto.createHash("sha256").update(markup).digest("hex");
+  ok(
+    "tc_jsx_css_byte_identical_vs_base",
+    markupHash === BASE_MARKUP_SHA256 && markup.length > 1000,
+    markupHash
+  );
+
+  // Simulated gate flow (mirror helper logic; approved pure helpers only)
+  function simulateApply(ctx) {
+    const calls = [];
+    const sessionSim = { pendingApply: false };
+    const flags = {};
+    const suppressed =
+      ctx.isSidhu ||
+      (ctx.isIframe === true &&
+        (cms.isCmsPreviewQueryParam(ctx.search) ||
+          cms.isSidhuAdminPathname(ctx.parentPathname)));
+    const hasOptional = !!(ctx.analytics || ctx.advertising);
+    if (!hasOptional) {
+      return { calls, sessionSim, flags, injected: false };
+    }
+    if (suppressed) {
+      sessionSim.pendingApply = true;
+      // IDs come from siteConfig (often empty); mirror disable-flag shape only.
+      flags["ga-disable-"] = true;
+      return { calls, sessionSim, flags, injected: false };
+    }
+    calls.push("issueConsentDefaults");
+    calls.push("issueConsentUpdate");
+    calls.push("injectGtagScriptOnce");
+    calls.push("issueGtagJsOnce");
+    calls.push("configurePermittedProducts");
+    return { calls, sessionSim, flags, injected: true };
+  }
+
+  {
+    const r = simulateApply({
+      isSidhu: true,
+      isIframe: false,
+      search: "",
+      analytics: true,
+      advertising: true,
+    });
+    ok(
+      "flow_suppressed_granted_no_inject",
+      r.injected === false &&
+        r.sessionSim.pendingApply === true &&
+        r.calls.length === 0
+    );
+  }
+  {
+    // after leaving /sidhu → public
+    const pending = true;
+    const publicApply = simulateApply({
+      isSidhu: false,
+      isIframe: false,
+      search: "",
+      analytics: true,
+      advertising: true,
+    });
+    ok(
+      "flow_public_after_pending_applies_once",
+      pending === true &&
+        publicApply.injected === true &&
+        publicApply.calls.join(",") ===
+          "issueConsentDefaults,issueConsentUpdate,injectGtagScriptOnce,issueGtagJsOnce,configurePermittedProducts"
+    );
+  }
+  {
+    const r = simulateApply({
+      isSidhu: false,
+      isIframe: false,
+      search: "",
+      analytics: true,
+      advertising: true,
+    });
+    ok(
+      "flow_public_granted_today_sequence",
+      r.injected === true &&
+        r.calls[0] === "issueConsentDefaults" &&
+        r.calls.includes("injectGtagScriptOnce")
+    );
+  }
+  {
+    const r = simulateApply({
+      isSidhu: false,
+      isIframe: false,
+      search: "",
+      analytics: false,
+      advertising: false,
+    });
+    ok("flow_deny_no_inject", r.injected === false && r.calls.length === 0);
+  }
+  {
+    const r = simulateApply({
+      isSidhu: false,
+      isIframe: true,
+      search: "",
+      parentPathname: "/sidhu",
+      analytics: true,
+      advertising: true,
+    });
+    ok(
+      "flow_iframe_parent_sidhu_suppressed",
+      r.injected === false && r.sessionSim.pendingApply === true
+    );
+  }
+
+  // Zero diff in NOT APPROVED + pages/api
+  {
+    const bad = [];
+    for (const f of NOT_APPROVED) {
+      const d = spawnSync("git", ["diff", "--name-only", BASE_SHA, "--", f], {
+        cwd: ROOT,
+        encoding: "utf8",
+      });
+      const w = spawnSync("git", ["diff", "--name-only", "HEAD", "--", f], {
+        cwd: ROOT,
+        encoding: "utf8",
+      });
+      const names = `${d.stdout || ""}\n${w.stdout || ""}`
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (names.length) bad.push(f);
+    }
+    ok("zero_diff_not_approved_list", bad.length === 0, bad.join(",") || "clean");
+  }
   {
     const MULTI137_API_OK = new Set([
       "pages/api/coupons.ts",
       "pages/api/faqs.ts",
       "pages/api/admin-reviews.ts",
     ]);
-    // F4UK-MULTI-139: atomic staff password + SEO reconcile lock.
     const MULTI139_API_OK = new Set([
       "pages/api/admin-profile.ts",
       "pages/api/admin-staff-password.ts",
@@ -840,12 +843,17 @@ const LABEL_WA = "WaLabel_99xyz";
   ]);
     const r = spawnSync(
       "git",
-      ["diff", "--name-only", "origin/main", "--", "pages/api", "lib/insightsIngest.ts"],
+      ["diff", "--name-only", BASE_SHA, "--", "pages/api"],
       { cwd: ROOT, encoding: "utf8" }
     );
-    const names = (r.stdout || "")
+    const workingApi = spawnSync(
+      "git",
+      ["diff", "--name-only", "HEAD", "--", "pages/api"],
+      { cwd: ROOT, encoding: "utf8" }
+    );
+    const names = `${r.stdout || ""}\n${workingApi.stdout || ""}`
       .split(/\r?\n/)
-      .map((s) => s.trim().replace(/\\/g, "/"))
+      .map((s) => s.trim())
       .filter(Boolean)
       .filter(
         (n) =>
@@ -855,7 +863,7 @@ const LABEL_WA = "WaLabel_99xyz";
           !MULTI145_API_OK.has(n) &&
         !MULTI150_API_OK.has(n)
       );
-    ok("zero_api_and_ingest_diff", names.length === 0, names.join(",") || "clean");
+    ok("zero_pages_api_diff", names.length === 0, names.join(",") || "clean");
   }
 
   {
@@ -889,7 +897,7 @@ const LABEL_WA = "WaLabel_99xyz";
   }
 
   clearWindow();
-  console.log(`\nMULTI-133 results: ${passed} passed, ${failed} failed`);
+  console.log(`\nMULTI-136 results: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => {
   console.error(e);

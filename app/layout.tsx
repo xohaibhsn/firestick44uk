@@ -17,6 +17,14 @@ import {
   defaultSocialImages,
   resolveDefaultOgImage,
 } from "@/lib/socialMetadata";
+import {
+  absoluteUrl,
+  BRAND_NAME,
+  GOOGLE_SITE_VERIFICATION,
+  SITE_INDEXABLE,
+  SITE_ORIGIN,
+  STORAGE_PREFIX,
+} from "@/lib/siteConfig";
 
 /** Request-scoped: metadata + RootLayout share one settings SELECT. */
 const getSiteSettings = cache(async (): Promise<Record<string, string>> => {
@@ -60,7 +68,7 @@ function faviconSizeUrl(url: string, size: number): string {
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = settings.site_title || "Firestick4UK";
+  const title = settings.site_title || BRAND_NAME;
   const tagline = settings.site_tagline || "Best Firestick Service in UK";
 
   // EACH KEY SEPARATE — never reuse across roles
@@ -91,15 +99,15 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords:
       "Firestick UK, Firestick subscription, Android box, streaming device, buy firestick UK",
     robots: {
-      index: true,
-      follow: true,
+      index: SITE_INDEXABLE,
+      follow: SITE_INDEXABLE,
       googleBot: {
-        index: true,
-        follow: true,
+        index: SITE_INDEXABLE,
+        follow: SITE_INDEXABLE,
       },
     },
     alternates: {
-      canonical: "https://firestick4uk.com",
+      canonical: SITE_ORIGIN,
     },
     authors: [{ name: title }],
     icons: {
@@ -114,7 +122,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: `${title} — ${tagline}`,
       description,
-      url: "https://firestick4uk.com",
+      url: SITE_ORIGIN,
       siteName: title,
       type: "website",
       images: social.images,
@@ -125,7 +133,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: social.twitterImages,
     },
-    metadataBase: new URL("https://firestick4uk.com"),
+    metadataBase: new URL(SITE_ORIGIN),
   };
 }
 
@@ -143,22 +151,26 @@ export default async function RootLayout({
     Object.prototype.hasOwnProperty.call(vatSeed, "prices_include_vat")
       ? vatSeed
       : undefined;
-  const logoUrl = settings.site_logo_url || "https://firestick4uk.com/logo.png";
-  const organizationLd = {
+  const logoUrl = settings.site_logo_url || absoluteUrl("/logo.png");
+  const organizationLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Firestick4UK",
-    url: "https://firestick4uk.com",
+    name: BRAND_NAME,
+    url: SITE_ORIGIN,
     logo: logoUrl,
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: contact.phone,
-      email: contact.email,
+      ...(contact.phone ? { telephone: contact.phone } : {}),
+      ...(contact.email ? { email: contact.email } : {}),
       contactType: "customer service",
       availableLanguage: "English",
     },
-    sameAs: [contact.telegramUrl],
   };
+  if (contact.telegramUrl) {
+    organizationLd.sameAs = [contact.telegramUrl];
+  }
+
+  const consentKey = STORAGE_PREFIX + "tracking_consent_v1";
 
   return (
     <html lang="en" className="h-full antialiased">
@@ -190,17 +202,18 @@ export default async function RootLayout({
         </noscript>
         <script
           dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var k='firestick_tracking_consent_v1';var raw=localStorage.getItem(k);var known=false;if(raw&&String(raw).trim()){try{var p=JSON.parse(raw);if(p&&typeof p==='object'&&p.version===2&&typeof p.analytics==='boolean'&&typeof p.advertising==='boolean')known=true;}catch(e2){known=false;}}var d=document.documentElement;if(known){d.setAttribute('data-consent-known','1');}else{d.setAttribute('data-consent-known','0');d.setAttribute('data-consent-banner','1');}}catch(e){}})();",
+            __html: `(function(){try{var k=${JSON.stringify(consentKey)};var raw=localStorage.getItem(k);var known=false;if(raw&&String(raw).trim()){try{var p=JSON.parse(raw);if(p&&typeof p==='object'&&p.version===2&&typeof p.analytics==='boolean'&&typeof p.advertising==='boolean')known=true;}catch(e2){known=false;}}var d=document.documentElement;if(known){d.setAttribute('data-consent-known','1');}else{d.setAttribute('data-consent-known','0');d.setAttribute('data-consent-banner','1');}}catch(e){}})();`,
           }}
         />
         <noscript>
           <style>{".tc-banner--ssr{display:none!important}"}</style>
         </noscript>
-        <meta
-          name="google-site-verification"
-          content="bE3BpMEsptGDckTW4IX1nVwGibbaaiphTCCbQp9y-FY"
-        />
+        {GOOGLE_SITE_VERIFICATION ? (
+          <meta
+            name="google-site-verification"
+            content={GOOGLE_SITE_VERIFICATION}
+          />
+        ) : null}
       </head>
       <body className="min-h-full flex flex-col">
         <JsonLd data={organizationLd} />

@@ -1,9 +1,10 @@
+import { SITE_ORIGIN, BRAND_NAME, SITE_HOST } from "@/lib/siteConfig";
 /**
  * Pure blog URL/canonical safety helpers for JSEO-B3.
  * No DB, no HTTP, no side effects.
  */
 
-export const BLOG_SITE_ORIGIN = "https://firestick4uk.com";
+export const BLOG_SITE_ORIGIN = SITE_ORIGIN;
 
 export function normalizeBlogSlug(slug: string | null | undefined): string {
   return String(slug || "")
@@ -12,7 +13,7 @@ export function normalizeBlogSlug(slug: string | null | undefined): string {
     .replace(/^\/+|\/+$/g, "");
 }
 
-/** Canonical model: https://firestick4uk.com/blog/{slug} (no trailing slash). */
+/** Canonical model: ${SITE_ORIGIN}/blog/{slug} (no trailing slash). */
 export function expectedBlogCanonical(slug: string | null | undefined): string {
   const s = normalizeBlogSlug(slug);
   return `${BLOG_SITE_ORIGIN}/blog/${s}`;
@@ -34,7 +35,7 @@ export type BlogCanonicalResult =
 
 /**
  * Blank → expected self canonical.
- * Exact HTTPS Firestick4UK blog URL for slug (optional trailing slash) → expected.
+ * Exact HTTPS ${BRAND_NAME} blog URL for slug (optional trailing slash) → expected.
  * Everything else → reject.
  */
 export function normalizeBlogCanonicalInput(
@@ -48,7 +49,7 @@ export function normalizeBlogCanonicalInput(
   if (!/^https?:\/\//i.test(raw)) {
     return {
       ok: false,
-      error: "Canonical must be the absolute Firestick4UK HTTPS blog URL for this slug.",
+      error: `Canonical must be the absolute ${BRAND_NAME} HTTPS blog URL for this slug.`,
     };
   }
 
@@ -62,10 +63,10 @@ export function normalizeBlogCanonicalInput(
   if (u.protocol !== "https:") {
     return { ok: false, error: "Canonical must use HTTPS." };
   }
-  if (u.hostname !== "firestick4uk.com") {
+  if (u.hostname !== SITE_HOST) {
     return {
       ok: false,
-      error: "Canonical must use the firestick4uk.com host (no www or external hosts).",
+      error: `Canonical must use the ${SITE_HOST} host (no www or external hosts).`,
     };
   }
   if (u.port && u.port !== "443") {
@@ -86,7 +87,7 @@ export function normalizeBlogCanonicalInput(
   if (!normalizeBlogSlug(slug) || path !== expectedPath) {
     return {
       ok: false,
-      error: "Canonical must match the current Firestick4UK blog URL for this slug.",
+      error: `Canonical must match the current ${BRAND_NAME} blog URL for this slug.`,
     };
   }
 

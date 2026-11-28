@@ -143,8 +143,8 @@ async function main() {
       {
         method: "GET",
         headers: {
-          host: "firestick4uk.com",
-          origin: "https://firestick4uk.com",
+          host: "localhost:3000",
+          origin: "http://localhost:3000",
           "x-forwarded-for": "198.51.100.10, 203.0.113.1",
           "x-real-ip": "198.51.100.10",
           "cf-connecting-ip": "198.51.100.10",
@@ -177,7 +177,7 @@ async function main() {
     await api.default(
       {
         method: "GET",
-        headers: { host: "firestick4uk.com", origin: "https://firestick4uk.com" },
+        headers: { host: "localhost:3000", origin: "http://localhost:3000" },
         socket: {},
       },
       res
@@ -208,8 +208,8 @@ async function main() {
       {
         method: "GET",
         headers: {
-          host: "firestick4uk.com",
-          origin: "https://firestick4uk.com",
+          host: "localhost:3000",
+          origin: "http://localhost:3000",
           "x-forwarded-for": "198.51.100.22",
           "x-real-ip": "198.51.100.22",
           "cf-connecting-ip": "198.51.100.22",

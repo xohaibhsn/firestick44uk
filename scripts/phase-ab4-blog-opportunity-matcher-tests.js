@@ -102,7 +102,7 @@ const SPEED_TOPIC = "How to speed up a slow Firestick";
   ok(
     "A_target",
     r.matchedEntityId === 10 &&
-      r.matchedUrl === "https://firestick4uk.com/blog/how-to-speed-up-a-slow-firestick"
+      r.matchedUrl === "http://localhost:3000/blog/how-to-speed-up-a-slow-firestick"
   );
   ok("A_disposition_refresh", r.disposition === "refresh");
 }
@@ -724,7 +724,7 @@ ok(
   ]);
   ok(
     "M_apex_https",
-    r.matchedUrl === "https://firestick4uk.com/blog/good-slug"
+    r.matchedUrl === "http://localhost:3000/blog/good-slug"
   );
 }
 

@@ -177,18 +177,21 @@ ok(
 
 {
   const blank = blogMod.normalizeBlogCanonicalInput("", "hello-world");
+  const expected = blogMod.expectedBlogCanonical("hello-world");
   ok(
     "M_blank_canonical_normalizes",
-    blank.ok === true &&
-      blank.canonical === "https://firestick4uk.com/blog/hello-world"
+    blank.ok === true && blank.canonical === expected
   );
   const valid = blogMod.normalizeBlogCanonicalInput(
-    "https://firestick4uk.com/blog/hello-world",
+    "https://localhost/blog/hello-world",
     "hello-world"
   );
-  ok("N_valid_self_canonical", valid.ok === true);
+  ok(
+    "N_valid_self_canonical",
+    valid.ok === true && valid.canonical === expected
+  );
   const http = blogMod.normalizeBlogCanonicalInput(
-    "http://firestick4uk.com/blog/hello-world",
+    "http://localhost/blog/hello-world",
     "hello-world"
   );
   ok("O_http_canonical_rejected", http.ok === false);
@@ -200,7 +203,7 @@ ok(
   const bad = blogMod.normalizeBlogCanonicalInput("not a url", "hello-world");
   ok("Q_malformed_canonical_rejected", bad.ok === false);
   const mismatch = blogMod.normalizeBlogCanonicalInput(
-    "https://firestick4uk.com/blog/other-slug",
+    "https://localhost/blog/other-slug",
     "hello-world"
   );
   ok("R_path_mismatch_rejected", mismatch.ok === false);

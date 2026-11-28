@@ -34,7 +34,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMounted(true);
     try {
-      const saved = localStorage.getItem('firestick_cart');
+      const saved = localStorage.getItem('phx_cart');
       if (saved) setCart(JSON.parse(saved));
     } catch {}
   }, []);
@@ -42,7 +42,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!mounted) return;
     try {
-      localStorage.setItem('firestick_cart', JSON.stringify(cart));
+      localStorage.setItem('phx_cart', JSON.stringify(cart));
     } catch {}
   }, [cart, mounted]);
 

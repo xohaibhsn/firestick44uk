@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CmsBody from "@/components/CmsBody";
@@ -144,10 +145,11 @@ export default function PrivacyPolicyClient({
               <h2>9. Contact Us</h2>
               <p>If you have any questions about this Privacy Policy or how we handle your data, please contact us:</p>
               <div className="highlight-box">
-                <p>📧 Email: {contact.email}<br />
-                💬 WhatsApp: {contact.phone}<br />
-                ✈️ Telegram: {contact.telegram}<br />
-                🌐 Website: firestick4uk.com</p>
+                <p>
+                {contact.email ? <>📧 Email: {contact.email}<br /></> : null}
+                {contact.whatsapp || contact.phone ? <>💬 WhatsApp: {contact.phone || contact.whatsapp}<br /></> : null}
+                {contact.telegram ? <>✈️ Telegram: {contact.telegram}<br /></> : null}
+                🌐 Website: {SITE_HOST}</p>
               </div>
               <p>You also have the right to lodge a complaint with the Information Commissioner&apos;s Office (ICO) at ico.org.uk if you believe your data has been mishandled.</p>
             </div>

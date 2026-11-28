@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/siteConfig";
 import { unstable_cache } from "next/cache";
 import pool from "@/lib/db";
 import { getSubscriptionSlugConfig } from "@/lib/subscriptionSlugServer";
@@ -18,7 +19,7 @@ export type SitemapDynamicData = {
   includeSeasonalHub: boolean;
 };
 
-const DEFAULT_SUBSCRIPTION_URL = "https://firestick4uk.com/iptv-subscriptions-uk";
+const DEFAULT_SUBSCRIPTION_URL = absoluteUrl("/iptv-subscriptions-uk");
 
 export function emptySitemapDynamicData(): SitemapDynamicData {
   return {

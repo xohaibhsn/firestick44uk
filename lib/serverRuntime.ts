@@ -3,6 +3,7 @@
  * Reads /proc status + cwd only; never process environment files; never full argv.
  */
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -71,7 +72,7 @@ export function parseProcStatus(body: string): {
 
 /**
  * Site hint = basename of the folder after "domains/" in a resolved cwd
- * (e.g. .../domains/firestick4uk.com/public_html → firestick4uk.com).
+ * (e.g. .../domains/${SITE_HOST}/public_html → ${SITE_HOST}).
  */
 export function siteHintFromCwd(cwd: string | null | undefined): string | null {
   if (!cwd) return null;

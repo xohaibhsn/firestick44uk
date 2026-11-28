@@ -153,12 +153,16 @@ export default function FAQClient({
             <h2 className="help-title">{t("faq_help_title", "Still Need Help?")}</h2>
             <p className="help-sub">{t("faq_help_sub", "Cannot find the answer you are looking for? Our team is happy to help.")}</p>
             <div className="help-btns">
+              {contact.whatsappUrl ? (
               <a href={contact.whatsappUrl} className="btn-whatsapp" target="_blank" rel="noopener noreferrer">
                 {t("faq_wa_btn", "WhatsApp Us")}
               </a>
+              ) : null}
+              {contact.telegramUrl ? (
               <a href={contact.telegramUrl} className="btn-telegram" target="_blank" rel="noopener noreferrer">
                 Telegram {contact.telegram}
               </a>
+              ) : null}
               <a href={t("faq_contact_link", "/contact")} className="btn-contact">{t("faq_contact_btn", "Contact Form")}</a>
             </div>
           </div>

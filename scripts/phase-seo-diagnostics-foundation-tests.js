@@ -65,9 +65,9 @@ const healthyProduct = {
   name: "Healthy Product",
   slug: "healthy-product",
   active: true,
-  title: "Healthy Product | Firestick4UK",
+  title: "Healthy Product | Store",
   description: "A short effective description under the limit.",
-  publicUrl: "https://firestick4uk.com/products/healthy-product",
+  publicUrl: "https://localhost/products/healthy-product",
   ogSource: "Custom OG",
 };
 
@@ -153,9 +153,9 @@ const healthyBlog = {
   slug: "healthy-article",
   status: "published",
   active: true,
-  effectiveTitle: "Healthy Article | Firestick4UK Blog",
+  effectiveTitle: "Healthy Article | Store Blog",
   effectiveDescription: "A short blog description under the limit.",
-  publicUrl: "https://firestick4uk.com/blog/healthy-article",
+  publicUrl: "https://localhost/blog/healthy-article",
   featuredImage: true,
   canonicalHealth: "Auto",
   canonicalDetail: "Blank — public page uses auto canonical",

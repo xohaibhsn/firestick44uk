@@ -1,3 +1,4 @@
+import { SITE_ORIGIN, absoluteUrl, BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -48,16 +49,16 @@ function stripHtml(html: string): string {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
-  if (!post) return { title: "Post Not Found | Firestick4UK Blog" };
+  if (!post) return { title: `Post Not Found | ${BRAND_NAME} Blog` };
 
-  const title = `${post.meta_title || post.title} | Firestick4UK Blog`;
+  const title = `${post.meta_title || post.title} | ${BRAND_NAME} Blog`;
   const description = stripHtml(post.meta_description || post.excerpt || "");
-  const canonical = post.canonical_url || `https://firestick4uk.com/blog/${post.slug || slug}`;
+  const canonical = post.canonical_url || `${SITE_ORIGIN}/blog/${post.slug || slug}`;
   const featured = String(post.featured_image || "").trim();
   const cmsDefault = await getDefaultOgImageFromSettings();
   const social = defaultSocialImages(
     resolveSocialImagePrecedence(featured, cmsDefault),
-    post.title || "Firestick4UK"
+    post.title || BRAND_NAME
   );
   const dates = resolveArticleDates(post.created_at, post.updated_at);
 
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       ...(description ? { description } : {}),
       url: canonical,
-      siteName: "Firestick4UK",
+      siteName: BRAND_NAME,
       type: "article",
       ...(dates.publishedTime ? { publishedTime: dates.publishedTime } : {}),
       images: social.images,
@@ -93,7 +94,7 @@ export default async function BlogSlugPage({ params }: { params: Promise<{ slug:
     notFound();
   }
 
-  const canonical = post.canonical_url || `https://firestick4uk.com/blog/${post.slug || slug}`;
+  const canonical = post.canonical_url || `${SITE_ORIGIN}/blog/${post.slug || slug}`;
   const faqsArr = post.faqs
     ? (typeof post.faqs === "string" ? JSON.parse(post.faqs) : post.faqs) as Array<{question:string;answer:string}>
     : [];
@@ -107,15 +108,15 @@ export default async function BlogSlugPage({ params }: { params: Promise<{ slug:
     headline: post.title,
     author: {
       "@type": "Organization",
-      name: "Firestick4UK",
-      url: "https://firestick4uk.com",
+      name: BRAND_NAME,
+      url: SITE_ORIGIN,
     },
     publisher: {
       "@type": "Organization",
-      name: "Firestick4UK",
+      name: BRAND_NAME,
       logo: {
         "@type": "ImageObject",
-        url: "https://firestick4uk.com/logo.png",
+        url: absoluteUrl("/logo.png"),
       },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
@@ -142,8 +143,8 @@ export default async function BlogSlugPage({ params }: { params: Promise<{ slug:
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://firestick4uk.com" },
-          { name: "Blog", url: "https://firestick4uk.com/blog" },
+          { name: "Home", url: SITE_ORIGIN },
+          { name: "Blog", url: absoluteUrl("/blog") },
           { name: post.title || slug, url: canonical },
         ]}
       />

@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/siteConfig";
 import { unstable_cache } from "next/cache";
 import pool from "@/lib/db";
 
@@ -7,7 +8,7 @@ import pool from "@/lib/db";
  * Favicon server lookup freshness is TTL-only (≤300 seconds).
  */
 export const FAVICON_CACHE_TTL_SECONDS = 300;
-export const FAVICON_FALLBACK_URL = "https://firestick4uk.com/og-default.png";
+export const FAVICON_FALLBACK_URL = absoluteUrl("/og-default.png");
 
 function applyCloudinaryFaviconTransform(url: string): string {
   if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {

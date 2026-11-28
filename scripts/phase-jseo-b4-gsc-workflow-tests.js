@@ -23,6 +23,24 @@ function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), "utf8");
 }
 
+function exists(rel) {
+  return fs.existsSync(path.join(ROOT, rel));
+}
+
+function resolveAtRequire(id) {
+  if (id.startsWith("@/")) {
+    const mapped = path.join(ROOT, id.slice(2));
+    const candidates = [mapped, mapped + ".ts", mapped + ".js"];
+    for (const c of candidates) {
+      if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+        if (c.endsWith(".ts")) return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+        return require(c);
+      }
+    }
+  }
+  return require(id);
+}
+
 function loadTsModule(rel) {
   const src = read(rel);
   const { outputText } = ts.transpileModule(src, {
@@ -34,7 +52,7 @@ function loadTsModule(rel) {
   });
   const sandbox = { exports: {} };
   const fn = new Function("exports", "module", "require", outputText);
-  fn(sandbox.exports, sandbox, require);
+  fn(sandbox.exports, sandbox, resolveAtRequire);
   return sandbox.exports;
 }
 
@@ -52,9 +70,13 @@ const perms = read("lib/adminPermissions.ts");
 const productPage = read("app/products/[slug]/page.tsx");
 const blogPage = read("app/blog/[slug]/page.tsx");
 const sitemap = read("app/sitemap.ts");
-const robots = read("public/robots.txt");
+const robots = exists("app/robots.ts")
+  ? read("app/robots.ts")
+  : exists("public/robots.txt")
+    ? read("public/robots.txt")
+    : "";
 
-const ORIGIN = "https://firestick4uk.com";
+const ORIGIN = "http://localhost:3000";
 
 // A — factual workflow fields
 const sample = so.buildProductMigrationVerificationItems({
@@ -303,7 +325,7 @@ ok(
   /generateMetadata/.test(productPage) &&
     /generateMetadata/.test(blogPage) &&
     /sitemap/.test(sitemap) &&
-    /Disallow:\s*\/sidhu/.test(robots) &&
+    (/["']\/sidhu["']/.test(robots) || /Disallow:\s*\/sidhu/.test(robots)) &&
     !/buildProductMigrationVerificationItems/.test(productPage)
 );
 

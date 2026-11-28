@@ -1,3 +1,4 @@
+import { BRAND_NAME, BRAND_UPPER } from "@/lib/siteConfig";
 import { permanentRedirect } from "next/navigation";
 import { resolveManagedRedirectForCurrentRequest } from "@/lib/urlRedirectRuntime";
 
@@ -16,7 +17,7 @@ export default async function GlobalNotFound() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Page Not Found — Firestick4UK</title>
+        <title>Page Not Found — {BRAND_NAME}</title>
         <style>{`
           *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
           body{background:#FFFFFF;color:#111111;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
@@ -37,7 +38,7 @@ export default async function GlobalNotFound() {
       <body>
         <div className="bar">
           <a className="logo" href="/">
-            FIRESTICK4UK
+            {BRAND_UPPER}
           </a>
         </div>
         <div className="wrap">

@@ -1,3 +1,4 @@
+import { BRAND_NAME, SITE_HOST } from "@/lib/siteConfig";
 /**
  * F4UK-MULTI-130 — pure Google-style SERP snippet preview helpers.
  * Fallback rules match editor placeholders / API save behaviour.
@@ -19,9 +20,9 @@ export function buildProductSeoSnippetPreview(opts: {
     .replace(/\s+/g, " ")
     .trim();
 
-  const title = seoTitle || name || "Product Name | Firestick4UK";
+  const title = seoTitle || name || `Product Name | ${BRAND_NAME}`;
   const description = meta || short || "";
-  const url = `firestick4uk.com/products/${slug}`;
+  const url = `${SITE_HOST}/products/${slug}`;
 
   return { title, url, description };
 }

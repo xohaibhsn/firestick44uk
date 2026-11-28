@@ -884,7 +884,7 @@ ok(
       makeRequest({
         candidate: makeCandidate({
           contentHtml: substantiveBody(
-            '<a href="https://www.firestick4uk.com/blog/x">x</a>'
+            '<a href="https://www.localhost/blog/x">x</a>'
           ),
         }),
       })

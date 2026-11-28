@@ -141,7 +141,7 @@ console.log("\nF4UK-MULTI-130 WooCommerce-style product admin\n");
       active: 1,
       stock: "Digital",
       lifecycle_mode: "permanent",
-      seo_title: "Firestick 4K | Firestick4UK",
+      seo_title: "Firestick 4K | Store",
       meta_description: "A short effective description under the limit for SEO.",
       short_description: "A short effective description under the limit for SEO.",
       full_description: "<p>Body</p>",
@@ -378,7 +378,7 @@ console.log("\nF4UK-MULTI-130 WooCommerce-style product admin\n");
     "snippet_fallback",
     prev.title === "Firestick" &&
       prev.description === "Short desc here" &&
-      /firestick4uk\.com\/products\/firestick/.test(prev.url)
+      /localhost(?::3000)?\/products\/firestick/.test(prev.url)
   );
 }
 

@@ -1,3 +1,4 @@
+import { BRAND_NAME, SITE_HOST } from "@/lib/siteConfig";
 /**
  * AB-3 — Pure deterministic Blog Opportunity / Next-Best-Action engine.
  *
@@ -106,8 +107,6 @@ const DISPOSITIONS = new Set<ExistingContentDisposition>([
   "historical_recovery",
 ]);
 
-const SITE_HOST = "firestick4uk.com";
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
@@ -116,7 +115,7 @@ function clampText(value: string, max: number): string {
   return value.length > max ? value.slice(0, max) : value;
 }
 
-/** On-site HTTPS Firestick4UK URL (apex host only). */
+/** On-site HTTPS brand URL (apex host only). */
 export function isOnSiteFirestickUrl(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const raw = value.trim();

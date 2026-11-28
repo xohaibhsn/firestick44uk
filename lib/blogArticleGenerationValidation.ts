@@ -17,6 +17,7 @@
  * must still use existing sanitization; publication must still pass AB-1.
  */
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import {
   BLOG_ARTICLE_GENERATION_HOLD_MESSAGES,
   BLOG_ARTICLE_GENERATION_INTENT,
@@ -399,11 +400,11 @@ function classifyPreviewHref(href: string): { ok: boolean; detail: string } {
       return { ok: false, detail: "Credentials in URLs are not allowed." };
     }
     const host = parsed.hostname.toLowerCase();
-    if (host === "firestick4uk.com" || host === "www.firestick4uk.com") {
-      if (parsed.protocol !== "https:" || host !== "firestick4uk.com") {
+    if (host === SITE_HOST || host === `www.${SITE_HOST}`) {
+      if (parsed.protocol !== "https:" || host !== SITE_HOST) {
         return {
           ok: false,
-          detail: "Internal absolute links must use HTTPS apex firestick4uk.com.",
+          detail: `Internal absolute links must use HTTPS apex ${SITE_HOST}.`,
         };
       }
       return { ok: true, detail: "" };

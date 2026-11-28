@@ -3,6 +3,7 @@
  * SELECT-only DB access. No CMS/Issue Memory/Berlin writes.
  */
 
+import { BRAND_NAME } from "@/lib/siteConfig";
 import OpenAI from "openai";
 import pool from "@/lib/db";
 import { diagnoseBlog, diagnoseProduct } from "@/lib/seoDiagnostics";
@@ -264,7 +265,7 @@ export function buildProductFieldsDraftContext(
       : {
           ...request.authoritative,
           productId: request.productId,
-          brand: request.authoritative.brand || "Firestick4UK",
+          brand: request.authoritative.brand || BRAND_NAME,
         };
   return {
     productId: request.productId,
@@ -1277,7 +1278,7 @@ export function buildImageBriefContext(
       : {
           ...request.authoritative,
           productId: request.productId,
-          brand: request.authoritative.brand || "Firestick4UK",
+          brand: request.authoritative.brand || BRAND_NAME,
         };
   return {
     productId: request.productId,

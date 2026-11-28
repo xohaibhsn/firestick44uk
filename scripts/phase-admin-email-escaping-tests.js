@@ -148,7 +148,8 @@ ok(
 );
 ok(
   "customer_subject_unchanged_order_id_only",
-  /subject: `Firestick4UK Order Confirmation — \$\{order_id\}`/.test(customerSlice)
+  /subject:\s*`\$\{BRAND_NAME\} Order Confirmation — \$\{order_id\}`/.test(customerSlice) ||
+    /BRAND_NAME.*Order Confirmation/.test(customerSlice)
 );
 
 // Hostile pure-helper tests

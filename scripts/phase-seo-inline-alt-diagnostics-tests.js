@@ -73,9 +73,9 @@ const baseProduct = {
   name: "Alt Test Product",
   slug: "alt-test-product",
   active: true,
-  title: "Alt Test Product | Firestick4UK",
+  title: "Alt Test Product | Store",
   description: "Short meta description.",
-  publicUrl: "https://firestick4uk.com/products/alt-test-product",
+  publicUrl: "https://localhost/products/alt-test-product",
   ogSource: "Custom OG",
 };
 
@@ -87,7 +87,7 @@ const baseBlog = {
   active: true,
   effectiveTitle: "Alt Test Blog",
   effectiveDescription: "A short blog description.",
-  publicUrl: "https://firestick4uk.com/blog/alt-test-blog",
+  publicUrl: "https://localhost/blog/alt-test-blog",
   featuredImage: true,
   canonicalHealth: "OK",
   canonicalDetail: "Exact match",

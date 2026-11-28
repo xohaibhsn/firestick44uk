@@ -1,4 +1,5 @@
 "use client";
+import { SITE_ORIGIN, absoluteUrl } from "@/lib/siteConfig";
 import { useEffect, useState, useRef, useCallback } from "react";
 import xss from "xss";
 import { fixContentLinkRels } from "@/lib/seoLinks";
@@ -158,8 +159,8 @@ export default function ProductsClient({
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://firestick4uk.com" },
-          { name: "Products", url: "https://firestick4uk.com/products" },
+          { name: "Home", url: SITE_ORIGIN },
+          { name: "Products", url: absoluteUrl("/products") },
         ]}
       />
       <style>{`

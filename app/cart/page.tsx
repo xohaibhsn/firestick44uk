@@ -1,5 +1,6 @@
 "use client";
 export const dynamic = 'force-dynamic';
+import { SITE_HOST } from "@/lib/siteConfig";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "../lib/cartContext";
@@ -967,7 +968,7 @@ export default function CartPage() {
           .join("\n");
         const fullAddress = [form.address, form.city, form.postcode].filter(Boolean).join(', ');
         const waMessage = [
-          '🛍️ *NEW ORDER — firestick4uk.com*',
+          `🛍️ *NEW ORDER — ${SITE_HOST}*`,
           '',
           `📋 *Order ID:* ${oid}`,
           `👤 *Name:* ${identity.customer_name}`,
@@ -992,7 +993,7 @@ export default function CartPage() {
           paymentReference ? `🏷️ *Payment Reference:* ${paymentReference}` : '💳 *Payment Reference:* Not provided',
           '',
           '📦 *Status:* Pending ⏳',
-          '— Sent from firestick4uk.com',
+          `— Sent from ${SITE_HOST}`,
         ].filter(Boolean).join('\n');
 
         const normalizedForm = {
@@ -1117,6 +1118,7 @@ export default function CartPage() {
                 {couponApplied && <div style={{fontSize:12,color:"#00c864"}}>✅ {couponApplied.message} — Save £{discountAmount.toFixed(2)}</div>}
                 {couponError && <div style={{fontSize:12,color:"#ff6666"}}>❌ {couponError}</div>}
               </div>
+              {contact.whatsappUrl ? (
               <a
                 className="cart-help-wa"
                 href={contact.whatsappUrl}
@@ -1126,6 +1128,7 @@ export default function CartPage() {
               >
                 💬 {t("cart_wa_btn", "WhatsApp Us")}
               </a>
+              ) : null}
               <button
                 className={`checkout-btn${classificationLoading ? " preparing" : ""}`}
                 disabled={cart.length === 0 || classificationBlocked}
@@ -1577,12 +1580,16 @@ export default function CartPage() {
                         <button onClick={handleOrder} style={{background:"#FFFFFF",border:"1px solid #FCA5A5",color:"#B91C1C",padding:"7px 16px",borderRadius:"8px",fontSize:"12px",cursor:"pointer",minHeight:44}}>
                           🔄 {t("cart_retry", "Retry")}
                         </button>
+                        {contact.whatsappUrl ? (
                         <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" style={{background:"rgba(37,211,102,0.15)",border:"1px solid rgba(37,211,102,0.3)",color:"#15803D",padding:"7px 16px",borderRadius:"8px",fontSize:"12px",textDecoration:"none"}}>
                           💬 {t("cart_wa_btn", "WhatsApp Us")}
                         </a>
+                        ) : null}
+                        {contact.telegramUrl ? (
                         <a href={contact.telegramUrl} target="_blank" rel="noopener noreferrer" style={{background:"rgba(34,158,217,0.15)",border:"1px solid rgba(34,158,217,0.3)",color:"#0369A1",padding:"7px 16px",borderRadius:"8px",fontSize:"12px",textDecoration:"none"}}>
                           ✈️ Telegram {contact.telegram}
                         </a>
+                        ) : null}
                       </div>
                     </div>
                   )}

@@ -141,14 +141,14 @@ function makeSlot(slot, overrides = {}) {
     format: isOg ? "jpg" : "webp",
     composition: finalUse ? `Clean commercial composition for ${slot}` : "",
     prompt: finalUse
-      ? `Premium Firestick4UK product visual for ${slot}, UK ecommerce, no logos`
+      ? `Premium Store product visual for ${slot}, UK ecommerce, no logos`
       : "",
     negative_prompt: "watermarks, fake badges, third-party logos, text artifacts",
     approved_text: "",
     text_guidance: finalUse
       ? "Generate without embedded text; add exact text later if needed."
       : "",
-    alt_text: finalUse ? `Firestick4UK product image for ${slot}` : "",
+    alt_text: finalUse ? `Store product image for ${slot}` : "",
     ...overrides,
     slot,
   };
@@ -173,7 +173,7 @@ function baseImageBriefRequest(extra = {}) {
     productKind: "digital_subscription",
     authoritative: {
       productKind: "digital_subscription",
-      brand: "Firestick4UK",
+      brand: "Store",
       canonicalName: "PAI5 Image Brief Test",
       productId: null,
       active: true,
@@ -261,7 +261,7 @@ console.log("\nPAI-5 Product Image Brief\n");
       baseImageBriefRequest({
         authoritative: {
           productKind: "digital_subscription",
-          brand: "Firestick4UK",
+          brand: "Store",
           canonicalName: "",
           productId: null,
           active: true,
@@ -297,7 +297,7 @@ console.log("\nPAI-5 Product Image Brief\n");
   const merged = mergeProductAuthoritativeWithDb(
     {
       productKind: "digital_subscription",
-      brand: "Firestick4UK",
+      brand: "Store",
       canonicalName: "Client Spoof Name",
       productId: 12,
       active: false,

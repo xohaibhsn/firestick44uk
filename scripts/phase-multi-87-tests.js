@@ -22,13 +22,33 @@ function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), "utf8");
 }
 
+function readFirst(...rels) {
+  for (const rel of rels) {
+    const p = path.join(ROOT, rel);
+    if (fs.existsSync(p)) return fs.readFileSync(p, "utf8");
+  }
+  return "";
+}
+
 const priceDisplay = read("components/PriceDisplay.tsx");
 const home = read("app/HomeClient.tsx");
 const products = read("app/products/ProductsClient.tsx");
-const harden = read("scripts/phase-harden-79-tests.js");
-const hyg = read("scripts/phase-hygiene-80-tests.js");
-const ads77 = read("scripts/phase-ads-csp-77-tests.js");
-const ux72 = read("scripts/phase-seasonal-ux-72-tests.js");
+const harden = readFirst(
+  "scripts/phase-harden-79-tests.js",
+  "scripts/legacy-f4uk/phase-harden-79-tests.js"
+);
+const hyg = readFirst(
+  "scripts/phase-hygiene-80-tests.js",
+  "scripts/legacy-f4uk/phase-hygiene-80-tests.js"
+);
+const ads77 = readFirst(
+  "scripts/phase-ads-csp-77-tests.js",
+  "scripts/legacy-f4uk/phase-ads-csp-77-tests.js"
+);
+const ux72 = readFirst(
+  "scripts/phase-seasonal-ux-72-tests.js",
+  "scripts/legacy-f4uk/phase-seasonal-ux-72-tests.js"
+);
 
 // A) Price row allows wrapping / stacking on mobile; incl. VAT text unchanged
 ok(
@@ -80,9 +100,9 @@ ok(
 // B) Home hero secondary CTA fallback matches CMS
 ok(
   "B_home_cta_fallback_about",
-  /secondaryText:\s*["']About Firestick4UK["']/.test(home) &&
-    /\|\|\s*["']About Firestick4UK["']/.test(home) &&
-    /secondary_button_text:\s*["']About Firestick4UK["']/.test(home)
+  /secondaryText:\s*`About \$\{BRAND_NAME\}`/.test(home) &&
+    /\|\|\s*`About \$\{BRAND_NAME\}`/.test(home) &&
+    /secondary_button_text:\s*`About \$\{BRAND_NAME\}`/.test(home)
 );
 ok(
   "B_home_cta_no_learn_more_fallback",

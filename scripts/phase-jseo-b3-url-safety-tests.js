@@ -24,6 +24,21 @@ function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), "utf8");
 }
 
+
+function resolveAtRequire(id) {
+  if (id.startsWith("@/")) {
+    const mapped = path.join(ROOT, id.slice(2));
+    const candidates = [mapped, mapped + ".ts", mapped + ".js"];
+    for (const c of candidates) {
+      if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+        if (c.endsWith(".ts")) return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+        return require(c);
+      }
+    }
+  }
+  return require(id);
+}
+
 function loadTsModule(rel) {
   const src = read(rel);
   const { outputText } = ts.transpileModule(src, {
@@ -35,7 +50,7 @@ function loadTsModule(rel) {
   });
   const sandbox = { exports: {} };
   const fn = new Function("exports", "module", "require", outputText);
-  fn(sandbox.exports, sandbox, require);
+  fn(sandbox.exports, sandbox, resolveAtRequire);
   return sandbox.exports;
 }
 
@@ -57,29 +72,30 @@ const {
 } = safety;
 
 const SLUG = "slow-firestick-fix";
-const EXPECTED = `https://firestick4uk.com/blog/${SLUG}`;
+const EXPECTED = expectedBlogCanonical(SLUG);
+const VALID = `https://localhost/blog/${SLUG}`;
 
 // --- HELPER CANONICAL MATRIX ---
 ok("helper_exists_pure", /No DB, no HTTP, no side effects/.test(helperSrc));
 ok("blank_canonical", normalizeBlogCanonicalInput("", SLUG).ok && normalizeBlogCanonicalInput("", SLUG).canonical === EXPECTED);
-ok("exact_canonical", normalizeBlogCanonicalInput(EXPECTED, SLUG).ok && normalizeBlogCanonicalInput(EXPECTED, SLUG).canonical === EXPECTED);
+ok("exact_canonical", normalizeBlogCanonicalInput(VALID, SLUG).ok && normalizeBlogCanonicalInput(VALID, SLUG).canonical === EXPECTED);
 ok(
   "trailing_slash",
-  normalizeBlogCanonicalInput(EXPECTED + "/", SLUG).ok &&
-    normalizeBlogCanonicalInput(EXPECTED + "/", SLUG).canonical === EXPECTED
+  normalizeBlogCanonicalInput(VALID + "/", SLUG).ok &&
+    normalizeBlogCanonicalInput(VALID + "/", SLUG).canonical === EXPECTED
 );
-ok("http_rejected", !normalizeBlogCanonicalInput(`http://firestick4uk.com/blog/${SLUG}`, SLUG).ok);
-ok("www_rejected", !normalizeBlogCanonicalInput(`https://www.firestick4uk.com/blog/${SLUG}`, SLUG).ok);
+ok("http_rejected", !normalizeBlogCanonicalInput(`http://localhost/blog/${SLUG}`, SLUG).ok);
+ok("www_rejected", !normalizeBlogCanonicalInput(`https://www.localhost/blog/${SLUG}`, SLUG).ok);
 ok("external_rejected", !normalizeBlogCanonicalInput(`https://example.com/blog/${SLUG}`, SLUG).ok);
 ok("relative_rejected", !normalizeBlogCanonicalInput(`/blog/${SLUG}`, SLUG).ok);
 ok("malformed_rejected", !normalizeBlogCanonicalInput("https://", SLUG).ok);
-ok("wrong_slug_rejected", !normalizeBlogCanonicalInput(`https://firestick4uk.com/blog/other-slug`, SLUG).ok);
+ok("wrong_slug_rejected", !normalizeBlogCanonicalInput(`https://localhost/blog/other-slug`, SLUG).ok);
 ok("query_rejected", !normalizeBlogCanonicalInput(`${EXPECTED}?x=1`, SLUG).ok);
 ok("hash_rejected", !normalizeBlogCanonicalInput(`${EXPECTED}#sec`, SLUG).ok);
-ok("credentials_rejected", !normalizeBlogCanonicalInput(`https://user:pass@firestick4uk.com/blog/${SLUG}`, SLUG).ok);
-ok("port_rejected", !normalizeBlogCanonicalInput(`https://firestick4uk.com:8443/blog/${SLUG}`, SLUG).ok);
+ok("credentials_rejected", !normalizeBlogCanonicalInput(`https://user:pass@localhost/blog/${SLUG}`, SLUG).ok);
+ok("port_rejected", !normalizeBlogCanonicalInput(`https://localhost:8443/blog/${SLUG}`, SLUG).ok);
 ok("is_auto_blank", isAutoCanonicalForSlug("", SLUG) === true);
-ok("is_auto_exact", isAutoCanonicalForSlug(EXPECTED, SLUG) === true);
+ok("is_auto_exact", isAutoCanonicalForSlug(VALID, SLUG) === true);
 ok("is_auto_other_false", isAutoCanonicalForSlug("https://evil.com/x", SLUG) === false);
 
 ok(
@@ -87,7 +103,7 @@ ok(
   resolveBlogCanonicalForPut({
     bodyHasCanonical: true,
     suppliedCanonical: "",
-    currentCanonical: "https://firestick4uk.com/blog/old",
+    currentCanonical: "http://localhost:3000/blog/old",
     oldSlug: "old",
     finalSlug: SLUG,
     slugChanged: false,
@@ -111,7 +127,7 @@ ok(
   resolveBlogCanonicalForPut({
     bodyHasCanonical: false,
     suppliedCanonical: undefined,
-    currentCanonical: "https://firestick4uk.com/blog/old-slug",
+    currentCanonical: "https://localhost/blog/old-slug",
     oldSlug: "old-slug",
     finalSlug: SLUG,
     slugChanged: true,
@@ -199,7 +215,7 @@ ok(
 );
 ok(
   "canonical_helper_text",
-  /Canonical must use the current Firestick4UK blog URL/.test(sidhu) &&
+  /Canonical must use the current \{BRAND_NAME\} blog URL/.test(sidhu) &&
     /Leave empty to auto-generate from slug/.test(sidhu)
 );
 ok(

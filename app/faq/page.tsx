@@ -1,3 +1,4 @@
+import { SITE_ORIGIN, absoluteUrl } from "@/lib/siteConfig";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import JsonLd from "@/components/JsonLd";
 import { getPublicVisibleFaqs } from "@/lib/publicFaqsServer";
@@ -25,8 +26,8 @@ export default async function FAQPage() {
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://firestick4uk.com" },
-          { name: "FAQ", url: "https://firestick4uk.com/faq" },
+          { name: "Home", url: SITE_ORIGIN },
+          { name: "FAQ", url: absoluteUrl("/faq") },
         ]}
       />
       <JsonLd data={faqLd} />

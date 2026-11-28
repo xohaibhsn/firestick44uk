@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CmsBody from "@/components/CmsBody";
@@ -115,10 +116,11 @@ export default function TermsClient({
               <h2>10. Contact Us</h2>
               <p>If you have any questions about these Terms & Conditions, please contact us:</p>
               <div className="highlight-box">
-                <p>📧 Email: {contact.email}<br />
-                💬 WhatsApp: {contact.phone}<br />
-                ✈️ Telegram: {contact.telegram}<br />
-                🌐 Website: firestick4uk.com</p>
+                <p>
+                {contact.email ? <>📧 Email: {contact.email}<br /></> : null}
+                {contact.whatsapp || contact.phone ? <>💬 WhatsApp: {contact.phone || contact.whatsapp}<br /></> : null}
+                {contact.telegram ? <>✈️ Telegram: {contact.telegram}<br /></> : null}
+                🌐 Website: {SITE_HOST}</p>
               </div>
             </div>
           </div>

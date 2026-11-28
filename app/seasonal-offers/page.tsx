@@ -1,3 +1,4 @@
+import { absoluteUrl, BRAND_NAME, SITE_INDEXABLE } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 import pool from "@/lib/db";
 import {
@@ -18,12 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const state = await resolveSeasonalHubPublicState(pool);
   const indexable = state.effectivelyPublic;
   return {
-    title: "Seasonal Offers | Firestick4UK",
-    description: "Live, upcoming and past seasonal offers from Firestick4UK.",
-    robots: indexable
+    title: `Seasonal Offers | ${BRAND_NAME}`,
+    description: `Live, upcoming and past seasonal offers from ${BRAND_NAME}.`,
+    robots: indexable && SITE_INDEXABLE
       ? { index: true, follow: true }
       : { index: false, follow: false },
-    alternates: { canonical: "https://firestick4uk.com/seasonal-offers" },
+    alternates: { canonical: absoluteUrl("/seasonal-offers") },
   };
 }
 

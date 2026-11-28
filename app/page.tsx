@@ -1,3 +1,4 @@
+import { SITE_ORIGIN, BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { connection } from "next/server";
@@ -72,27 +73,25 @@ export async function generateMetadata(): Promise<Metadata> {
   const content = await getHomeContent();
   const metaTitle =
     content.home_meta_title?.trim() ||
-    "Firestick4UK — Best Streaming Service UK";
+    `${BRAND_NAME} — Best Streaming Service UK`;
   const metaDesc =
     content.home_meta_description?.trim() ||
     "Premium Firestick subscriptions and streaming services in the UK. HD & 4K channels, live sports, movies and more.";
   // Child openGraph/twitter replace parent — must include CMS-aware stable images
   const social = defaultSocialImages(
-    await getDefaultOgImageFromSettings(),
-    "Firestick4UK"
-  );
+    await getDefaultOgImageFromSettings(), BRAND_NAME);
 
   return {
     title: { absolute: metaTitle },
     description: metaDesc,
     alternates: {
-      canonical: "https://firestick4uk.com",
+      canonical: SITE_ORIGIN,
     },
     openGraph: {
       title: metaTitle,
       description: metaDesc,
-      url: "https://firestick4uk.com",
-      siteName: "Firestick4UK",
+      url: SITE_ORIGIN,
+      siteName: BRAND_NAME,
       type: "website",
       images: social.images,
     },
@@ -199,7 +198,7 @@ export default async function HomePage() {
         />
       ) : null}
       <BreadcrumbSchema
-        items={[{ name: "Home", url: "https://firestick4uk.com" }]}
+        items={[{ name: "Home", url: SITE_ORIGIN }]}
       />
       <HomeClient
         topHeroTitle={
@@ -214,7 +213,7 @@ export default async function HomePage() {
         }
         heroSubtitle={
           content.home_hero_subtitle?.trim() ||
-          "Firestick4UK provides premium UK streaming services for Firestick and Android Box users."
+          `${BRAND_NAME} provides premium UK streaming services for Firestick and Android Box users.`
         }
         initialProducts={initialProducts}
         initialSlides={initialSlides}

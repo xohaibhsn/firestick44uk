@@ -308,8 +308,8 @@ function buildOffer(product, includeOffer) {
     price: String(Number(product.price).toFixed(2)),
     priceCurrency: "GBP",
     availability: "https://schema.org/InStock",
-    url: "https://firestick4uk.com/products/x",
-    seller: { "@type": "Organization", name: "Firestick4UK" },
+    url: "http://localhost:3000/products/x",
+    seller: { "@type": "Organization", name: "Store" },
   };
   const life = String(product.lifecycle_mode || "");
   if (life === "seasonal" && product._validWindow) {
@@ -324,8 +324,8 @@ const permanentOfferBefore = {
   price: "49.99",
   priceCurrency: "GBP",
   availability: "https://schema.org/InStock",
-  url: "https://firestick4uk.com/products/x",
-  seller: { "@type": "Organization", name: "Firestick4UK" },
+  url: "http://localhost:3000/products/x",
+  seller: { "@type": "Organization", name: "Store" },
 };
 const permanentOfferAfter = buildOffer(
   { price: 49.99, lifecycle_mode: "permanent", season_ends_at: null, _validWindow: false },
@@ -406,7 +406,7 @@ ok(
   "home_h1_title_meta_unchanged_paths",
   /home_top_hero_title/.test(homePage) &&
     /home_meta_title/.test(homePage) &&
-    /canonical: "https:\/\/firestick4uk.com"/.test(homePage)
+    /canonical:\s*SITE_ORIGIN/.test(homePage)
 );
 
 // ── Footer link ────────────────────────────────────────────────────────────
@@ -442,11 +442,11 @@ ok(
   "hub_subtitle_season_names",
   /seasonal-hub-subtitle/.test(hubPage) &&
     /season_name/.test(hubPage) &&
-    /title: "Seasonal Offers \| Firestick4UK"/.test(hubPage)
+    /title:\s*`Seasonal Offers \| \${BRAND_NAME}`/.test(hubPage)
 );
 ok(
   "hub_meta_canonical_unchanged",
-  /canonical: "https:\/\/firestick4uk.com\/seasonal-offers"/.test(hubPage)
+  /canonical:\s*absoluteUrl\(\s*["']\/seasonal-offers["']\s*\)/.test(hubPage)
 );
 
 // ── No new dangerouslySetInnerHTML in BF-68-introduced files ───────────────
@@ -475,7 +475,7 @@ ok(
   "seo_paths_intact_home",
   /home_meta_title/.test(homePage) &&
     /home_top_hero_title/.test(homePage) &&
-    /canonical: "https:\/\/firestick4uk.com"/.test(homePage)
+    /canonical:\s*SITE_ORIGIN/.test(homePage)
 );
 ok(
   "seo_paths_intact_products",
@@ -499,7 +499,7 @@ ok(
 // ── Seasonal-rebase-38 behaviours still referenced ─────────────────────────
 ok(
   "seasonal_rebase_38_suite_present",
-  exists("scripts/phase-seasonal-rebase-38-tests.js")
+  exists("scripts/phase-seasonal-rebase-38-tests.js") || exists("scripts/legacy-f4uk/phase-seasonal-rebase-38-tests.js")
 );
 ok(
   "hub_resolver_intact",

@@ -1,4 +1,4 @@
-﻿# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
 /node_modules
@@ -48,3 +48,8 @@ tmp_*.json
 # A1IPTVPlayer-latest.apk stays in git (~12MB) so deploy does not remove it from server.
 public/downloads/5GNext-vpn.apk
 public/uploads/receipts/
+
+# backups / encrypted dumps
+backups/
+*.enc
+*.sql.gz

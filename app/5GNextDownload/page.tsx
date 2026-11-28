@@ -1,4 +1,5 @@
 'use client';
+import { BRAND_NAME } from "@/lib/siteConfig";
 import { useEffect } from 'react';
 
 export default function FiveGNextDownload() {
@@ -56,7 +57,7 @@ export default function FiveGNextDownload() {
         marginBottom: '32px',
         fontSize: '16px'
       }}>
-        by Firestick4UK
+        by {BRAND_NAME}
       </p>
 
       {/* Download Status */}
@@ -168,7 +169,7 @@ export default function FiveGNextDownload() {
         fontSize: '12px',
         marginTop: '32px'
       }}>
-        © 2026 Firestick4UK · Latest Version · HTTPS Secured 🔒
+        © 2026 {BRAND_NAME} · Latest Version · HTTPS Secured 🔒
       </p>
 
     </div>

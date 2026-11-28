@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_ORIGIN } from "@/lib/siteConfig";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { toEditorHtml } from "@/lib/contentHtml";
@@ -580,7 +581,7 @@ export default function SubscriptionContentEditor({
           label="Canonical URL"
           value={siteContent.subscription_canonical || ""}
           onChange={(v) => set("subscription_canonical", v)}
-          hint="Leave blank to auto-use https://firestick4uk.com/{active-slug}/. Only set a custom URL if you intentionally need a different canonical."
+          hint={`Leave blank to auto-use ${SITE_ORIGIN}/{active-slug}/. Only set a custom URL if you intentionally need a different canonical.`}
         />
         <div className="modal-field" style={{ gridColumn: "1 / -1" }} data-cms-field="subscription_og_image">
           <label>OG image URL</label>

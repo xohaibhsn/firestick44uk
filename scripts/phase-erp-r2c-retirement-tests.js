@@ -42,7 +42,9 @@ function listFiles(dirRel) {
   return out;
 }
 
-const robots = read("public/robots.txt");
+const robots = exists("app/robots.ts")
+  ? read("app/robots.ts")
+  : read("public/robots.txt");
 const nextConfig = read("next.config.ts");
 const seoOverview = read("lib/seoOverview.ts");
 
@@ -104,10 +106,24 @@ ok("payroll_utils_absent", !exists("lib/payrollUtils.ts"));
 ok("lib_db_kept", exists("lib/db.ts"));
 ok("upload_receipt_kept", exists("pages/api/upload-receipt.ts"));
 
-// --- SEO / config ---
-ok("robots_no_erp_disallow", !/Disallow:\s*\/erp\b/.test(robots));
-ok("robots_sidhu_disallow", /Disallow:\s*\/sidhu/.test(robots));
-ok("robots_api_disallow", /Disallow:\s*\/api\//.test(robots));
+// --- SEO / config (app/robots.ts; SITE_INDEXABLE gates allow vs disallow-all) ---
+ok(
+  "robots_no_erp_disallow",
+  !/Disallow:\s*\/erp\b/.test(robots) && !/["']\/erp["']/.test(robots)
+);
+ok(
+  "robots_sidhu_disallow",
+  /["']\/sidhu["']/.test(robots) || /Disallow:\s*\/sidhu/.test(robots)
+);
+ok(
+  "robots_api_disallow",
+  /["']\/api\/["']/.test(robots) || /Disallow:\s*\/api\//.test(robots)
+);
+ok(
+  "robots_indexable_gate",
+  /SITE_INDEXABLE/.test(robots) &&
+    (/allow:\s*["']\/["']/.test(robots) || /Allow:\s*\//.test(robots))
+);
 ok(
   "next_no_erp_headers",
   !/source:\s*["']\/erp["']/.test(nextConfig) &&

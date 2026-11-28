@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import pool from "@/lib/db";
 import { hasAdminPermission, type AdminPermission } from "@/lib/adminPermissions";
 import { getClientIp } from "@/lib/rateLimit";
+import { STORAGE_PREFIX } from "@/lib/siteConfig";
 
 export type AdminRole = "super_admin" | "manager" | "writer";
 export type PrincipalType = "master" | "staff";
@@ -18,7 +19,7 @@ export type AdminIdentity = {
   sessionId: number;
 };
 
-export const ADMIN_SESSION_COOKIE = "firestick_admin_session";
+export const ADMIN_SESSION_COOKIE = STORAGE_PREFIX + "admin_session";
 export const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 export const BCRYPT_COST = 12;
 export const MIN_STAFF_PASSWORD_LENGTH = 10;

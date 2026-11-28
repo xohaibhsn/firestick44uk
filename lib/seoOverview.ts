@@ -3,7 +3,9 @@
  * Used by /api/admin-seo-overview and unit tests.
  */
 
-export const SEO_SITE_ORIGIN = "https://firestick4uk.com";
+import { SITE_ORIGIN, BRAND_NAME, BRAND_UPPER, SITE_HOST } from "@/lib/siteConfig";
+
+export const SEO_SITE_ORIGIN = SITE_ORIGIN;
 
 export type SeoHealth =
   | "OK"
@@ -51,12 +53,15 @@ export function productEffectiveTitle(
   const base = String(seoTitle || name || "")
     .trim()
     .replace(/\s+/g, " ");
-  if (!base) return "Firestick4UK";
-  if (/\|\s*Firestick4UK\s*$/i.test(base)) return base;
-  if (/Firestick4UK\s*$/i.test(base) && !/\|\s*Firestick4UK\s*$/i.test(base)) {
+  if (!base) return BRAND_NAME;
+  const esc = BRAND_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const brandRe = new RegExp(esc + "\\s*$", "i");
+  const pipeBrandRe = new RegExp("\\|\\s*" + esc + "\\s*$", "i");
+  if (pipeBrandRe.test(base)) return base;
+  if (brandRe.test(base) && !pipeBrandRe.test(base)) {
     return base;
   }
-  return `${base} | Firestick4UK`;
+  return `${base} | ${BRAND_NAME}`;
 }
 
 /**
@@ -143,7 +148,7 @@ export function blogEffectiveTitle(
 ): string {
   const base = String(metaTitle || title || "").trim();
   if (!base) return "";
-  return `${base} | Firestick4UK Blog`;
+  return `${base} | ${BRAND_NAME} Blog`;
 }
 
 export function blogEffectiveDescription(opts: {
@@ -186,7 +191,7 @@ export function analyzeBlogCanonical(
   if (url.protocol !== "https:") {
     return { label: "Review", detail: "Canonical protocol is not https", effectiveCanonical: raw };
   }
-  if (url.hostname.toLowerCase() !== "firestick4uk.com") {
+  if (url.hostname.toLowerCase() !== SITE_HOST) {
     return {
       label: "Review",
       detail: `Canonical host is ${url.hostname}`,
@@ -309,7 +314,7 @@ export type VerificationGroup = "priority-migrations" | "core-content";
 
 export type VerificationKind = "current" | "legacy-redirect" | "content";
 
-/** Curated GSC queue row — Firestick4UK technical expectations only; never Google status. */
+/** Curated GSC queue row — brand technical expectations only; never Google status. */
 export type VerificationItem = {
   url: string;
   label: string;
@@ -572,7 +577,7 @@ function formatSitemapExpectation(value: boolean | null): string {
 
 /**
  * Pure formatter for a human-copied manual GSC URL verification brief.
- * Emits Firestick4UK technical expectations only — never Google observations.
+ * Emits brand technical expectations only — never Google observations.
  * Fail closed on malformed or unsafe input. No network, storage, or mutation.
  */
 export function buildManualGscVerificationBrief(
@@ -666,11 +671,11 @@ export function buildManualGscVerificationBrief(
   }
 
   const brief = [
-    "FIRESTICK4UK — MANUAL GSC URL VERIFICATION BRIEF",
+    `${BRAND_UPPER} — MANUAL GSC URL VERIFICATION BRIEF`,
     "================================================",
     "",
     "SOURCE",
-    "Firestick4UK SEO Workspace",
+    `${BRAND_NAME} SEO Workspace`,
     "Technical expectations only — NOT Google observations.",
     "",
     "URL DETAILS",

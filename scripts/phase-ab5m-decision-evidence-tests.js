@@ -137,7 +137,7 @@ function refreshDecision(overrides = {}) {
     priorityClass: "REUSE_EXISTING",
     estimatedCost: "medium",
     targetEntityId: 12,
-    targetUrl: "https://firestick4uk.com/blog/wifi",
+    targetUrl: "https://localhost/blog/wifi",
     ...overrides,
   });
 }
@@ -236,7 +236,7 @@ for (const [action, reason, tier, cls, cost] of otherActions) {
     priorityClass: cls,
     estimatedCost: cost,
     targetEntityId: 3,
-    targetUrl: "https://firestick4uk.com/blog/x",
+    targetUrl: "https://localhost/blog/x",
   };
   ok(
     `S_${action}_false_accept`,
@@ -378,7 +378,7 @@ ok(
       priorityClass: "IMPROVE_EXISTING",
       estimatedCost: "low",
       targetEntityId: 3,
-      targetUrl: "https://firestick4uk.com/blog/x",
+      targetUrl: "https://localhost/blog/x",
     })
   ).ok === true
 );
@@ -393,7 +393,7 @@ ok(
       priorityClass: "BLOCKING_TECHNICAL",
       estimatedCost: "variable",
       targetEntityId: 3,
-      targetUrl: "https://firestick4uk.com/blog/x",
+      targetUrl: "https://localhost/blog/x",
     })
   ).ok === true
 );
@@ -402,7 +402,7 @@ ok(
   parseSeoDecisionEvidenceInput(
     validDecisionInput({
       targetEntityId: 9,
-      targetUrl: "https://firestick4uk.com/blog/x",
+      targetUrl: "https://localhost/blog/x",
     })
   ).ok === false
 );
@@ -416,7 +416,7 @@ function validBuilderPair(overrides = {}) {
     action: "TITLE_META_UPDATE",
     target: {
       entityId: 9,
-      url: "https://firestick4uk.com/blog/wifi",
+      url: "https://localhost/blog/wifi",
     },
     schedulerEligible: false,
     reasonCodes: ["METADATA_ONLY"],
@@ -433,7 +433,7 @@ function validBuilderPair(overrides = {}) {
     rankable: true,
     target: {
       entityId: 9,
-      url: "https://firestick4uk.com/blog/wifi",
+      url: "https://localhost/blog/wifi",
     },
     reasonCodes: [
       "EXISTING_CONTENT_IMPROVEMENT",
@@ -468,7 +468,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -497,7 +497,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -526,7 +526,7 @@ ok(
         rankable: true,
         target: {
           entityId: 99,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -555,7 +555,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -584,7 +584,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -613,7 +613,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -642,7 +642,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -671,7 +671,7 @@ ok(
         rankable: false,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: [
           "EXISTING_CONTENT_IMPROVEMENT",
@@ -700,7 +700,7 @@ ok(
         rankable: true,
         target: {
           entityId: 9,
-          url: "https://firestick4uk.com/blog/wifi",
+          url: "https://localhost/blog/wifi",
         },
         reasonCodes: ["TAMPERED_REASON"],
       },

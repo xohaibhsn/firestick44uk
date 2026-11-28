@@ -31,7 +31,7 @@ const NEUTRAL_MSG =
 ok("neutral_component_exists", fs.existsSync(path.join(root, "components/LegalContentUnavailable.tsx")));
 ok("neutral_exact_message", neutral.includes(NEUTRAL_MSG));
 ok("neutral_no_dangerouslySetInnerHTML", !/dangerouslySetInnerHTML/.test(neutral));
-ok("neutral_no_hardcoded_email", !/info@firestick4uk\.com/.test(neutral));
+ok("neutral_no_hardcoded_email", !/info@localhost(?::3000)?/.test(neutral));
 ok("neutral_no_hardcoded_phone", !/\+44/.test(neutral));
 ok("neutral_uses_policy_section_or_highlight", /policy-section|highlight-box/.test(neutral));
 

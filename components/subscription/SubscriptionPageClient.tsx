@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_NAME } from "@/lib/siteConfig";
 import { useMemo, useState } from "react";
 import xss from "xss";
 import Navbar from "@/components/Navbar";
@@ -214,7 +215,7 @@ export default function SubscriptionPageClient({
   const richHtml = useMemo(() => {
     const raw = t(
       "subscription_rich_content",
-      "<h2>About IPTV Subscriptions in the UK</h2><p>Compare Firestick4UK streaming subscription plans and order through our store.</p>"
+      `<h2>About IPTV Subscriptions in the UK</h2><p>Compare {BRAND_NAME} streaming subscription plans and order through our store.</p>`
     );
     return sanitizeRichHtml(looksLikeHtml(raw) ? raw : `<p>${raw}</p>`);
   }, [content]);
@@ -242,23 +243,25 @@ export default function SubscriptionPageClient({
           <p className="sub-intro">
             {t(
               "subscription_hero_intro",
-              "Choose a Firestick4UK streaming subscription that suits your household."
+              `Choose a ${BRAND_NAME} streaming subscription that suits your household.`
             )}
           </p>
           <div className="sub-ctas">
             <a className="btn-p" href="#subscription-plans">
               {t("subscription_hero_primary_cta", "View Subscription Plans")}
             </a>
+            {whatsappUrl ? (
             <a className="btn-s" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
               {t("subscription_hero_wa_cta", "Ask on WhatsApp")}
             </a>
+            ) : null}
           </div>
         </section>
 
         <section className="sub-section alt">
           <div className="sub-wrap">
             <span className="sub-tag">Benefits</span>
-            <h2 className="sub-h2">{t("subscription_benefits_title", "Why Choose Firestick4UK")}</h2>
+            <h2 className="sub-h2">{t("subscription_benefits_title", `Why Choose ${BRAND_NAME}`)}</h2>
             <p className="sub-lead">{t("subscription_benefits_intro", "")}</p>
             <div className="card-grid">
               {benefits.map((b, i) => (
@@ -318,11 +321,13 @@ export default function SubscriptionPageClient({
             {!products.length ? (
               <p className="sub-lead">No active subscription plans are available right now. Please check back soon or contact us on WhatsApp.</p>
             ) : null}
+            {whatsappUrl ? (
             <div className="sub-ctas" style={{ marginTop: 22, justifyContent: "flex-start" }}>
               <a className="btn-s" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 {t("subscription_plans_help_cta", "Need Help Choosing?")}
               </a>
             </div>
+            ) : null}
             <p className="guarantee">
               {t(
                 "subscription_guarantee_text",
@@ -409,9 +414,11 @@ export default function SubscriptionPageClient({
               <a className="btn-p" href="#subscription-plans">
                 {t("subscription_cta_primary", "View Subscription Plans")}
               </a>
+              {whatsappUrl ? (
               <a className="btn-s" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 {t("subscription_cta_wa", "Chat on WhatsApp")}
               </a>
+              ) : null}
             </div>
           </div>
         </section>

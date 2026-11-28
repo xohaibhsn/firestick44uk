@@ -1,4 +1,5 @@
 "use client";
+import { BRAND_NAME } from "@/lib/siteConfig";
 import xss from "xss";
 import { fixContentLinkRels } from "@/lib/seoLinks";
 import { looksLikeHtml } from "@/lib/contentHtml";
@@ -178,12 +179,12 @@ export default function AboutPage() {
         {/* HERO */}
         <div className="about-hero">
           <div className="section-tag">✦ {t("about_hero_tag", "Our Story")}</div>
-          <h1 className="page-title">{t("about_title", "About Firestick4UK")}{t("about_title_accent", "") ? (<><br /><span>{t("about_title_accent", "")}</span></>) : null}</h1>
+          <h1 className="page-title">{t("about_title", `About ${BRAND_NAME}`)}{t("about_title_accent", "") ? (<><br /><span>{t("about_title_accent", "")}</span></>) : null}</h1>
           <div
             className="hero-text"
             dangerouslySetInnerHTML={renderRichOrPlain(
               sc.about_description || "",
-              "Firestick4UK supplies streaming devices and subscription plans for customers across the UK."
+              `${BRAND_NAME} supplies streaming devices and subscription plans for customers across the UK.`
             )}
           />
         </div>

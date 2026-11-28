@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "@/lib/siteConfig";
 import type { MetadataRoute } from "next";
 import {
   emptySitemapDynamicData,
@@ -48,7 +49,7 @@ function buildStaticPages(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://firestick4uk.com";
+  const baseUrl = SITE_ORIGIN;
 
   // Outer fail-safe: cache/runtime/serialization prep must not 500 the route.
   // Next metadata sitemap has no try/catch around handler + resolveRouteData.

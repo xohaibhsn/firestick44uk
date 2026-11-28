@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CmsBody from "@/components/CmsBody";
@@ -155,10 +156,11 @@ export default function RefundPolicyClient({
               <h2>8. Contact Us</h2>
               <p>If you have any questions about our refund policy or wish to initiate a return, please get in touch:</p>
               <div className="highlight-box">
-                <p>📧 Email: {contact.email}<br />
-                💬 WhatsApp: {contact.phone}<br />
-                ✈️ Telegram: {contact.telegram}<br />
-                🌐 Website: firestick4uk.com</p>
+                <p>
+                {contact.email ? <>📧 Email: {contact.email}<br /></> : null}
+                {contact.whatsapp || contact.phone ? <>💬 WhatsApp: {contact.phone || contact.whatsapp}<br /></> : null}
+                {contact.telegram ? <>✈️ Telegram: {contact.telegram}<br /></> : null}
+                🌐 Website: {SITE_HOST}</p>
               </div>
               <p>We aim to respond to all refund and return enquiries within 24 hours during business hours.</p>
             </div>
@@ -170,8 +172,12 @@ export default function RefundPolicyClient({
             <div className="cta-title">{t("refund_cta_title", "Need Help With a Return?")}</div>
             <p className="cta-sub">{t("refund_cta_sub", "Our team is here to help. Contact us via WhatsApp or Telegram for the fastest response.")}</p>
             <div className="cta-btns">
+              {contact.whatsappUrl ? (
               <a href={contact.whatsappUrl} className="btn-wa" target="_blank" rel="noopener noreferrer">💬 {t("refund_wa_btn", "WhatsApp Us")}</a>
+              ) : null}
+              {contact.telegramUrl ? (
               <a href={contact.telegramUrl} className="btn-contact" target="_blank" rel="noopener noreferrer">✈️ Telegram {contact.telegram}</a>
+              ) : null}
               <a href="/contact" className="btn-contact">📧 {t("refund_email_btn", "Email Us")}</a>
             </div>
           </div>

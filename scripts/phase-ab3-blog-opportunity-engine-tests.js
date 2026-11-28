@@ -128,7 +128,7 @@ function withDisposition(disposition, extra = {}) {
     existingContent: {
       disposition,
       entityId: 5,
-      url: "https://firestick4uk.com/blog/how-to-speed-up-a-slow-firestick-in-10-minutes",
+      url: "https://localhost/blog/how-to-speed-up-a-slow-firestick-in-10-minutes",
       ...extra.existingContent,
     },
     newBlogCandidate: true,
@@ -173,9 +173,9 @@ for (const [name, input] of [
 
 ok(
   "B_onsite_url_helper",
-  isOnSiteFirestickUrl("https://firestick4uk.com/blog/x") &&
-    !isOnSiteFirestickUrl("https://www.firestick4uk.com/blog/x") &&
-    !isOnSiteFirestickUrl("http://firestick4uk.com/blog/x")
+  isOnSiteFirestickUrl("https://localhost/blog/x") &&
+    !isOnSiteFirestickUrl("https://www.localhost/blog/x") &&
+    !isOnSiteFirestickUrl("http://localhost/blog/x")
 );
 
 // ── C. EVIDENCE ────────────────────────────────────────────────────────────
@@ -257,7 +257,7 @@ ok(
     "E_existing_preserves_target",
     d.target.entityId === 5 &&
       d.target.url ===
-        "https://firestick4uk.com/blog/how-to-speed-up-a-slow-firestick-in-10-minutes"
+        "https://localhost/blog/how-to-speed-up-a-slow-firestick-in-10-minutes"
   );
 }
 {

@@ -24,6 +24,21 @@ function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), "utf8");
 }
 
+
+function resolveAtRequire(id) {
+  if (id.startsWith("@/")) {
+    const mapped = path.join(ROOT, id.slice(2));
+    const candidates = [mapped, mapped + ".ts", mapped + ".js"];
+    for (const c of candidates) {
+      if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+        if (c.endsWith(".ts")) return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+        return require(c);
+      }
+    }
+  }
+  return require(id);
+}
+
 function loadTsModule(rel) {
   const src = read(rel);
   const { outputText } = ts.transpileModule(src, {
@@ -35,7 +50,7 @@ function loadTsModule(rel) {
   });
   const sandbox = { exports: {}, module: { exports: {} } };
   const fn = new Function("exports", "module", "require", outputText);
-  fn(sandbox.exports, sandbox.module, require);
+  fn(sandbox.exports, sandbox.module, resolveAtRequire);
   return sandbox.module.exports && Object.keys(sandbox.module.exports).length
     ? sandbox.module.exports
     : sandbox.exports;
@@ -60,7 +75,7 @@ function issue(overrides) {
     entityType: "blog",
     entityId: "1",
     label: "Sample Blog",
-    url: "https://firestick4uk.com/blog/sample",
+    url: "https://localhost/blog/sample",
     field: "meta_description",
     message: "Meta description is missing.",
     evidence: "meta_description empty",
@@ -71,13 +86,13 @@ function issue(overrides) {
 
 function verification(overrides) {
   return {
-    url: "https://firestick4uk.com/products/old",
+    url: "https://localhost/products/old",
     label: "Legacy product URL",
     group: "core-content",
     kind: "legacy-redirect",
     expectedStatus: 308,
     expectedCanonical: null,
-    expectedTarget: "https://firestick4uk.com/products/new",
+    expectedTarget: "https://localhost/products/new",
     inSitemap: false,
     note: "Confirm redirect in GSC URL Inspection.",
     ...overrides,
@@ -110,7 +125,7 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
         entityId: "9",
         label: "Needs Product",
         editTarget: "products",
-        url: "https://firestick4uk.com/products/needs",
+        url: "https://localhost/products/needs",
       }),
       issue({
         id: "blog:1:needs",
@@ -121,17 +136,17 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
     ],
     verificationQueue: [
       verification({
-        url: "https://firestick4uk.com/core",
+        url: "http://localhost:3000/core",
         label: "Core page",
         group: "core-content",
       }),
       verification({
-        url: "https://firestick4uk.com/mig",
+        url: "http://localhost:3000/mig",
         label: "Migration URL",
         group: "priority-migrations",
         kind: "current",
         expectedStatus: 200,
-        expectedCanonical: "https://firestick4uk.com/mig",
+        expectedCanonical: "http://localhost:3000/mig",
         expectedTarget: null,
         note: "Confirm indexed URL after migration.",
       }),
@@ -169,7 +184,7 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
         entityId: "9",
         label: "Needs Product",
         editTarget: "products",
-        url: "https://firestick4uk.com/products/needs",
+        url: "https://localhost/products/needs",
       }),
       issue({
         id: "blog:2:review",
@@ -180,17 +195,17 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
     ],
     verificationQueue: [
       verification({
-        url: "https://firestick4uk.com/mig",
+        url: "http://localhost:3000/mig",
         label: "Migration URL",
         group: "priority-migrations",
         kind: "current",
         expectedStatus: 200,
-        expectedCanonical: "https://firestick4uk.com/mig",
+        expectedCanonical: "http://localhost:3000/mig",
         expectedTarget: null,
         note: "Confirm indexed URL after migration.",
       }),
       verification({
-        url: "https://firestick4uk.com/core",
+        url: "http://localhost:3000/core",
         label: "Core page",
         group: "core-content",
       }),
@@ -211,8 +226,8 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
       issue({ id: "blog:1:dup" }),
     ],
     verificationQueue: [
-      verification({ url: "https://firestick4uk.com/x" }),
-      verification({ url: "https://firestick4uk.com/x" }),
+      verification({ url: "http://localhost:3000/x" }),
+      verification({ url: "http://localhost:3000/x" }),
     ],
     permissions: allPerms,
     limit: 8,
@@ -220,7 +235,7 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
   ok(
     "D_no_duplicate_issue_or_url",
     result.items.filter((i) => i.key === "issue:blog:1:dup").length === 1 &&
-      result.items.filter((i) => i.key === "gsc:https://firestick4uk.com/x")
+      result.items.filter((i) => i.key === "gsc:http://localhost:3000/x")
         .length === 1
   );
   ok(
@@ -269,7 +284,7 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
     ],
     verificationQueue: [
       verification({
-        url: "https://firestick4uk.com/writer-gsc",
+        url: "http://localhost:3000/writer-gsc",
         group: "priority-migrations",
       }),
     ],
@@ -380,7 +395,7 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
     issues: [],
     verificationQueue: [
       verification({
-        url: "https://firestick4uk.com/mig",
+        url: "http://localhost:3000/mig",
         group: "priority-migrations",
         label: "Migration",
       }),
@@ -400,12 +415,12 @@ console.log("\nJSEO-W1 Daily Work Queue\n");
     issues: [],
     verificationQueue: [
       verification({
-        url: "https://firestick4uk.com/mig",
+        url: "http://localhost:3000/mig",
         group: "priority-migrations",
         label: "Migration",
       }),
       verification({
-        url: "https://firestick4uk.com/core",
+        url: "http://localhost:3000/core",
         group: "core-content",
         label: "Core page",
       }),

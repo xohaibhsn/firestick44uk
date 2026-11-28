@@ -11,6 +11,12 @@ const path = require("path");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
+if (!process.env.NEXT_PUBLIC_SITE_URL) {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://store.test";
+}
+if (!process.env.NEXT_PUBLIC_BRAND_NAME) {
+  process.env.NEXT_PUBLIC_BRAND_NAME = "Store";
+}
 let passed = 0;
 let failed = 0;
 
@@ -270,7 +276,7 @@ ok(
 ok(
   "22_http_url",
   !buildManualGscVerificationBrief(
-    baseItem({ url: "http://firestick4uk.com/products/x" })
+    baseItem({ url: "http://store.test/products/x" })
   ).ok
 );
 

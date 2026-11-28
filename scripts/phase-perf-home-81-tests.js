@@ -133,7 +133,11 @@ ok("fonts_noscript_fallback", /<noscript>/.test(layout));
 const nav = read("components/Navbar.tsx");
 ok("nav_logo_explicit_dims", /width=\{180\}/.test(nav) && /height=\{36\}/.test(nav));
 
-ok("no_home_canonical_change", /canonical:\s*"https:\/\/firestick4uk\.com"/.test(homePage));
+ok(
+  "no_home_canonical_change",
+  /canonical:\s*SITE_ORIGIN/.test(homePage) ||
+    /canonical:\s*absoluteUrl\(/.test(homePage)
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

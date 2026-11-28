@@ -7,6 +7,13 @@ const path = require("path");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
+// HTTPS origin so AB-3 isOnSiteFirestickUrl accepts matcher public URLs.
+if (!process.env.NEXT_PUBLIC_SITE_URL) {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://store.test";
+}
+if (!process.env.NEXT_PUBLIC_BRAND_NAME) {
+  process.env.NEXT_PUBLIC_BRAND_NAME = "Store";
+}
 let passed = 0;
 let failed = 0;
 
@@ -130,7 +137,9 @@ const TOPIC = "How to Speed Up a Slow Firestick";
     "02_url_onsite",
     !!preview.match &&
       typeof preview.match.url === "string" &&
-      preview.match.url.startsWith("https://firestick4uk.com/blog/")
+      (preview.match.url.startsWith("https://store.test/blog/") ||
+        preview.match.url.startsWith("http://localhost:3000/blog/") ||
+        preview.match.url.startsWith("https://localhost/blog/"))
   );
 }
 

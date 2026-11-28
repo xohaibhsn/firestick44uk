@@ -436,7 +436,7 @@ ok(
       baseCandidate({
         content:
           bodyParagraphs(1300) +
-          '<a href="//firestick4uk.com/blog/test">x</a>',
+          '<a href="//localhost:3000/blog/test">x</a>',
       })
     ),
     "unsafe-link"
@@ -449,7 +449,7 @@ ok(
       baseCandidate({
         content:
           bodyParagraphs(1300) +
-          '<a href="//www.firestick4uk.com/blog/test">x</a>',
+          '<a href="//www.localhost/blog/test">x</a>',
       })
     ),
     "unsafe-link"
@@ -461,7 +461,7 @@ ok(
     baseCandidate({
       content:
         bodyParagraphs(1300) +
-        '<a href="https://firestick4uk.com/products">x</a>',
+        '<a href="https://localhost/products">x</a>',
     })
   ).verdict === "PASS"
 );
@@ -472,7 +472,7 @@ ok(
       baseCandidate({
         content:
           bodyParagraphs(1300) +
-          '<a href="http://firestick4uk.com/products">x</a>',
+          '<a href="http://localhost/products">x</a>',
       })
     ),
     "unsafe-link"
@@ -485,7 +485,7 @@ ok(
       baseCandidate({
         content:
           bodyParagraphs(1300) +
-          '<a href="https://www.firestick4uk.com/products">x</a>',
+          '<a href="https://www.localhost/products">x</a>',
       })
     ),
     "unsafe-link"

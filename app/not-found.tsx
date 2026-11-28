@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 
@@ -7,7 +8,7 @@ import Navbar from "@/components/Navbar";
  * leaf 404 that renders this file. `null` is the typed clear for URL fields.
  */
 export const metadata: Metadata = {
-  title: "Page Not Found — Firestick4UK",
+  title: `Page Not Found — ${BRAND_NAME}`,
   robots: {
     index: false,
     follow: true,

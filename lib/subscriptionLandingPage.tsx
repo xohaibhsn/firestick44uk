@@ -1,3 +1,4 @@
+import { SITE_ORIGIN, BRAND_NAME, SITE_INDEXABLE } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { connection } from "next/server";
@@ -116,10 +117,10 @@ export async function generateSubscriptionMetadata(): Promise<Metadata> {
   const route = await getSubscriptionSlugConfig();
   const title =
     content.subscription_meta_title?.trim() ||
-    "IPTV Subscriptions UK | Firestick Streaming Plans | Firestick4UK";
+    `IPTV Subscriptions UK | Firestick Streaming Plans | ${BRAND_NAME}`;
   const description =
     content.subscription_meta_description?.trim() ||
-    "Compare Firestick4UK IPTV subscriptions and UK streaming plans for Firestick, Smart TV and Android devices. Order online with UK support.";
+    `Compare ${BRAND_NAME} IPTV subscriptions and UK streaming plans for Firestick, Smart TV and Android devices. Order online with UK support.`;
   const canonical = resolveSubscriptionCanonical(
     route.slug,
     content.subscription_canonical,
@@ -129,18 +130,18 @@ export async function generateSubscriptionMetadata(): Promise<Metadata> {
     content.subscription_og_image?.trim(),
     content.og_default_image?.trim()
   );
-  const social = defaultSocialImages(ogImage, "Firestick4UK");
+  const social = defaultSocialImages(ogImage, BRAND_NAME);
 
   return {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    robots: { index: true, follow: true },
+    robots: { index: SITE_INDEXABLE, follow: SITE_INDEXABLE },
     openGraph: {
       title,
       description,
       url: canonical,
-      siteName: "Firestick4UK",
+      siteName: BRAND_NAME,
       type: "website",
       images: social.images,
     },
@@ -177,24 +178,24 @@ export async function renderSubscriptionLandingPage() {
     description: cms(
       content,
       "subscription_meta_description",
-      "Compare Firestick4UK IPTV subscriptions and UK streaming plans."
+      `Compare ${BRAND_NAME} IPTV subscriptions and UK streaming plans.`
     ),
     isPartOf: {
       "@type": "WebSite",
-      name: "Firestick4UK",
-      url: "https://firestick4uk.com",
+      name: BRAND_NAME,
+      url: SITE_ORIGIN,
     },
   };
 
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "Firestick4UK IPTV / Streaming Subscription",
+    name: `${BRAND_NAME} IPTV / Streaming Subscription`,
     serviceType: "Streaming Subscription",
     provider: {
       "@type": "Organization",
-      name: "Firestick4UK",
-      url: "https://firestick4uk.com",
+      name: BRAND_NAME,
+      url: SITE_ORIGIN,
     },
     areaServed: {
       "@type": "Country",
@@ -307,7 +308,7 @@ export async function renderSubscriptionLandingPage() {
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://firestick4uk.com" },
+          { name: "Home", url: SITE_ORIGIN },
           { name: "IPTV Subscriptions UK", url: pageUrl },
         ]}
       />

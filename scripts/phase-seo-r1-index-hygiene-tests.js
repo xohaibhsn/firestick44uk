@@ -35,7 +35,11 @@ const sidhuLayout = read("app/sidhu/layout.tsx");
 const sidhuPage = read("app/sidhu/page.tsx");
 const sitemap = read("app/sitemap.ts");
 const sitemapData = read("lib/sitemapDataServer.ts");
-const robots = read("public/robots.txt");
+const robots = exists("app/robots.ts")
+  ? read("app/robots.ts")
+  : exists("public/robots.txt")
+    ? read("public/robots.txt")
+    : "";
 const nextConfig = read("next.config.ts");
 
 function hasNoIndexBlock(src) {
@@ -54,13 +58,13 @@ ok(
 );
 ok(
   "cart_canonical_self",
-  /alternates:\s*\{[\s\S]*?canonical:\s*["']https:\/\/firestick4uk\.com\/cart["']/.test(
+  /alternates:\s*\{[\s\S]*?canonical:\s*absoluteUrl\(\s*["']\/cart["']\s*\)/.test(
     cartLayout
   )
 );
 ok(
   "cart_title_preserved",
-  /title:\s*["']Cart & Checkout — Firestick4UK["']/.test(cartLayout)
+  /title:\s*`Cart & Checkout — \$\{BRAND_NAME\}`/.test(cartLayout)
 );
 ok(
   "cart_og_twitter_preserved",
@@ -85,13 +89,13 @@ ok(
 );
 ok(
   "success_canonical_self",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/cart\/success["']/.test(
+  /canonical:\s*absoluteUrl\(\s*["']\/cart\/success["']\s*\)/.test(
     successLayout
   )
 );
 ok(
   "success_title_order_confirmation",
-  /Order Confirmation — Firestick4UK/.test(successLayout)
+  /Order Confirmation — \${BRAND_NAME}/.test(successLayout)
 );
 ok(
   "success_metadata_no_order_or_customer_leaks",
@@ -127,7 +131,9 @@ ok("sidhu_layout_exists", exists("app/sidhu/layout.tsx"));
 ok("sidhu_robots_noindex_nofollow", hasNoIndexBlock(sidhuLayout));
 ok(
   "sidhu_canonical_self",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/sidhu["']/.test(sidhuLayout)
+  /canonical:\s*(?:absoluteUrl\(\s*["']\/sidhu["']\s*\)|`\$\{SITE_ORIGIN\}\/sidhu`)/.test(
+    sidhuLayout
+  )
 );
 ok(
   "sidhu_layout_passthrough_children_only",
@@ -144,7 +150,7 @@ ok(
 ok(
   "sitemap_cart_removed",
   !/\/cart["'`]/.test(sitemap) &&
-    !/firestick4uk\.com\/cart/.test(sitemap)
+    !/localhost(?::3000)?\/cart/.test(sitemap)
 );
 ok(
   "sitemap_order_tracking_retained",
@@ -167,26 +173,37 @@ ok(
     /data\.subscriptionUrl/.test(sitemap)
 );
 
-// --- ROBOTS ---
+// --- ROBOTS (app/robots.ts; SITE_INDEXABLE gates disallow-all vs allow) ---
 ok(
   "robots_sidhu_disallow",
-  /Disallow:\s*\/sidhu/.test(robots)
+  /["']\/sidhu["']/.test(robots) || /Disallow:\s*\/sidhu/.test(robots)
 );
-ok("robots_no_erp_disallow", !/Disallow:\s*\/erp\b/.test(robots));
-ok("robots_api_disallow", /Disallow:\s*\/api\//.test(robots));
 ok(
-  "robots_no_global_disallow",
-  !/Disallow:\s*\/\s*$/m.test(robots) && /Allow:\s*\//.test(robots)
+  "robots_no_erp_disallow",
+  !/Disallow:\s*\/erp\b/.test(robots) && !/["']\/erp["']/.test(robots)
+);
+ok(
+  "robots_api_disallow",
+  /["']\/api\/["']/.test(robots) || /Disallow:\s*\/api\//.test(robots)
+);
+ok(
+  "robots_indexable_gate",
+  /SITE_INDEXABLE/.test(robots) &&
+    (/allow:\s*["']\/["']/.test(robots) || /Allow:\s*\//.test(robots))
 );
 ok(
   "robots_no_new_cart_or_admin_disallow",
-  !/Disallow:\s*\/cart/.test(robots) && !/Disallow:\s*\/admin/.test(robots)
+  !/Disallow:\s*\/cart/.test(robots) &&
+    !/Disallow:\s*\/admin/.test(robots) &&
+    !/["']\/cart["']/.test(robots) &&
+    !/["']\/admin["']/.test(robots)
 );
 ok(
   "robots_file_exclusions_current",
-  robots.includes("Disallow: /sidhu") &&
+  (/["']\/sidhu["']/.test(robots) || robots.includes("Disallow: /sidhu")) &&
+    !/["']\/erp["']/.test(robots) &&
     !robots.includes("Disallow: /erp") &&
-    robots.includes("Disallow: /api/")
+    (/["']\/api\/["']/.test(robots) || robots.includes("Disallow: /api/"))
 );
 
 // --- ERP retired ---

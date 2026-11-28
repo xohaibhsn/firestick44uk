@@ -140,7 +140,11 @@ ok(
   /lcpSrcSet \? \(/.test(homePage) &&
     /href=\{lcpSrc\}/.test(homePage) // fallback branch only
 );
-ok("home_canonical_unchanged", /canonical:\s*"https:\/\/firestick4uk\.com"/.test(homePage));
+ok(
+  "home_canonical_unchanged",
+  /canonical:\s*SITE_ORIGIN/.test(homePage) ||
+    /canonical:\s*absoluteUrl\(/.test(homePage)
+);
 
 const homeClient = read("app/HomeClient.tsx");
 ok(

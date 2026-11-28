@@ -145,7 +145,7 @@ function simulateAdminSend(receipt_path) {
   const safeAdminReceiptStatus = escapeHtml(receiptStatusLine);
   const html = "<tr><td>Receipt</td><td>" + safeAdminReceiptStatus + "</td></tr>";
   transporter.sendMail({
-    from: '"Firestick4UK Orders" <noreply@firestick4uk.com>',
+    from: '"Store Orders" <noreply@localhost>',
     to: "orders@example.com",
     subject: "🛍️ New Order ORD-1 — Test",
     html: html,

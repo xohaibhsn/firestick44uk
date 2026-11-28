@@ -3,6 +3,7 @@
  * Labels come from CMS (ads_conv_label_*). Never sends PII.
  */
 
+import { absoluteUrl } from "@/lib/siteConfig";
 import { isCmsPreviewFrameFromWindow } from "./cmsPreview";
 import { GOOGLE_ADS_ID, readTrackingConsent } from "./trackingConsent";
 
@@ -81,7 +82,7 @@ export function isWhatsAppHref(href: string, baseHref?: string): boolean {
       baseHref ||
       (typeof window !== "undefined"
         ? window.location.href
-        : "https://firestick4uk.com/");
+        : absoluteUrl("/"));
     const u = new URL(raw, base);
     const host = u.hostname.toLowerCase();
     return (

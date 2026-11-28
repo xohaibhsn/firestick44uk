@@ -114,7 +114,8 @@ function redact(line) {
  * Narrow allowlist: phase-*-tests.js may assign obvious dummy SMTP stubs.
  * Real-looking values in the same files still FAIL. Non-test paths never match.
  */
-const PHASE_TEST_PATH_RE = /(^|[\\/])scripts[\\/]phase-[^\\/]+-tests\.js$/i;
+const PHASE_TEST_PATH_RE =
+  /(^|[\\/])scripts[\\/](?:legacy-f4uk[\\/])?phase-[^\\/]+-tests\.js$/i;
 const DUMMY_SMTP_VALUE_RE = /SMTP_PASS(?:WORD)?\s*[:=]\s*['"](x|test|dummy)['"]/i;
 
 function isPhaseTestDummySmtp(rel, ruleId, line) {
@@ -157,6 +158,13 @@ function runSelfTest() {
     {
       name: "phase-test-dummy-allowed",
       rel: "scripts/phase-multi-97-tests.js",
+      line: mk("x"),
+      ruleId: "smtp-secret-literal",
+      expectFp: true,
+    },
+    {
+      name: "legacy-f4uk-phase-test-dummy-allowed",
+      rel: "scripts/legacy-f4uk/phase-multi-97-tests.js",
       line: mk("x"),
       ruleId: "smtp-secret-literal",
       expectFp: true,

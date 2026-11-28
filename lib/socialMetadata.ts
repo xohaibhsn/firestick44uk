@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { absoluteUrl, BRAND_NAME } from "@/lib/siteConfig";
 
 /** Approved branded fallback (mirrors CMS default OG asset). Not timestamp-bust. */
-export const FALLBACK_OG_IMAGE = "https://firestick4uk.com/og-default.png";
+export const FALLBACK_OG_IMAGE = absoluteUrl("/og-default.png");
 
 /**
  * Social / Open Graph image URLs must be deterministic.
@@ -39,7 +40,7 @@ type OgImage = NonNullable<NonNullable<Metadata["openGraph"]>["images"]>;
 /** Image descriptors for openGraph / twitter — dimensions omitted unless known accurate. */
 export function defaultSocialImages(
   imageUrl: string,
-  alt = "Firestick4UK"
+  alt = BRAND_NAME
 ): { images: OgImage; twitterImages: string[] } {
   const url = resolveDefaultOgImage(imageUrl);
   return {

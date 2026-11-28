@@ -34,6 +34,17 @@ function loadTsModule(rel) {
   });
   const mod = { exports: {} };
   const localRequire = (id) => {
+    if (id.startsWith("@/")) {
+      const mapped = path.join(ROOT, id.slice(2));
+      for (const c of [mapped, mapped + ".ts", mapped + ".tsx", mapped + ".js"]) {
+        if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+          if (c.endsWith(".ts") || c.endsWith(".tsx")) {
+            return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+          }
+          return require(c);
+        }
+      }
+    }
     if (id === "@/lib/urlRedirects" || id.endsWith("/urlRedirects")) {
       return loadTsModule("lib/urlRedirects.ts");
     }

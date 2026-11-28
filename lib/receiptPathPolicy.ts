@@ -5,6 +5,8 @@
  * only when Cloudinary env is not configured).
  */
 
+import { MEDIA_FOLDER_PREFIX } from "@/lib/siteConfig";
+
 const MAX_LEN = 500;
 const NAME_RE = /^[A-Za-z0-9_-]{8,200}$/;
 const EXT_RE = /^(?:jpg|jpeg|png|webp|pdf)$/i;
@@ -41,10 +43,11 @@ export function isAllowedReceiptPath(value: unknown): boolean {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
 
   if (cloudinaryConfigured() && cloudName) {
-    // Exact Cloudinary delivery URL under firestick4uk/receipts.
+    // Exact Cloudinary delivery URL under MEDIA_FOLDER_PREFIX/receipts.
     // Covers image + raw resource types (PDF via resource_type "auto") and optional vN version segment.
+    const folder = escapeRegExp(`${MEDIA_FOLDER_PREFIX}/receipts`);
     const re = new RegExp(
-      `^https://res\\.cloudinary\\.com/${escapeRegExp(cloudName)}/(?:image|raw)/upload/(?:v\\d+/)?firestick4uk/receipts/([A-Za-z0-9_-]{8,200})\\.(jpg|jpeg|png|webp|pdf)$`
+      `^https://res\\.cloudinary\\.com/${escapeRegExp(cloudName)}/(?:image|raw)/upload/(?:v\\d+/)?${folder}/([A-Za-z0-9_-]{8,200})\\.(jpg|jpeg|png|webp|pdf)$`
     );
     const m = re.exec(value);
     if (!m) return false;

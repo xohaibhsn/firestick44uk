@@ -20,6 +20,7 @@ import {
   normalizeBlogMatchSlug,
 } from "@/lib/blogOpportunityMatcher";
 import { blogPublicUrl } from "@/lib/seoOverview";
+import { SITE_HOST } from "@/lib/siteConfig";
 
 export const MAX_BLOG_INTERNAL_LINK_INVENTORY = 500;
 export const MAX_BLOG_EXISTING_INTERNAL_HREFS = 100;
@@ -305,7 +306,9 @@ export function normalizeExistingBlogInternalHref(value: unknown): string | null
 
   const relative = value.match(/^\/blog\/([^/?#]+)\/?$/);
   const absolute = value.match(
-    /^https:\/\/firestick4uk\.com\/blog\/([^/?#]+)\/?$/
+    new RegExp(
+      `^https://${SITE_HOST.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/blog/([^/?#]+)/?$`
+    )
   );
   const rawSlug = relative?.[1] ?? absolute?.[1];
   const slug = parseCanonicalSlug(rawSlug);

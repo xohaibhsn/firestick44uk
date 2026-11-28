@@ -40,7 +40,11 @@ const g5Layout = read("app/5GNextDownload/layout.tsx");
 const g5Page = read("app/5GNextDownload/page.tsx");
 const sitemap = read("app/sitemap.ts");
 const sitemapData = read("lib/sitemapDataServer.ts");
-const robots = read("public/robots.txt");
+const robots = exists("app/robots.ts")
+  ? read("app/robots.ts")
+  : exists("public/robots.txt")
+    ? read("public/robots.txt")
+    : "";
 const orderTracking = read("app/order-tracking/layout.tsx");
 
 // --- A1 ---
@@ -48,13 +52,11 @@ ok("a1_layout_exists", exists("app/A1iptvDownload/layout.tsx"));
 ok("a1_robots_noindex_nofollow", hasNoIndexBlock(a1Layout));
 ok(
   "a1_canonical_self",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/A1iptvDownload["']/.test(
-    a1Layout
-  )
+  /canonical:\s*absoluteUrl\(\s*["']\/A1iptvDownload["']\s*\)/.test(a1Layout)
 );
 ok(
   "a1_title_exact",
-  /A1 IPTV Player Download — Firestick4UK/.test(a1Layout)
+  /A1 IPTV Player Download — \${BRAND_NAME}/.test(a1Layout)
 );
 ok(
   "a1_apk_path_preserved",
@@ -67,13 +69,11 @@ ok("g5_layout_exists", exists("app/5GNextDownload/layout.tsx"));
 ok("g5_robots_noindex_nofollow", hasNoIndexBlock(g5Layout));
 ok(
   "g5_canonical_self",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/5GNextDownload["']/.test(
-    g5Layout
-  )
+  /canonical:\s*absoluteUrl\(\s*["']\/5GNextDownload["']\s*\)/.test(g5Layout)
 );
 ok(
   "g5_title_exact",
-  /5G Next VPN Download — Firestick4UK/.test(g5Layout)
+  /5G Next VPN Download — \${BRAND_NAME}/.test(g5Layout)
 );
 ok(
   "g5_apk_path_preserved",
@@ -107,21 +107,38 @@ ok(
     /data\.subscriptionUrl/.test(sitemap)
 );
 
-// --- ROBOTS ---
-ok("robots_sidhu_disallow", /Disallow:\s*\/sidhu/.test(robots));
-ok("robots_no_erp_disallow", !/Disallow:\s*\/erp\b/.test(robots));
-ok("robots_api_disallow", /Disallow:\s*\/api\//.test(robots));
+// --- ROBOTS (app/robots.ts; SITE_INDEXABLE gates allow vs disallow-all) ---
+ok(
+  "robots_sidhu_disallow",
+  /disallow:\s*\[["']\/sidhu["']/.test(robots) ||
+    /["']\/sidhu["']/.test(robots) ||
+    /Disallow:\s*\/sidhu/.test(robots)
+);
+ok(
+  "robots_no_erp_disallow",
+  !/Disallow:\s*\/erp\b/.test(robots) && !/["']\/erp["']/.test(robots)
+);
+ok(
+  "robots_api_disallow",
+  /["']\/api\/["']/.test(robots) || /Disallow:\s*\/api\//.test(robots)
+);
 ok(
   "robots_no_utility_disallow",
   !/Disallow:\s*\/A1iptvDownload/.test(robots) &&
     !/Disallow:\s*\/5GNextDownload/.test(robots) &&
-    !/Disallow:\s*\/player/.test(robots)
+    !/Disallow:\s*\/player/.test(robots) &&
+    !/["']\/A1iptvDownload["']/.test(robots) &&
+    !/["']\/5GNextDownload["']/.test(robots)
+);
+ok(
+  "robots_uses_site_config",
+  /SITE_INDEXABLE/.test(robots) && /absoluteUrl/.test(robots)
 );
 
 // --- ORDER TRACKING ---
 ok(
   "order_tracking_self_canonical_remains",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/order-tracking["']/.test(
+  /canonical:\s*absoluteUrl\(\s*["']\/order-tracking["']\s*\)/.test(
     orderTracking
   )
 );

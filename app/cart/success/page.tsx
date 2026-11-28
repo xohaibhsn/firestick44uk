@@ -139,7 +139,9 @@ export default function CartSuccessPage() {
     );
   }
 
-  const waUrl = `${contact.whatsappUrl}?text=${encodeURIComponent(snap.waMessage)}`;
+  const waUrl = contact.whatsappUrl
+    ? `${contact.whatsappUrl}?text=${encodeURIComponent(snap.waMessage)}`
+    : "";
 
   return (
     <>
@@ -237,16 +239,22 @@ export default function CartSuccessPage() {
             </div>
           </div>
 
-          {/* Optional WhatsApp CTA */}
+          {/* Optional WhatsApp / Telegram CTA */}
+          {waUrl ? (
           <a href={waUrl} target="_blank" rel="noopener noreferrer" className="wa-btn">
             💬 {t("success_wa", "Need Instant Activation? Chat with Support via WhatsApp (Optional)")}
           </a>
+          ) : null}
+          {contact.telegramUrl ? (
           <a href={contact.telegramUrl} target="_blank" rel="noopener noreferrer" className="telegram-btn">
             ✈️ Message Telegram {contact.telegram}
           </a>
+          ) : null}
+          {waUrl || contact.telegramUrl ? (
           <p className="wa-optional">
             {t("success_optional", "This is completely optional — your order is already confirmed.")}
           </p>
+          ) : null}
 
           {/* Track order */}
           <a href={t("success_track_link", "/order-tracking")} className="track-btn">{t("success_track", "Track My Order →")}</a>

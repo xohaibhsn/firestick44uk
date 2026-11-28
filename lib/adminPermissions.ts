@@ -3,6 +3,8 @@
  * No DB, no secrets. Server and Sidhu UI share this source of truth.
  */
 
+import { MEDIA_FOLDER_PREFIX } from "@/lib/siteConfig";
+
 export type AdminRoleName = "super_admin" | "manager" | "writer";
 
 export type AdminPermission =
@@ -221,14 +223,14 @@ export type UploadPurpose =
   | "receipts";
 
 const UPLOAD_PURPOSE_FOLDERS: Record<UploadPurpose, string> = {
-  blog: "firestick4uk/blog",
-  products: "firestick4uk/products",
-  logo: "firestick4uk/logo",
-  og: "firestick4uk/og",
-  whatsapp: "firestick4uk/whatsapp-icon",
-  hero: "firestick4uk/hero-slides",
-  favicon: "firestick4uk/favicon",
-  receipts: "firestick4uk/receipts",
+  blog: `${MEDIA_FOLDER_PREFIX}/blog`,
+  products: `${MEDIA_FOLDER_PREFIX}/products`,
+  logo: `${MEDIA_FOLDER_PREFIX}/logo`,
+  og: `${MEDIA_FOLDER_PREFIX}/og`,
+  whatsapp: `${MEDIA_FOLDER_PREFIX}/whatsapp-icon`,
+  hero: `${MEDIA_FOLDER_PREFIX}/hero-slides`,
+  favicon: `${MEDIA_FOLDER_PREFIX}/favicon`,
+  receipts: `${MEDIA_FOLDER_PREFIX}/receipts`,
 };
 
 const ROLE_UPLOAD_PURPOSES: Record<AdminRoleName, readonly UploadPurpose[]> = {

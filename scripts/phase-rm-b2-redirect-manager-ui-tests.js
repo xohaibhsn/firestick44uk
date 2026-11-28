@@ -37,9 +37,23 @@ function loadTsModule(rel) {
       esModuleInterop: true,
     },
   });
+  const localRequire = (id) => {
+    if (id.startsWith("@/")) {
+      const mapped = path.join(ROOT, id.slice(2));
+      for (const c of [mapped, mapped + ".ts", mapped + ".tsx", mapped + ".js"]) {
+        if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+          if (c.endsWith(".ts") || c.endsWith(".tsx")) {
+            return loadTsModule(path.relative(ROOT, c).replace(/\\/g, "/"));
+          }
+          return require(c);
+        }
+      }
+    }
+    return require(id);
+  };
   const fn = new Function("exports", "module", "require", outputText);
   const mod = { exports: {} };
-  fn(mod.exports, mod, require);
+  fn(mod.exports, mod, localRequire);
   return mod.exports;
 }
 

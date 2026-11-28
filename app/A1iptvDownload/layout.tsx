@@ -1,7 +1,8 @@
+import { absoluteUrl, BRAND_NAME } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "A1 IPTV Player Download — Firestick4UK",
+  title: `A1 IPTV Player Download — ${BRAND_NAME}`,
   description:
     "Download the A1 IPTV Player APK for Firestick and Android devices.",
   robots: {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://firestick4uk.com/A1iptvDownload",
+    canonical: absoluteUrl("/A1iptvDownload"),
   },
 };
 

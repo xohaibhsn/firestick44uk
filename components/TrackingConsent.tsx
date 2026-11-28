@@ -22,7 +22,7 @@ declare global {
   }
 }
 
-const GTAG_SCRIPT_ID = "firestick-gtag-js";
+const GTAG_SCRIPT_ID = "phx-gtag-js";
 
 /** Session guards — survive remounts in the same page load. */
 const session = {
@@ -34,6 +34,10 @@ const session = {
   pendingApply: false,
 };
 
+function hasAnyTrackingId(): boolean {
+  return !!(GA_MEASUREMENT_ID || GOOGLE_ADS_ID);
+}
+
 function isGoogleTagSuppressedContext(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -42,12 +46,16 @@ function isGoogleTagSuppressedContext(): boolean {
 }
 
 function setGoogleTagDisableFlags(on: boolean): void {
-  (window as unknown as Record<string, unknown>)[
-    "ga-disable-" + GA_MEASUREMENT_ID
-  ] = on;
-  (window as unknown as Record<string, unknown>)[
-    "ga-disable-" + GOOGLE_ADS_ID
-  ] = on;
+  if (GA_MEASUREMENT_ID) {
+    (window as unknown as Record<string, unknown>)[
+      "ga-disable-" + GA_MEASUREMENT_ID
+    ] = on;
+  }
+  if (GOOGLE_ADS_ID) {
+    (window as unknown as Record<string, unknown>)[
+      "ga-disable-" + GOOGLE_ADS_ID
+    ] = on;
+  }
 }
 
 function ensureGtagStub(): void {
@@ -86,14 +94,16 @@ function issueConsentUpdate(preference: TrackingConsentPreference): void {
 
 function injectGtagScriptOnce(): void {
   if (session.scriptInjected) return;
+  if (!hasAnyTrackingId()) return;
   if (document.getElementById(GTAG_SCRIPT_ID)) {
     session.scriptInjected = true;
     return;
   }
+  const primaryId = GA_MEASUREMENT_ID || GOOGLE_ADS_ID;
   const script = document.createElement("script");
   script.id = GTAG_SCRIPT_ID;
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${primaryId}`;
   document.head.appendChild(script);
   session.scriptInjected = true;
 }
@@ -107,11 +117,11 @@ function issueGtagJsOnce(): void {
 
 function configurePermittedProducts(preference: TrackingConsentPreference): void {
   ensureGtagStub();
-  if (preference.analytics && !session.gaConfigured) {
+  if (preference.analytics && GA_MEASUREMENT_ID && !session.gaConfigured) {
     window.gtag!("config", GA_MEASUREMENT_ID);
     session.gaConfigured = true;
   }
-  if (preference.advertising && !session.adsConfigured) {
+  if (preference.advertising && GOOGLE_ADS_ID && !session.adsConfigured) {
     window.gtag!("config", GOOGLE_ADS_ID);
     session.adsConfigured = true;
   }
@@ -155,6 +165,11 @@ function applyTrackingPreference(
     ) {
       window.location.reload();
     }
+    return;
+  }
+
+  // No gtag when both measurement IDs are empty.
+  if (!hasAnyTrackingId()) {
     return;
   }
 

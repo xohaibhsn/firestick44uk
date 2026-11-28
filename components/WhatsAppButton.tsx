@@ -27,8 +27,7 @@ export default function WhatsAppButton() {
 
   const config = useMemo(
     () => ({
-      number:
-        sc.contact_whatsapp || sc.whatsapp_number || "447518787653",
+      number: String(sc.contact_whatsapp || sc.whatsapp_number || "").trim(),
       iconUrl: sc.whatsapp_icon_url || "",
       title:
         (sc.wa_chat_title || "Chat on WhatsApp").trim() || "Chat on WhatsApp",
@@ -90,8 +89,13 @@ export default function WhatsAppButton() {
     };
   }, [hideOnRoute, productsRoute]);
 
-  const whatsappUrl = `https://wa.me/${config.number}`;
-  const hidden = hideOnRoute || hideForConsent || hideForStickyCheckout;
+  const whatsappUrl = config.number ? `https://wa.me/${config.number}` : "";
+  const hidden =
+    !config.number || hideOnRoute || hideForConsent || hideForStickyCheckout;
+
+  if (!config.number) {
+    return null;
+  }
 
   return (
     <>

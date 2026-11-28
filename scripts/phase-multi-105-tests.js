@@ -253,7 +253,7 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
       getRequestMeta: () => ({ ip: "127.0.0.1", userAgent: "t" }),
       assertSameOriginMutation: (req) => {
         const o = req.headers && req.headers.origin;
-        if (o && o !== "https://firestick4uk.com") return false;
+        if (o && o !== "http://localhost:3000") return false;
         return true;
       },
     },
@@ -269,7 +269,7 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
   // Wrap requireAdmin to actually check origin like production for mutation tests —
   // our stub already rejects evil origin.
 
-  async function reorder(ids, headers = { origin: "https://firestick4uk.com" }) {
+  async function reorder(ids, headers = { origin: "http://localhost:3000" }) {
     const res = makeRes();
     await handler({ method: "POST", body: { action: "reorder", ids }, headers, query: {} }, res);
     return res;
@@ -319,7 +319,7 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
     }).default;
     const deniedRes = makeRes();
     await deniedHandler(
-      { method: "POST", body: { action: "reorder", ids: [1] }, headers: { origin: "https://firestick4uk.com" }, query: {} },
+      { method: "POST", body: { action: "reorder", ids: [1] }, headers: { origin: "http://localhost:3000" }, query: {} },
       deniedRes
     );
     ok("D11_permission_403", deniedRes.statusCode === 403);
@@ -331,7 +331,7 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
       "../../lib/adminAuth": {
         requireAdminPermission: async (req, res) => {
           const origin = String((req.headers && req.headers.origin) || "");
-          if (origin && origin !== "https://firestick4uk.com") {
+          if (origin && origin !== "http://localhost:3000") {
             res.status(403).json({ error: "Forbidden: invalid origin" });
             return null;
           }
@@ -440,7 +440,7 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
 
       const patch = makeRes();
       await handlerNo(
-        { method: "PATCH", body: { id: 1, handled: 1 }, headers: { origin: "https://firestick4uk.com" }, query: {} },
+        { method: "PATCH", body: { id: 1, handled: 1 }, headers: { origin: "http://localhost:3000" }, query: {} },
         patch
       );
       ok("D05_inert_patch_404", patch.statusCode === 404);
@@ -495,7 +495,7 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
       leadAudits.length = 0;
       const patch = makeRes();
       await handlerYes(
-        { method: "PATCH", body: { id: 1, handled: 1 }, headers: { origin: "https://firestick4uk.com" }, query: {} },
+        { method: "PATCH", body: { id: 1, handled: 1 }, headers: { origin: "http://localhost:3000" }, query: {} },
         patch
       );
       ok("D05_patch_ok", patch.statusCode === 200 && patch.body && patch.body.success);

@@ -5,6 +5,7 @@
  * pointing at the clean URL (no preview param). No other SEO changes.
  * Does not activate preview overrides — that requires iframe + /sidhu parent.
  */
+import { SITE_ORIGIN } from "@/lib/siteConfig";
 import { useEffect } from "react";
 import {
   cleanUrlWithoutCmsPreview,
@@ -25,8 +26,8 @@ export default function CmsPreviewSeo() {
     // Prefer absolute site canonical without trailing junk
     const canonicalHref =
       cleanPath === "/" || cleanPath === ""
-        ? "https://firestick4uk.com"
-        : `https://firestick4uk.com${cleanPath}`;
+        ? SITE_ORIGIN
+        : `${SITE_ORIGIN}${cleanPath}`;
 
     let robots = document.querySelector(
       'meta[name="robots"]'

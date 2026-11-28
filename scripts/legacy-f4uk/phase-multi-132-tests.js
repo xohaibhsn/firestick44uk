@@ -426,7 +426,7 @@ const APPROVED = new Set([
         source: parentWin,
         data: { type: "f4uk-product-preview", overrides: { name: "x" } },
       },
-      "https://firestick4uk.com",
+      "http://localhost:3000",
       parentWin
     ) === false
   );
@@ -434,11 +434,11 @@ const APPROVED = new Set([
     "untrusted_source_rejected",
     pp.isTrustedProductPreviewEvent(
       {
-        origin: "https://firestick4uk.com",
+        origin: "http://localhost:3000",
         source: {},
         data: { type: "f4uk-product-preview", overrides: { name: "x" } },
       },
-      "https://firestick4uk.com",
+      "http://localhost:3000",
       parentWin
     ) === false
   );
@@ -446,11 +446,11 @@ const APPROVED = new Set([
     "untrusted_type_rejected",
     pp.isTrustedProductPreviewEvent(
       {
-        origin: "https://firestick4uk.com",
+        origin: "http://localhost:3000",
         source: parentWin,
         data: { type: "f4uk-cms-preview", overrides: { name: "x" } },
       },
-      "https://firestick4uk.com",
+      "http://localhost:3000",
       parentWin
     ) === false
   );
@@ -458,11 +458,11 @@ const APPROVED = new Set([
     "trusted_product_preview_accepted",
     pp.isTrustedProductPreviewEvent(
       {
-        origin: "https://firestick4uk.com",
+        origin: "http://localhost:3000",
         source: parentWin,
         data: { type: "f4uk-product-preview", overrides: { name: "x" } },
       },
-      "https://firestick4uk.com",
+      "http://localhost:3000",
       parentWin
     ) === true
   );

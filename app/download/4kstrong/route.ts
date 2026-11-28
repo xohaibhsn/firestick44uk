@@ -1,9 +1,10 @@
 /**
  * Public APK download bridge for AFTVnews / Firestick Downloader.
- * Returns HTTP 200 HTML on firestick4uk.com, then navigates the client
+ * Returns HTTP 200 HTML on ${SITE_HOST}, then navigates the client
  * to the OneDrive view-only direct-download URL. Does NOT proxy the APK.
  */
 
+import { SITE_HOST } from "@/lib/siteConfig";
 import {
   FOUR_K_STRONG_ONEDRIVE_URL,
   buildFourKStrongBridgeHtml,

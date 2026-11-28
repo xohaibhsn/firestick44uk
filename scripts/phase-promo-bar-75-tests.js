@@ -231,7 +231,7 @@ ok(
   "seo_home_paths_unchanged",
   /home_meta_title/.test(homePage) &&
     /home_top_hero_title/.test(homePage) &&
-    /canonical: "https:\/\/firestick4uk.com"/.test(homePage) &&
+    /canonical:\s*SITE_ORIGIN/.test(homePage) &&
     homeClient.indexOf("SeasonalHomePromoStrip") < homeClient.indexOf("<h1>")
 );
 ok(

@@ -163,7 +163,7 @@ function loadTs(rel, stubs = {}) {
         source: parentWin,
         data: { type: "f4uk-cms-preview", overrides: { a: "1" } },
       },
-      "https://firestick4uk.com",
+      "http://localhost:3000",
       parentWin
     ) === false
   );
@@ -171,11 +171,11 @@ function loadTs(rel, stubs = {}) {
     "same_origin_trusted",
     cmsPreview.isTrustedCmsPreviewEvent(
       {
-        origin: "https://firestick4uk.com",
+        origin: "http://localhost:3000",
         source: parentWin,
         data: { type: "f4uk-cms-preview", overrides: { a: "1" } },
       },
-      "https://firestick4uk.com",
+      "http://localhost:3000",
       parentWin
     ) === true
   );
@@ -204,7 +204,7 @@ function loadTs(rel, stubs = {}) {
       tryParentPathname: () => {
         throw new Error("blocked");
       },
-      referrer: "https://firestick4uk.com/sidhu",
+      referrer: "http://localhost:3000/sidhu",
     }) === true
   );
 

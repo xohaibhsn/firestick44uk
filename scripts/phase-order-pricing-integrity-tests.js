@@ -417,7 +417,7 @@ ok(
 // Untouched domains
 ok(
   "tracking_consent_untouched_marker",
-  /firestick_tracking_consent_v1/.test(consentLib) ||
+  /TRACKING_CONSENT_STORAGE_KEY|STORAGE_PREFIX\s*\+\s*["']tracking_consent_v1["']/.test(consentLib) ||
     /TRACKING_CONSENT/.test(consentLib)
 );
 ok("tracking_component_exists", /Privacy choices|Analytics|Advertising/.test(tracking));

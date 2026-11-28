@@ -35,7 +35,8 @@ const blogLayout = read("app/blog/layout.tsx");
 
 ok(
   "not_found_title",
-  /title:\s*["']Page Not Found — Firestick4UK["']/.test(notFound)
+  /title:\s*`Page Not Found — \${BRAND_NAME}`/.test(notFound) &&
+    /import\s*\{[^}]*BRAND_NAME/.test(notFound)
 );
 ok(
   "not_found_robots_noindex_follow",
@@ -53,24 +54,22 @@ ok(
 );
 ok(
   "global_not_found_untouched_manual_head",
-  /<title>Page Not Found — Firestick4UK<\/title>/.test(globalNotFound) &&
+  /<title>Page Not Found — \{BRAND_NAME\}<\/title>/.test(globalNotFound) &&
     !/export const metadata/.test(globalNotFound) &&
     !/canonical/.test(globalNotFound)
 );
 ok(
   "root_layout_indexable_canonical_untouched",
-  /index:\s*true/.test(rootLayout) &&
-    /canonical:\s*["']https:\/\/firestick4uk\.com["']/.test(rootLayout)
+  /index:\s*SITE_INDEXABLE/.test(rootLayout) &&
+    /canonical:\s*SITE_ORIGIN/.test(rootLayout)
 );
 ok(
   "products_layout_canonical_untouched",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/products["']/.test(
-    productsLayout
-  )
+  /canonical:\s*absoluteUrl\(\s*["']\/products["']\s*\)/.test(productsLayout)
 );
 ok(
   "blog_layout_canonical_untouched",
-  /canonical:\s*["']https:\/\/firestick4uk\.com\/blog["']/.test(blogLayout)
+  /canonical:\s*absoluteUrl\(\s*["']\/blog["']\s*\)/.test(blogLayout)
 );
 ok(
   "layouts_not_edited_for_404",
@@ -159,7 +158,7 @@ function assertLeaf404(label, status, meta) {
   ok(`${label}_status_404`, status === 404, `got ${status}`);
   ok(
     `${label}_title`,
-    meta.title === "Page Not Found — Firestick4UK",
+    meta.title === "Page Not Found — Store",
     meta.title
   );
   const robotsJoined = meta.robots.join(" | ").toLowerCase();
@@ -229,9 +228,9 @@ async function runHttp() {
   );
 
   const valid = [
-    ["home", "/", "https://firestick4uk.com"],
-    ["products", "/products", "https://firestick4uk.com/products"],
-    ["blog", "/blog", "https://firestick4uk.com/blog"],
+    ["home", "/", "http://localhost:3000"],
+    ["products", "/products", "http://localhost:3000/products"],
+    ["blog", "/blog", "http://localhost:3000/blog"],
   ];
   for (const [label, p, expectedCanonical] of valid) {
     const { status, body } = await fetchRaw(base, p);

@@ -1,4 +1,5 @@
 "use client";
+import { SITE_ORIGIN, absoluteUrl } from "@/lib/siteConfig";
 import { useState } from "react";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import Navbar from "@/components/Navbar";
@@ -197,8 +198,8 @@ export default function BlogClient({
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://firestick4uk.com" },
-          { name: "Blog", url: "https://firestick4uk.com/blog" },
+          { name: "Home", url: SITE_ORIGIN },
+          { name: "Blog", url: absoluteUrl("/blog") },
         ]}
       />
       <style>{styles}</style>

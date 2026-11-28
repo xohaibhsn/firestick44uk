@@ -4,13 +4,14 @@ import fs from "fs";
 import path from "path";
 import { getClientIp, rateLimit } from "../../lib/rateLimit";
 import { parseReceiptDataUrl } from "../../lib/receiptUploadContract";
+import { MEDIA_FOLDER_PREFIX } from "../../lib/siteConfig";
 
 // Next.js requires a string literal here (imported constants are rejected).
 export const config = {
   api: { bodyParser: { sizeLimit: "8mb" } },
 };
 
-const RECEIPT_FOLDER = "firestick4uk/receipts";
+const RECEIPT_FOLDER = `${MEDIA_FOLDER_PREFIX}/receipts`;
 
 /** Public checkout receipt upload — fixed folder only, no admin session. */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

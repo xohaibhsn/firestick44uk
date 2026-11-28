@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_NAME } from "@/lib/siteConfig";
 import {
   Fragment,
   useCallback,
@@ -2191,7 +2192,7 @@ export default function SeoOverviewPanel({
           </div>
           <div style={{ fontSize: 12, color: "#666", marginBottom: 14 }}>
             Not connected to Google. No live indexing / clicks / impressions status
-            is shown. Technical expectations are Firestick4UK source truth only.
+            is shown. Technical expectations are {BRAND_NAME} source truth only.
             Each URL must be verified manually in GSC.
           </div>
 

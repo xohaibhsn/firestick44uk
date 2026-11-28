@@ -264,7 +264,7 @@ async function testSectionsApi() {
     {
       method: "GET",
       query: { all: "1" },
-      headers: { origin: "https://firestick4uk.com", host: "firestick4uk.com" },
+      headers: { origin: "http://localhost:3000", host: "localhost:3000" },
       body: {},
     },
     resM
@@ -277,7 +277,7 @@ async function testSectionsApi() {
     {
       method: "GET",
       query: { all: "1" },
-      headers: { origin: "https://firestick4uk.com", host: "firestick4uk.com" },
+      headers: { origin: "http://localhost:3000", host: "localhost:3000" },
       body: {},
     },
     resW

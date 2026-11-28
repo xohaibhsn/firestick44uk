@@ -487,8 +487,13 @@ function runSourceChecks() {
       /Referrer-Policy["'],\s*value:\s*["']strict-origin-when-cross-origin["']/.test(nextCfg)
   );
 
-  // 10. windup-59 script fixed SHA range
-  const windup = read("scripts/phase-windup-59-tests.js");
+  // 10. windup-59 script fixed SHA range (archived under legacy-f4uk)
+  const windupRel = fs.existsSync(
+    path.join(ROOT, "scripts/legacy-f4uk/phase-windup-59-tests.js")
+  )
+    ? "scripts/legacy-f4uk/phase-windup-59-tests.js"
+    : "scripts/phase-windup-59-tests.js";
+  const windup = read(windupRel);
   ok(
     "windup59_range_base_76067a7",
     /RANGE_BASE\s*=\s*["']76067a7[0-9a-f]{33}["']/.test(windup)

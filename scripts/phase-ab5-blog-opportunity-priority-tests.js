@@ -99,7 +99,7 @@ function decision(action, opportunityId, overrides = {}) {
     target: targeted
       ? {
           entityId: 42,
-          url: "https://firestick4uk.com/blog/existing-firestick-guide",
+          url: "https://localhost/blog/existing-firestick-guide",
         }
       : { entityId: null, url: null },
     schedulerEligible: action === "NEW_BLOG",
@@ -371,7 +371,7 @@ ok(
   const original = decision("REFRESH_EXISTING", "preserve-me", {
     target: {
       entityId: 731,
-      url: "https://firestick4uk.com/blog/preserve-this-target",
+      url: "https://localhost/blog/preserve-this-target",
     },
   });
   const prioritized = prioritizeBlogOpportunity({
@@ -430,7 +430,7 @@ const invalidInputs = [
         ...validDecision,
         target: {
           entityId: -1,
-          url: "https://firestick4uk.com/blog/existing-firestick-guide",
+          url: "https://localhost/blog/existing-firestick-guide",
         },
       },
       uncertainty: "low",
@@ -467,7 +467,7 @@ const invalidInputs = [
         ...decision("NEW_BLOG", "impossible-new-target"),
         target: {
           entityId: 42,
-          url: "https://firestick4uk.com/blog/existing-firestick-guide",
+          url: "https://localhost/blog/existing-firestick-guide",
         },
       },
       uncertainty: "low",

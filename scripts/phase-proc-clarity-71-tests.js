@@ -148,8 +148,8 @@ ok(
 const runtime = loadTs("lib/serverRuntime.ts");
 ok(
   "site_hint_parsing_domains",
-  runtime.siteHintFromCwd("/home/u/domains/firestick4uk.com/public_html") ===
-    "firestick4uk.com"
+  runtime.siteHintFromCwd("/home/u/domains/example.com/public_html") ===
+    "example.com"
 );
 ok(
   "site_hint_null_without_domains",
@@ -182,7 +182,7 @@ try {
     "101": {
       status:
         "Name:\tnode\nUid:\t42\t42\t42\t42\nVmRSS:\t51200 kB\nThreads:\t5\n",
-      cwd: { __symlink: "/home/u/domains/firestick4uk.com/public_html" },
+      cwd: { __symlink: "/home/u/domains/example.com/public_html" },
     },
     "102": {
       status:
@@ -196,7 +196,7 @@ try {
   });
   runtime.clearServerRuntimeCache();
   const cwdMap = {
-    101: "/home/u/domains/firestick4uk.com/public_html",
+    101: "/home/u/domains/example.com/public_html",
     102: "/home/u/domains/other.example/public_html",
   };
   const snap = runtime.collectServerRuntime({
@@ -219,7 +219,7 @@ try {
   );
   ok(
     "site_hint_on_processes",
-    snap.processes.some((p) => p.pid === 101 && p.site === "firestick4uk.com") &&
+    snap.processes.some((p) => p.pid === 101 && p.site === "example.com") &&
       snap.processes.some((p) => p.pid === 102 && p.site === "other.example")
   );
   ok(

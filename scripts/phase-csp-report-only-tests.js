@@ -153,7 +153,7 @@ ok(
 );
 ok(
   "tracking_consent_storage_key_unchanged",
-  /firestick_tracking_consent_v1/.test(read("lib/trackingConsent.ts"))
+  /TRACKING_CONSENT_STORAGE_KEY|STORAGE_PREFIX\s*\+\s*["']tracking_consent_v1["']/.test(read("lib/trackingConsent.ts"))
 );
 ok(
   "clarity_loader_removed_from_layout",

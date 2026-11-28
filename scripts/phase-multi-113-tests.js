@@ -108,7 +108,7 @@ function seedRow(over = {}) {
     focus_keyword: "firestick",
     status: "draft",
     featured: 0,
-    canonical_url: "https://firestick4uk.com/blog/original-title",
+    canonical_url: "http://localhost:3000/blog/original-title",
     faqs: null,
     active: 1,
     created_at: "2020-01-01 00:00:00",

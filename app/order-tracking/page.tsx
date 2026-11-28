@@ -364,12 +364,16 @@ export default function OrderTrackingPage() {
               <h4>{t("track_help_title", "Need Help?")}</h4>
               <p>{t("track_help_body", "Cannot find your order or have a question? Chat with us on WhatsApp or Telegram.")}</p>
             </div>
+            {contact.whatsappUrl ? (
             <a href={contact.whatsappUrl} className="wa-btn" target="_blank" rel="noopener noreferrer">
               💬 {t("track_wa_btn", "WhatsApp Us")}
             </a>
+            ) : null}
+            {contact.telegramUrl ? (
             <a href={contact.telegramUrl} className="wa-btn" target="_blank" rel="noopener noreferrer" style={{background:"#0A6FA6"}}>
               ✈️ Telegram {contact.telegram}
             </a>
+            ) : null}
           </div>
         </div>
         <Footer />

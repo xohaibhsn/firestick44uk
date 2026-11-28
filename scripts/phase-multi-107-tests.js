@@ -136,11 +136,11 @@ function setCloud(on) {
 setCloud(true);
 let policy = loadTs("lib/receiptPathPolicy.ts");
 const hex32 = "a".repeat(32);
-const allowedImage = `https://res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts/${hex32}.png`;
-const allowedImageV = `https://res.cloudinary.com/testcloud/image/upload/v123/firestick4uk/receipts/${hex32}.jpg`;
-const allowedPdfImage = `https://res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts/${hex32}.pdf`;
-const allowedPdfRaw = `https://res.cloudinary.com/testcloud/raw/upload/v9/firestick4uk/receipts/${hex32}.pdf`;
-const allowedWebp = `https://res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts/${hex32}.webp`;
+const allowedImage = `https://res.cloudinary.com/testcloud/image/upload/site/receipts/${hex32}.png`;
+const allowedImageV = `https://res.cloudinary.com/testcloud/image/upload/v123/site/receipts/${hex32}.jpg`;
+const allowedPdfImage = `https://res.cloudinary.com/testcloud/image/upload/site/receipts/${hex32}.pdf`;
+const allowedPdfRaw = `https://res.cloudinary.com/testcloud/raw/upload/v9/site/receipts/${hex32}.pdf`;
+const allowedWebp = `https://res.cloudinary.com/testcloud/image/upload/site/receipts/${hex32}.webp`;
 
 ok("allow_empty", policy.isAllowedReceiptPath("") === true);
 ok("allow_image_no_version", policy.isAllowedReceiptPath(allowedImage) === true);
@@ -184,13 +184,13 @@ ok(
 ok(
   "reject_http",
   policy.isAllowedReceiptPath(
-    `http://res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts/${hex32}.png`
+    `http://res.cloudinary.com/testcloud/image/upload/site/receipts/${hex32}.png`
   ) === false
 );
 ok(
   "reject_protocol_relative",
   policy.isAllowedReceiptPath(
-    `//res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts/${hex32}.png`
+    `//res.cloudinary.com/testcloud/image/upload/site/receipts/${hex32}.png`
   ) === false
 );
 ok(
@@ -208,13 +208,13 @@ ok(
 ok(
   "reject_backslash",
   policy.isAllowedReceiptPath(
-    `https://res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts\\${hex32}.png`
+    `https://res.cloudinary.com/testcloud/image/upload/site/receipts\\${hex32}.png`
   ) === false
 );
 ok(
   "reject_short_name",
   policy.isAllowedReceiptPath(
-    "https://res.cloudinary.com/testcloud/image/upload/firestick4uk/receipts/short.png"
+    "https://res.cloudinary.com/testcloud/image/upload/site/receipts/short.png"
   ) === false
 );
 
@@ -499,7 +499,12 @@ function baseBody(overrides = {}) {
   ok("upload_uses_randomBytes", /crypto\.randomBytes\(16\)\.toString\(["']hex["']\)/.test(uploadSrc));
   ok("upload_no_sanitizeFilename", !/sanitizeFilename/.test(uploadSrc));
   ok("upload_public_id_random", /public_id:\s*randomId/.test(uploadSrc));
-  ok("upload_keeps_folder", /folder:\s*RECEIPT_FOLDER|firestick4uk\/receipts/.test(uploadSrc));
+  ok(
+    "upload_keeps_folder",
+    /folder:\s*RECEIPT_FOLDER|MEDIA_FOLDER_PREFIX\s*\/\s*receipts|site\/receipts/.test(
+      uploadSrc
+    )
+  );
   ok("upload_response_shape_path", /json\(\{\s*path:\s*result\.secure_url\s*\}\)/.test(uploadSrc));
 
   let lastPublicId = null;

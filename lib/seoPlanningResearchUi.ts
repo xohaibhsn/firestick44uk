@@ -5,6 +5,7 @@
  * /api/admin-blog-research envelope for ephemeral SEO panel UI only.
  */
 
+import { BRAND_UPPER } from "@/lib/siteConfig";
 import { BLOG_GROUNDED_RESEARCH_TASK } from "@/lib/blogGroundedResearchContracts";
 import {
   MAX_INTENT_CHARS,
@@ -1015,7 +1016,7 @@ export function buildSeoEditorialResearchBrief(input: {
   }
 
   const lines: string[] = [];
-  lines.push("FIRESTICK4UK — EDITORIAL RESEARCH BRIEF");
+  lines.push(`${BRAND_UPPER} — EDITORIAL RESEARCH BRIEF`);
   lines.push("=====================================");
   lines.push("");
   lines.push("Status: GROUNDED RESEARCH READY");

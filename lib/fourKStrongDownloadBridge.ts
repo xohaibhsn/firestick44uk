@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/siteConfig";
 /**
  * 4K Strong OneDrive download bridge helpers (pure; no APK proxy).
  */
@@ -26,7 +27,7 @@ export function buildFourKStrongBridgeHtml(destinationUrl: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="robots" content="noindex, nofollow"/>
 <meta http-equiv="refresh" content="0;url=${href}"/>
-<title>Download 4K Strong — Firestick4UK</title>
+<title>Download 4K Strong — ${BRAND_NAME}</title>
 <script>
 (function () {
   try {

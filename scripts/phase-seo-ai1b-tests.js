@@ -99,7 +99,7 @@ function makeOpenAiStub() {
         if (OpenAI.mockImpl) return OpenAI.mockImpl(args);
         return {
           output_text: JSON.stringify({
-            titles: ["Fixture Product | Firestick4UK"],
+            titles: ["Fixture Product | Store"],
             meta_descriptions: ["Premium Fire Stick subscription for UK viewers."],
           }),
         };
@@ -126,7 +126,7 @@ global.fetch = async (url, init) => {
               {
                 type: "text",
                 text: JSON.stringify({
-                  titles: ["Fixture Post | Firestick4UK"],
+                  titles: ["Fixture Post | Store"],
                   meta_descriptions: ["Learn IPTV setup tips for UK Fire Stick users."],
                 }),
               },
