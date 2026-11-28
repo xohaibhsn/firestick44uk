@@ -91,7 +91,7 @@ function makeEncFile(keyHex, tables, overrides = {}) {
     total_rows: Object.values(tables).reduce((a, b) => a + b, 0),
     gzip_bytes: gzipPlain.length,
     gzip_sha256,
-    public_id: "firestick4uk-backups/f4uk-db-20261116-235102",
+    public_id: "site-backups/phx-db-20261116-235102",
     ...overrides.manifest,
   };
   if (overrides.corruptManifestRows) {
@@ -197,7 +197,7 @@ async function main() {
       return {
         resources: [
           {
-            public_id: "firestick4uk-backups/f4uk-db-20260101-010101.enc",
+            public_id: "site-backups/phx-db-20260101-010101.enc",
             created_at: "2026-01-01T01:01:01Z",
             bytes: 10,
           },
@@ -208,7 +208,7 @@ async function main() {
     return {
       resources: [
         {
-          public_id: "firestick4uk-backups/f4uk-db-20261116-235102.enc",
+          public_id: "site-backups/phx-db-20261116-235102.enc",
           created_at: "2026-11-16T23:51:02Z",
           bytes: encBuf.length,
         },
@@ -232,7 +232,7 @@ async function main() {
   ok(
     "verify_newest_picked",
     okResult.public_id ===
-      "firestick4uk-backups/f4uk-db-20261116-235102.enc"
+      "site-backups/phx-db-20261116-235102.enc"
   );
   ok("verify_enc_sha_match", okResult.enc_sha256 === encSha);
   ok(
@@ -253,7 +253,7 @@ async function main() {
     "signed_download_shape",
     paginated.downloadCalls.length >= 1 &&
       paginated.downloadCalls[0].publicId ===
-        "firestick4uk-backups/f4uk-db-20261116-235102.enc" &&
+        "site-backups/phx-db-20261116-235102.enc" &&
       paginated.downloadCalls[0].format === "" &&
       paginated.downloadCalls[0].options &&
       paginated.downloadCalls[0].options.resource_type === "raw" &&
@@ -273,7 +273,7 @@ async function main() {
   };
   const cands = verifyMod.buildSignedDownloadCandidates(
     shapeCloud,
-    "firestick4uk-backups/f4uk-db-20261116-235102.enc",
+    "site-backups/phx-db-20261116-235102.enc",
     "private"
   );
   ok(
@@ -290,7 +290,7 @@ async function main() {
     {
       resources: [
         {
-          public_id: "firestick4uk-backups/f4uk-db-20261116-235102.enc",
+          public_id: "site-backups/phx-db-20261116-235102.enc",
           created_at: "2026-11-16T23:51:02Z",
           bytes: encBuf.length,
         },
@@ -326,7 +326,7 @@ async function main() {
     {
       resources: [
         {
-          public_id: "firestick4uk-backups/f4uk-db-20261116-235102.enc",
+          public_id: "site-backups/phx-db-20261116-235102.enc",
           created_at: "2026-11-16T23:51:02Z",
           bytes: tampered.length,
         },
@@ -357,7 +357,7 @@ async function main() {
     {
       resources: [
         {
-          public_id: "firestick4uk-backups/f4uk-db-20261116-235102.enc",
+          public_id: "site-backups/phx-db-20261116-235102.enc",
           created_at: "2026-11-16T23:51:02Z",
           bytes: mismatchEnc.length,
         },
@@ -403,12 +403,12 @@ async function main() {
         variantHits.push(opts.type + "|" + opts.prefix);
         if (
           opts.type === "authenticated" &&
-          opts.prefix === verifyMod.LIST_PREFIX
+          opts.prefix === verifyMod.listPrefix()
         ) {
           return {
             resources: [
               {
-                public_id: "firestick4uk-backups/f4uk-db-20261116-235102.enc",
+                public_id: "site-backups/phx-db-20261116-235102.enc",
                 created_at: "2026-11-16T23:51:02Z",
                 bytes: encBuf.length,
               },

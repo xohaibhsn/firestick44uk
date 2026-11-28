@@ -315,7 +315,7 @@ async function main() {
     total_rows: 2,
     gzip_bytes: gzipPlain.length,
     gzip_sha256,
-    public_id: "firestick4uk-backups/f4uk-db-20261117-000000",
+    public_id: "site-backups/phx-db-20261117-000000",
   };
   const encBuf = bk.packEncryptedFile(keyBuf, manifest, gzipPlain);
 
@@ -344,7 +344,7 @@ async function main() {
           return {
             resources: [
               {
-                public_id: "firestick4uk-backups/f4uk-db-20261117-000000.enc",
+                public_id: "site-backups/phx-db-20261117-000000.enc",
                 created_at: "2026-11-17T00:00:00Z",
                 bytes: encBuf.length,
               },
@@ -377,7 +377,7 @@ async function main() {
   // --- dumper round-trip: dump fixture → scan → equal counts ---
   const blob = Buffer.from([0xde, 0xad]);
   const conn = makeMockConnection({
-    database: "u992747032_firestick4uk",
+    database: "phx_test_db",
     tables: {
       empty_z: {
         create: "CREATE TABLE `empty_z` (`id` int)",
@@ -409,7 +409,7 @@ async function main() {
   const gzPath = path.join(tmp, "out.sql.gz");
   try {
     const stats = await bk.dumpDatabaseToGzipFile(mysql, conn, {
-      dbName: "u992747032_firestick4uk",
+      dbName: "phx_test_db",
       outGzipPath: gzPath,
       batchSize: 500,
     });

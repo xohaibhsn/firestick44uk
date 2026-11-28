@@ -1,10 +1,9 @@
 /**
- * Hostinger wipes public_html on git deploy (including public_html/_apk_storage).
- * Store APKs OUTSIDE public_html so they survive redeploys.
+ * Copy APKs into public/downloads when a persistent APK storage dir is present.
+ * Safe no-op (exit 0) when no APK directory exists — build must not fail.
  *
- * Create on Hostinger (File Manager):
- *   domains/firestick4uk.com/apk_storage/
- * One level ABOVE public_html — NOT inside public_html.
+ * Optional: set APK_STORAGE_DIR to an absolute path containing .apk files.
+ * Otherwise checks common paths one level above the app deploy directory.
  */
 const fs = require('fs');
 const path = require('path');
@@ -73,3 +72,5 @@ if (copied === 0) {
 } else {
   console.log(`[sync-apks] Ready: ${copied} APK file(s) in public/downloads/`);
 }
+
+process.exit(0);

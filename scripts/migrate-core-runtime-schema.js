@@ -30,123 +30,117 @@ function loadEnvLocal() {
 const APPLY = process.argv.includes("--apply");
 const MODE = APPLY ? "APPLY" : "CHECK";
 
-/** Copied exactly from pages/api/faqs.ts */
+/** PHX-003 neutral FAQ seeds (shared intent with db/phx-seed.js). No phone/WA/Telegram/email/brand/domain. */
 const DEFAULT_FAQS = [
   [
     "How do I place an order?",
-    "Browse our products, add items to your cart, fill in your delivery details, choose your payment method (bank transfer or cash on delivery), and click Place Order. You'll receive an Order ID instantly.",
+    "Browse our products, add items to your cart, fill in your delivery details, choose your payment method, and place the order. You will receive an Order ID instantly.",
     "Orders & Payment",
     1,
   ],
   [
     "What payment methods do you accept?",
-    "We accept UK bank transfer and cash on delivery. For bank transfer, our account details are shown at checkout. Simply transfer the amount and upload your receipt. Subscription services are active within 1 hour of payment confirmation.",
+    "We accept bank transfer and cash on delivery where available. Payment instructions are shown at checkout. Digital services activate after payment confirmation.",
     "Orders & Payment",
     2,
   ],
   [
     "How do I pay by bank transfer?",
-    "At checkout, select Bank Transfer. Our UK bank account details will be displayed. Transfer the exact amount using the Order ID as your reference, then upload a screenshot of your receipt. We'll verify and confirm your order shortly.",
+    "At checkout, select Bank Transfer. Transfer the exact amount using the Order ID as your reference, then upload a screenshot of your receipt. We will verify and confirm your order shortly.",
     "Orders & Payment",
     3,
   ],
   [
     "Is cash on delivery available?",
-    "Yes! Cash on delivery is available for physical products (Firestick and Android Boxes) delivered across the UK. Simply select this option at checkout.",
+    "Cash on delivery may be available for eligible physical products. Select this option at checkout when offered.",
     "Orders & Payment",
     4,
   ],
   [
     "Can I cancel my order?",
-    "You can cancel your order before it has been dispatched. Please contact us via WhatsApp (+447518787653) or Telegram (@firestick44) with your Order ID as soon as possible. Once dispatched, cancellations are not possible but you may be eligible for a return.",
+    "You can cancel your order before it has been dispatched. Please contact us using the details on our Contact page with your Order ID as soon as possible. Once dispatched, cancellations are not possible but you may be eligible for a return.",
     "Orders & Payment",
     5,
   ],
   [
     "How long does delivery take?",
-    "Physical items (Firestick and Android Boxes) are delivered within 2-3 working days across the UK. Subscription plans are active within 1 hour of payment confirmation.",
+    "Physical items are typically delivered within a few working days. Digital services activate after payment confirmation.",
     "Delivery & Shipping",
     1,
   ],
   [
     "Do you deliver across the whole UK?",
-    "Yes, we deliver to all mainland UK addresses. For remote locations such as Scottish Highlands or islands, delivery may take an extra 1-2 days.",
+    "Yes, we deliver to mainland UK addresses. Remote locations may take an extra 1–2 days.",
     "Delivery & Shipping",
     2,
   ],
   [
     "How much does shipping cost?",
-    "Shipping is free on subscription plans. For physical products, a standard shipping fee of £3.99 applies unless otherwise stated at checkout.",
+    "Shipping terms are shown at checkout for each product. Some digital products have no shipping fee.",
     "Delivery & Shipping",
     3,
   ],
   [
     "How do I track my order?",
-    "Once your order is confirmed, use your Order ID on our Order Tracking page to check real-time status — from confirmation through to delivery.",
+    "Once your order is confirmed, use your Order ID on our Order Tracking page to check status.",
     "Delivery & Shipping",
     4,
   ],
   [
-    "Do Firesticks come pre-configured?",
-    "Yes! Our Firestick devices are pre-configured and ready to use straight out of the box. Simply plug in, connect to your Wi-Fi, and you're good to go.",
+    "Do devices come pre-configured?",
+    "Where stated on the product page, devices are prepared before dispatch. Follow the setup steps included with your order.",
     "Products & Setup",
     1,
   ],
   [
     "What is a subscription plan?",
-    "Our subscription plans give you access to premium content through compatible apps on your device. One connection is included per subscription.",
+    "Subscription plans give access to the service described on the product page. One connection is included per subscription unless otherwise stated.",
     "Products & Setup",
     2,
   ],
   [
-    "Which devices are compatible with the subscription plans?",
-    "Works on Firestick (all generations), Android box, Smart TV (Samsung/LG), iPhone, Android phone/tablet, Roku and Windows.",
+    "Which devices are compatible?",
+    "Compatibility depends on the product. Check the product page for supported devices and platforms.",
     "Products & Setup",
     3,
   ],
   [
     "What if my device stops working?",
-    "Please try using a VPN or switching to mobile hotspot. Some ISPs may affect streaming performance. If you still need help, contact us via WhatsApp (+447518787653) or Telegram (@firestick44).",
+    "Try basic troubleshooting first (restart, network change). If you still need help, contact us using the details on our Contact page.",
     "Products & Setup",
     4,
   ],
   [
     "What is your refund policy?",
-    "No free trials. We offer a 7-day money back guarantee on 1 Year plans and above only. Physical product returns are handled separately under our Refund Policy.",
+    "Refund and return terms are described on our Refund Policy page. Eligibility depends on the product type and timing.",
     "Returns & Refunds",
     1,
   ],
   [
     "How do I return an item?",
-    "Contact us via WhatsApp (+447518787653), Telegram (@firestick44) or email with your Order ID and reason for return. We'll guide you through the process. Return postage costs are the responsibility of the customer unless the item is faulty.",
+    "Contact us using the details on our Contact page with your Order ID and reason for return. We will guide you through the process.",
     "Returns & Refunds",
     2,
   ],
   [
     "What if I received a faulty item?",
-    "We're sorry to hear that! Please contact us immediately via WhatsApp (+447518787653) or Telegram (@firestick44) with photos of the fault. We'll arrange a replacement or full refund at no extra cost to you.",
+    "Please contact us using the details on our Contact page with photos of the fault. We will arrange a replacement or refund where eligible.",
     "Returns & Refunds",
     3,
   ],
 ];
 
-/** Copied exactly from pages/api/faqs.ts */
+/** Required FAQ rows when the faqs table already has some content. */
 const REQUIRED_FAQS = [
   [
     "Do you offer free trials?",
-    "No free trials. We offer a 7-day money back guarantee on 1 Year plans and above.",
+    "Free trials are not offered. See our Refund Policy for money-back terms that may apply to eligible plans.",
     "Policies",
     1,
   ],
   [
-    "What devices does it work on?",
-    "Works on Firestick, Android box, Smart TV (Samsung/LG), iPhone, Android phone, Roku and Windows.",
-    "Products & Setup",
-    5,
-  ],
-  [
     "How long to activate?",
-    "Your service will be active within 1 hour of payment confirmation.",
+    "Digital services typically activate within one hour of payment confirmation.",
     "Delivery & Shipping",
     5,
   ],
@@ -158,18 +152,17 @@ const REQUIRED_FAQS = [
   ],
   [
     "My service is buffering/not working?",
-    "Please try using a VPN or switching to mobile hotspot. Some ISPs may affect streaming performance.",
+    "Please try restarting your device or switching networks. If issues continue, contact us using the details on our Contact page.",
     "Technical Support",
     1,
   ],
   [
     "Does it work outside UK?",
-    "Yes, the service is available outside UK but we cannot guarantee performance due to regional restrictions.",
+    "Availability outside the UK depends on the product. Performance may vary by region.",
     "Policies",
     3,
   ],
 ];
-
 const SECTION_KEYS = [
   "home_hero",
   "home_featured_products",
@@ -510,66 +503,6 @@ async function collectPending(db, schema, seeds) {
 
   // Legacy site_content data migrations (only when table exists and condition matches)
   if (siteContentExists) {
-    if (
-      (await scalarCount(
-        db,
-        "SELECT COUNT(*) AS c FROM site_content WHERE content_key IN ('whatsapp_number','contact_whatsapp') AND content_value LIKE '%447934519060%'"
-      )) > 0
-    ) {
-      pending.push(
-        action(
-          "site_content_data",
-          "Replace old WhatsApp number on whatsapp_number/contact_whatsapp",
-          async (conn) => {
-            await conn.query(
-              "UPDATE site_content SET content_value='447518787653', page_name='settings', label='WhatsApp Number' WHERE content_key IN ('whatsapp_number','contact_whatsapp') AND content_value LIKE '%447934519060%'"
-            );
-          }
-        )
-      );
-    }
-    if (
-      (await scalarCount(
-        db,
-        "SELECT COUNT(*) AS c FROM site_content WHERE content_value LIKE '%447934519060%'"
-      )) > 0
-    ) {
-      pending.push(
-        action("site_content_data", "REPLACE 447934519060 → 447518787653 in content_value", async (conn) => {
-          await conn.query(
-            "UPDATE site_content SET content_value=REPLACE(content_value,'447934519060','447518787653') WHERE content_value LIKE '%447934519060%'"
-          );
-        })
-      );
-    }
-    if (
-      (await scalarCount(
-        db,
-        "SELECT COUNT(*) AS c FROM site_content WHERE content_value LIKE '%7934 519060%'"
-      )) > 0
-    ) {
-      pending.push(
-        action("site_content_data", "REPLACE +44 7934 519060 → +447518787653", async (conn) => {
-          await conn.query(
-            "UPDATE site_content SET content_value=REPLACE(content_value,'+44 7934 519060','+447518787653') WHERE content_value LIKE '%7934 519060%'"
-          );
-        })
-      );
-    }
-    if (
-      (await scalarCount(
-        db,
-        "SELECT COUNT(*) AS c FROM site_content WHERE content_key='contact_phone' AND (content_value LIKE '%7934%519060%' OR content_value LIKE '%447934519060%')"
-      )) > 0
-    ) {
-      pending.push(
-        action("site_content_data", "Fix contact_phone value/page/label for old number", async (conn) => {
-          await conn.query(
-            "UPDATE site_content SET content_value='+447518787653', page_name='settings', label='Phone Number' WHERE content_key='contact_phone' AND (content_value LIKE '%7934%519060%' OR content_value LIKE '%447934519060%')"
-          );
-        })
-      );
-    }
     if (
       (await scalarCount(
         db,

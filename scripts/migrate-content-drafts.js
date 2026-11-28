@@ -1,6 +1,6 @@
 /**
  * F4UK-MULTI-140 — content_drafts side table (Draft/Publish D1).
- * Never imported by runtime/build/API. Owner applies via Firestick phpMyAdmin only.
+ * Never imported by runtime/build/API. Owner applies via phpMyAdmin only.
  *
  * CHECK-ONLY script: --check / --help / (no args) prints SQL + SHA256.
  * Does NOT load environment files; does NOT connect; there is NO --apply mode.
@@ -33,18 +33,18 @@ CREATE TABLE IF NOT EXISTS content_drafts (
   KEY idx_cd_updated (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`.trim();
 
-/** Read-only; owner runs BEFORE the CREATE. Hard-coded TABLE_SCHEMA (not DATABASE() as filter). */
+/** Read-only; owner runs BEFORE the CREATE. Uses DATABASE() (no hard-coded DB name). */
 const PREFLIGHT_SQL = `SELECT DATABASE() AS current_db, VERSION() AS version;
-SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'u992747032_firestick4uk' AND TABLE_NAME IN ('site_content','content_revisions','content_drafts');`.trim();
+SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('site_content','content_revisions','content_drafts');`.trim();
 
 /** Read-only; owner runs AFTER the CREATE. */
-const VERIFY_SQL = `SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'u992747032_firestick4uk' AND TABLE_NAME = 'content_drafts';
-SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = 'u992747032_firestick4uk' AND TABLE_NAME = 'content_drafts' ORDER BY ORDINAL_POSITION;
-SELECT INDEX_NAME, NON_UNIQUE, COLUMN_NAME, SEQ_IN_INDEX FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = 'u992747032_firestick4uk' AND TABLE_NAME = 'content_drafts' ORDER BY INDEX_NAME, SEQ_IN_INDEX;
-SELECT COUNT(*) AS draft_rows FROM u992747032_firestick4uk.content_drafts;`.trim();
+const VERIFY_SQL = `SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_drafts';
+SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_drafts' ORDER BY ORDINAL_POSITION;
+SELECT INDEX_NAME, NON_UNIQUE, COLUMN_NAME, SEQ_IN_INDEX FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_drafts' ORDER BY INDEX_NAME, SEQ_IN_INDEX;
+SELECT COUNT(*) AS draft_rows FROM content_drafts;`.trim();
 
 /** NOT APPROVED — separate owner approval, only if draft_rows = 0. */
-const ROLLBACK_TEXT = `DROP TABLE u992747032_firestick4uk.content_drafts;`.trim();
+const ROLLBACK_TEXT = `DROP TABLE content_drafts;`.trim();
 
 function sha256Hex(text) {
   return crypto.createHash("sha256").update(text, "utf8").digest("hex");

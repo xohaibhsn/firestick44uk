@@ -30,12 +30,46 @@ const { once } = require("events");
 const SCRIPT_VERSION = "1.0.0";
 const MAGIC = Buffer.from("F4UKBK1", "ascii");
 const FORMAT_VERSION = 1;
-const EXPECTED_DB_DEFAULT = "u992747032_firestick4uk";
 const BATCH_SIZE = 500;
 const RETENTION_KEEP = 12;
-const CLOUD_FOLDER = "firestick4uk-backups";
-const PUBLIC_ID_PREFIX = "f4uk-db-";
+const PUBLIC_ID_PREFIX = "phx-db-";
 const KEY_HEX_RE = /^[0-9a-fA-F]{64}$/;
+
+function isDeniedDbName(name) {
+  const n = String(name || "").trim().toLowerCase();
+  if (!n) return true;
+  if (n === "u992747032_firestick4uk" || n === "u992747032_f4ukstg13") return true;
+  if (n.includes("firestick4uk")) return true;
+  return false;
+}
+
+function resolveCloudFolder() {
+  if (process.env.BACKUP_CLOUD_FOLDER && String(process.env.BACKUP_CLOUD_FOLDER).trim()) {
+    return String(process.env.BACKUP_CLOUD_FOLDER).trim();
+  }
+  const prefix = String(process.env.NEXT_PUBLIC_MEDIA_FOLDER_PREFIX || "site").trim() || "site";
+  return `${prefix}-backups`;
+}
+
+function resolveExpectedDb(argsExpectDb) {
+  const fromArgs = argsExpectDb != null && String(argsExpectDb).trim() ? String(argsExpectDb).trim() : "";
+  const fromEnv = String(process.env.BACKUP_EXPECTED_DB || "").trim();
+  const name = fromArgs || fromEnv;
+  if (!name) {
+    const err = new Error("BACKUP_EXPECTED_DB is required (no default)");
+    err.code = 2;
+    throw err;
+  }
+  if (isDeniedDbName(name)) {
+    const err = new Error("BACKUP_EXPECTED_DB is denylisted or contains firestick4uk");
+    err.code = 2;
+    throw err;
+  }
+  return name;
+}
+
+/** Resolved at require-time for exports; re-read env via resolveCloudFolder() in run paths. */
+const CLOUD_FOLDER = resolveCloudFolder();
 
 const DB_ENV_NAMES = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const CLOUDINARY_ENV_NAMES = [
@@ -47,7 +81,7 @@ const CLOUDINARY_ENV_NAMES = [
 function parseArgs(argv) {
   const out = {
     dryRun: false,
-    expectDb: EXPECTED_DB_DEFAULT,
+    expectDb: null,
     expectDbOverridden: false,
     keepLocal: null,
   };
@@ -69,7 +103,7 @@ function parseArgs(argv) {
       throw Object.assign(new Error("unknown flag: " + a), { code: 2 });
     }
   }
-  // P4 (MULTI-116): --expect-db is tests-only and must not run a real upload path.
+  // --expect-db is tests-only and must not run a real upload path.
   if (out.expectDbOverridden && !out.dryRun) {
     throw Object.assign(
       new Error("--expect-db requires --dry-run"),
@@ -205,11 +239,11 @@ function utcStamp(d = new Date()) {
 }
 
 function parseStampFromPublicId(publicId) {
-  // firestick4uk-backups/f4uk-db-YYYYMMDD-HHMMSS[.enc]
+  // <cloud-folder>/phx-db-YYYYMMDD-HHMMSS[.enc]
   // Cloudinary raw upload of *.enc appends ".enc" to the returned public_id;
   // retention must accept that suffix (OFFSITE-118 retained_count=0 root cause).
   const base = String(publicId).split("/").pop() || "";
-  const m = /^f4uk-db-(\d{8}-\d{6})(?:\.enc)?$/i.exec(base);
+  const m = /^phx-db-(\d{8}-\d{6})(?:\.enc)?$/i.exec(base);
   return m ? m[1] : null;
 }
 
@@ -217,15 +251,15 @@ function parseStampFromPublicId(publicId) {
  * Given Cloudinary resource list items with public_id, return public_ids to delete
  * (older than newest RETENTION_KEEP matching the backup prefix in CLOUD_FOLDER).
  */
-function retentionDeletes(resources, keep = RETENTION_KEEP) {
-  const prefix = CLOUD_FOLDER + "/" + PUBLIC_ID_PREFIX;
+function retentionDeletes(resources, keep = RETENTION_KEEP, cloudFolder = resolveCloudFolder()) {
+  const prefix = cloudFolder + "/" + PUBLIC_ID_PREFIX;
   const matched = [];
   for (const r of resources || []) {
     const id = r && r.public_id;
     if (!id || typeof id !== "string") continue;
     if (!id.startsWith(prefix)) continue;
     // Reject anything outside folder or with extra path segments after stamp
-    const rest = id.slice(CLOUD_FOLDER.length + 1);
+    const rest = id.slice(cloudFolder.length + 1);
     if (!rest.startsWith(PUBLIC_ID_PREFIX)) continue;
     if (rest.includes("/")) continue;
     const stamp = parseStampFromPublicId(id);
@@ -350,10 +384,11 @@ async function uploadAndRetain(cloudinary, encPath, publicId, dryRun) {
   if (dryRun) {
     return { public_id: null, retained: 0, deleted: 0, dryRun: true };
   }
+  const cloudFolder = resolveCloudFolder();
   const uploadResult = await cloudinary.uploader.upload(encPath, {
     resource_type: "raw",
     type: "private",
-    folder: CLOUD_FOLDER,
+    folder: cloudFolder,
     public_id: publicId,
     overwrite: false,
   });
@@ -364,7 +399,7 @@ async function uploadAndRetain(cloudinary, encPath, publicId, dryRun) {
     const page = await cloudinary.api.resources({
       type: "private",
       resource_type: "raw",
-      prefix: CLOUD_FOLDER + "/" + PUBLIC_ID_PREFIX,
+      prefix: cloudFolder + "/" + PUBLIC_ID_PREFIX,
       max_results: 500,
       next_cursor: nextCursor,
     });
@@ -372,7 +407,7 @@ async function uploadAndRetain(cloudinary, encPath, publicId, dryRun) {
     nextCursor = page.next_cursor;
   } while (nextCursor);
 
-  const { toDelete, retained } = retentionDeletes(resources, RETENTION_KEEP);
+  const { toDelete, retained } = retentionDeletes(resources, RETENTION_KEEP, cloudFolder);
   for (const id of toDelete) {
     await cloudinary.uploader.destroy(id, {
       resource_type: "raw",
@@ -381,7 +416,7 @@ async function uploadAndRetain(cloudinary, encPath, publicId, dryRun) {
     });
   }
   return {
-    public_id: uploadResult.public_id || CLOUD_FOLDER + "/" + publicId,
+    public_id: uploadResult.public_id || cloudFolder + "/" + publicId,
     retained: retained.length,
     deleted: toDelete.length,
     dryRun: false,
@@ -399,6 +434,9 @@ async function runBackup(options = {}) {
 
   const repoRoot = options.repoRoot || path.resolve(__dirname, "..", "..");
   assertKeepLocalSafe(args.keepLocal, repoRoot);
+
+  const expectDb = resolveExpectedDb(args.expectDb);
+  args.expectDb = expectDb;
 
   const key = validateBackupKey(process.env.BACKUP_ENC_KEY);
   if (!key) {
@@ -497,6 +535,7 @@ async function runBackup(options = {}) {
     const gzipSha256 = crypto.createHash("sha256").update(gzipBuf).digest("hex");
     const stamp = utcStamp();
     const publicIdBase = PUBLIC_ID_PREFIX + stamp;
+    const cloudFolder = resolveCloudFolder();
 
     const manifest = {
       script_version: SCRIPT_VERSION,
@@ -507,7 +546,7 @@ async function runBackup(options = {}) {
       total_rows: dumpStats.totalRows,
       gzip_bytes: gzipBuf.length,
       gzip_sha256: gzipSha256,
-      public_id: CLOUD_FOLDER + "/" + publicIdBase,
+      public_id: cloudFolder + "/" + publicIdBase,
     };
 
     const encBuf = packEncryptedFile(key, manifest, gzipBuf);
@@ -583,13 +622,17 @@ module.exports = {
   SCRIPT_VERSION,
   MAGIC,
   FORMAT_VERSION,
-  EXPECTED_DB_DEFAULT,
   BATCH_SIZE,
   RETENTION_KEEP,
-  CLOUD_FOLDER,
+  get CLOUD_FOLDER() {
+    return resolveCloudFolder();
+  },
   PUBLIC_ID_PREFIX,
   DB_ENV_NAMES,
   CLOUDINARY_ENV_NAMES,
+  isDeniedDbName,
+  resolveCloudFolder,
+  resolveExpectedDb,
   parseArgs,
   validateBackupKey,
   requireEnvNames,

@@ -16,7 +16,16 @@ const {
 } = require("./visible-text-normalize");
 const { readUntilStable } = require("./visible-text-stable");
 
-const BASE = "https://firestick4uk.com";
+function resolveCaptureBase() {
+  const fromEnv = String(process.env.VT_BASE || process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+  if (!fromEnv) {
+    throw Object.assign(
+      new Error("VT_BASE or NEXT_PUBLIC_SITE_URL is required (no hardcoded capture base)"),
+      { code: 2 }
+    );
+  }
+  return fromEnv.replace(/\/+$/, "");
+}
 const CART = JSON.stringify([
   { id: 4, name: "Firestick 4K", price: 49.99, qty: 1 },
 ]);
@@ -119,7 +128,7 @@ function utcStamp(d = new Date()) {
     .replace(/Z$/, "Z");
 }
 
-async function capturePage(context, pageSpec, attempt, normSource) {
+async function capturePage(context, pageSpec, attempt, normSource, base) {
   const page = await context.newPage();
   try {
     await page.addInitScript((cartJson) => {
@@ -129,7 +138,7 @@ async function capturePage(context, pageSpec, attempt, normSource) {
         /* ignore */
       }
     }, CART);
-    const url = BASE + pageSpec.path;
+    const url = base + pageSpec.path;
     // Register BEFORE goto so the client CMS fetch cannot be missed.
     const cmsResp = page
       .waitForResponse(
@@ -284,6 +293,14 @@ async function main() {
     process.exit(2);
   }
 
+  let BASE;
+  try {
+    BASE = resolveCaptureBase();
+  } catch (e) {
+    console.error(e && e.message ? e.message : e);
+    process.exit(2);
+  }
+
   const pages = JSON.parse(fs.readFileSync(PAGES_FILE, "utf8"));
   if (!Array.isArray(pages) || pages.length !== 12) {
     console.error("visible-text-pages.json must list exactly 12 pages");
@@ -315,7 +332,7 @@ async function main() {
   for (const spec of pages) {
     let last = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
-      last = await capturePage(context, spec, attempt, normSource);
+      last = await capturePage(context, spec, attempt, normSource, BASE);
       if (last.ok) break;
       console.error("retry", spec.path, attempt, last.error);
       await new Promise((r) => setTimeout(r, 1500));

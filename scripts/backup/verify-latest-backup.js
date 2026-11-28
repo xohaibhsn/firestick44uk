@@ -32,17 +32,19 @@ const {
   validateBackupKey,
   requireEnvNames,
   unpackEncryptedFile,
-  CLOUD_FOLDER,
   PUBLIC_ID_PREFIX,
   CLOUDINARY_ENV_NAMES,
   parseStampFromPublicId,
+  resolveCloudFolder,
 } = require("./offsite-db-backup");
 const {
   createInsertRowCounter,
   countSqlForbidden,
 } = require("./sql-tuple-parser");
 
-const LIST_PREFIX = CLOUD_FOLDER + "/" + PUBLIC_ID_PREFIX;
+function listPrefix() {
+  return resolveCloudFolder() + "/" + PUBLIC_ID_PREFIX;
+}
 
 function splitPublicIdFormat(publicId) {
   const id = String(publicId || "");
@@ -91,22 +93,22 @@ async function listBackupResources(cloudinary) {
   const primary = await listAllResources(cloudinary, {
     type: "private",
     resource_type: "raw",
-    prefix: LIST_PREFIX,
+    prefix: listPrefix(),
   });
   if (primary.length > 0) {
     return {
       resources: primary,
-      listing_variant: "private/raw/prefix=" + LIST_PREFIX,
+      listing_variant: "private/raw/prefix=" + listPrefix(),
       variants_tried: [],
     };
   }
 
   const variants = [
-    { type: "private", resource_type: "raw", prefix: LIST_PREFIX + ".enc" },
-    { type: "authenticated", resource_type: "raw", prefix: LIST_PREFIX },
-    { type: "authenticated", resource_type: "raw", prefix: LIST_PREFIX + ".enc" },
-    { type: "upload", resource_type: "raw", prefix: LIST_PREFIX },
-    { type: "upload", resource_type: "raw", prefix: LIST_PREFIX + ".enc" },
+    { type: "private", resource_type: "raw", prefix: listPrefix() + ".enc" },
+    { type: "authenticated", resource_type: "raw", prefix: listPrefix() },
+    { type: "authenticated", resource_type: "raw", prefix: listPrefix() + ".enc" },
+    { type: "upload", resource_type: "raw", prefix: listPrefix() },
+    { type: "upload", resource_type: "raw", prefix: listPrefix() + ".enc" },
   ];
   const variants_tried = [];
   for (const v of variants) {
@@ -133,7 +135,7 @@ async function listBackupResources(cloudinary) {
   }
   return {
     resources: [],
-    listing_variant: "private/raw/prefix=" + LIST_PREFIX + " (empty)",
+    listing_variant: "private/raw/prefix=" + listPrefix() + " (empty)",
     variants_tried,
   };
 }
@@ -550,7 +552,7 @@ async function main() {
 }
 
 module.exports = {
-  LIST_PREFIX,
+  listPrefix,
   splitPublicIdFormat,
   listBackupResources,
   listAllResources,

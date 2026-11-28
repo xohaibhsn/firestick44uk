@@ -24,7 +24,11 @@ const eslintConfig = defineConfig([
 
   // Node CJS scripts — keep correctness rules; allow require() used by test/migration tooling.
   {
-    files: ["scripts/**/*.{js,mjs,cjs}", ".tmp-migrate-seeds/**/*.{js,mjs,cjs}"],
+    files: [
+      "scripts/**/*.{js,mjs,cjs}",
+      "db/**/*.{js,mjs,cjs}",
+      ".tmp-migrate-seeds/**/*.{js,mjs,cjs}",
+    ],
     rules: {
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/no-unused-vars": [

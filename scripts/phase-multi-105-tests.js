@@ -510,12 +510,12 @@ ok("D11_sidhu_up_down", /Move FAQ/.test(read("app/sidhu/page.tsx")) && /Save ord
     ok("D05_migrate_check_exit", mig.status === 0, String(mig.status));
     ok(
       "D05_migrate_prints_alter",
-      /ALTER TABLE u992747032_firestick4uk\.chat_leads/.test(mig.stdout) &&
+      /ALTER TABLE chat_leads/.test(mig.stdout) &&
         /ADD COLUMN handled TINYINT\(1\)/.test(mig.stdout) &&
         /ADD COLUMN handled_at DATETIME NULL/.test(mig.stdout)
     );
     ok("D05_migrate_sha", /SQL_BODY_SHA256: [a-f0-9]{64}/.test(mig.stdout));
-    const body = `ALTER TABLE u992747032_firestick4uk.chat_leads
+    const body = `ALTER TABLE chat_leads
   ADD COLUMN handled TINYINT(1) NOT NULL DEFAULT 0 AFTER chat_history,
   ADD COLUMN handled_at DATETIME NULL AFTER handled;`;
     const expectHash = crypto.createHash("sha256").update(body, "utf8").digest("hex");

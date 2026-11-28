@@ -1,13 +1,14 @@
 /**
- * F4UK-MULTI-105 — chat_leads.handled / handled_at columns.
+ * MULTI-105 — chat_leads.handled / handled_at columns.
  *
  * DEFAULT / --check : prints exact ALTER + SHA256; does NOT load .env*; does NOT connect.
  * --apply : WRITE — requires:
  *   1) --expect-db <exact DB_NAME>
  *   2) ALLOW_DB_MUTATION_TESTS=YES_I_UNDERSTAND
  *   3) process.env.DB_NAME === --expect-db value
+ *   4) DB_NAME not denylisted / not containing firestick4uk
  *
- * Never imported by runtime/build/API. Professor applies via phpMyAdmin for live.
+ * Never imported by runtime/build/API. Owner applies via phpMyAdmin for live.
  */
 "use strict";
 
@@ -25,14 +26,22 @@ function argValue(flag) {
 
 const EXPECT_DB = argValue("--expect-db");
 
-/** Exact SQL body (stable for hashing / phpMyAdmin paste). Schema prefix for Professor. */
-const SQL_BODY = `ALTER TABLE u992747032_firestick4uk.chat_leads
+function isDeniedDbName(name) {
+  const n = String(name || "").trim().toLowerCase();
+  if (!n) return true;
+  if (n === "u992747032_firestick4uk" || n === "u992747032_f4ukstg13") return true;
+  if (n.includes("firestick4uk")) return true;
+  return false;
+}
+
+/** Exact SQL body (stable for hashing / phpMyAdmin paste). Unqualified; target = DB_NAME. */
+const SQL_BODY = `ALTER TABLE chat_leads
   ADD COLUMN handled TINYINT(1) NOT NULL DEFAULT 0 AFTER chat_history,
   ADD COLUMN handled_at DATETIME NULL AFTER handled;`.trim();
 
 const PRECHECK_SQL = `SELECT COLUMN_NAME, DATA_TYPE, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
 FROM information_schema.COLUMNS
-WHERE TABLE_SCHEMA = 'u992747032_firestick4uk'
+WHERE TABLE_SCHEMA = DATABASE()
   AND TABLE_NAME = 'chat_leads'
   AND COLUMN_NAME IN ('handled', 'handled_at', 'chat_history')
 ORDER BY ORDINAL_POSITION;`.trim();
@@ -65,7 +74,7 @@ function printPlan(hash) {
   console.log("SQL_BODY_SHA256:", hash);
   console.log("--- PRECHECK (read-only) ---");
   console.log(PRECHECK_SQL);
-  console.log("--- ALTER (paste into Firestick phpMyAdmin only) ---");
+  console.log("--- ALTER (paste into target DB phpMyAdmin only) ---");
   console.log(SQL_BODY);
   console.log("--- end SQL ---");
   console.log("Table: chat_leads (ADD handled + handled_at)");
@@ -97,9 +106,12 @@ async function main() {
     console.error("REFUSED: process.env.DB_NAME must equal --expect-db value");
     process.exit(2);
   }
+  if (isDeniedDbName(process.env.DB_NAME)) {
+    console.error("REFUSED: DB_NAME is denylisted or contains firestick4uk");
+    process.exit(2);
+  }
 
-  // Local apply only — strip schema qualifier; use connected DB.
-  const localSql = SQL_BODY.replace(/^ALTER TABLE u992747032_firestick4uk\.chat_leads/m, "ALTER TABLE chat_leads");
+  const localSql = SQL_BODY;
 
   const mysql = require("mysql2/promise");
   const conn = await mysql.createConnection({

@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "postbuild": "node scripts/sync-hostinger-apks.js && node scripts/copy-backup-into-standalone.js",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:bootstrap": "node scripts/db/phx-bootstrap.js"
   },
   "dependencies": {
     "@tiptap/core": "3.31.3",
