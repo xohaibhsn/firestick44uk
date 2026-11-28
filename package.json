@@ -1,0 +1,61 @@
+{
+  "name": "firestick44uk",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "postbuild": "node scripts/sync-hostinger-apks.js && node scripts/copy-backup-into-standalone.js",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.31.3",
+    "@tiptap/extension-character-count": "3.31.3",
+    "@tiptap/extension-color": "3.31.3",
+    "@tiptap/extension-image": "3.31.3",
+    "@tiptap/extension-link": "3.31.3",
+    "@tiptap/extension-placeholder": "3.31.3",
+    "@tiptap/extension-text-align": "3.31.3",
+    "@tiptap/extension-text-style": "3.31.3",
+    "@tiptap/extension-underline": "3.31.3",
+    "@tiptap/pm": "3.31.3",
+    "@tiptap/react": "3.31.3",
+    "@tiptap/starter-kit": "3.31.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/hls.js": "^0.13.3",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.10.0",
+    "dotenv": "^17.4.2",
+    "hls.js": "^1.6.16",
+    "mysql2": "^3.24.4",
+    "next": "16.4.6",
+    "nodemailer": "10.3.1",
+    "openai": "^7.28.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "xss": "^1.0.15"
+  },
+  "overrides": {
+    "postcss": "^8.5.18",
+    "nth-check": "^2.1.1",
+    "semver": "^7.5.4",
+    "sharp": "^0.35.5",
+    "source-map-js": "^1.2.2",
+    "browserslist": "^4.28.9",
+    "js-yaml": "^4.3.2",
+    "baseline-browser-mapping": "^2.11.0",
+    "zod": "^4.6.6",
+    "minimatch@>=10 <11": "11.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

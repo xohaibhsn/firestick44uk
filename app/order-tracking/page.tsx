@@ -1,0 +1,380 @@
+"use client";
+import { useEffect, useState } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useContactConfig } from "@/hooks/useContactConfig";
+import { useSiteContent } from "@/hooks/useSiteContent";
+
+const styles = `
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background:#FFFFFF; color:#111111; font-family:var(--font-body); overflow-x:hidden; }
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 60px;
+    display:flex; align-items:center; justify-content:space-between;
+    background:#FFFFFF; border-bottom:1px solid #E5E5E5; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+  .nav-logo { font-family:var(--font-logo); font-size:20px; font-weight:800; color:#111111; text-decoration:none; letter-spacing:2px; }
+  .nav-links { display:flex; gap:36px; list-style:none; }
+  .nav-links a { color:#111111; text-decoration:none; font-size:13px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; transition:color 0.3s; }
+  .nav-links a:hover { color:#5B21B6; }
+  .nav-cta { background:#5B21B6 !important; color:#FFFFFF !important; padding:10px 24px !important; border-radius:30px !important; font-weight:600 !important; }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:6px; z-index:101; }
+  .hamburger span { display:block; width:25px; height:2px; background:#111111; border-radius:2px; }
+  @media(max-width:768px){
+    nav{padding:16px 24px;}
+    .nav-links{display:none;}
+    .nav-links.open{display:flex;flex-direction:column;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#FFFFFF;align-items:center;justify-content:center;gap:28px;z-index:9999;margin:0;padding:0;}
+    .nav-links.open a{color:#111111;}
+    .hamburger{display:flex;}
+  }
+  .page-wrapper { position:relative; z-index:1; padding-top:100px; min-height:100vh; background:#FFFFFF; }
+  .page-header { max-width:800px; margin:0 auto; padding:50px 24px 30px; text-align:center; }
+  .section-tag { font-size:12px; letter-spacing:4px; text-transform:uppercase; color:#5B21B6; margin-bottom:12px; }
+  .page-title { font-family:var(--font-display); font-size:clamp(1.8rem,3vw,2.5rem); font-weight:800; letter-spacing:-0.03em; color:#111111; margin-bottom:14px; }
+  .page-title span { color:#5B21B6; }
+  .page-sub { color:#555555; font-size:15px; line-height:1.7; }
+  .search-section { max-width:600px; margin:0 auto; padding:30px 24px 0; }
+  .search-fields { display:flex; flex-direction:column; gap:14px; }
+  .field-label { display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#555555; margin-bottom:8px; }
+  .field-help { font-size:12px; color:#666666; margin-top:6px; line-height:1.4; }
+  .search-box { display:flex; gap:12px; align-items:stretch; }
+  .search-input { flex:1; width:100%; background:#FFFFFF; border:1px solid #E5E5E5; border-radius:50px; padding:16px 24px; color:#111111; font-family:var(--font-body); font-size:15px; outline:none; transition:all 0.2s; }
+  .search-input::placeholder { color:#999999; }
+  .search-input:focus { border-color:#5B21B6; box-shadow:0 0 0 3px rgba(91,33,182,0.1); }
+  @media(max-width:768px){ .search-input { font-size:16px; } }
+  .search-btn { background:#5B21B6; color:#FFFFFF; border:none; padding:16px 32px; border-radius:50px; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+  .search-btn:hover { background:#4C1D95; transform:translateY(-1px); }
+  .search-btn:disabled { opacity:0.7; cursor:wait; transform:none; }
+  .error-msg { text-align:center; margin-top:20px; color:#DC2626; font-size:14px; }
+  .result-section { max-width:700px; margin:40px auto; padding:0 24px; }
+  .order-card { background:#FFFFFF; border:1px solid #E5E5E5; border-radius:16px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.08); animation:fadeInUp 0.5s ease; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .order-card-header { padding:24px 28px; border-bottom:1px solid #E5E5E5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#F9F7FF; }
+  .order-id-label { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#666666; margin-bottom:6px; }
+  .order-id-value { font-family:var(--font-display); font-size:20px; font-weight:700; color:#111111; }
+  .order-status-badge { padding:8px 18px; border-radius:30px; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+  .status-pending { background:#FEF3C7; border:1px solid rgba(234,179,8,0.3); color:#92400E; }
+  .status-confirmed { background:#EDE9FE; border:1px solid rgba(91,33,182,0.3); color:#5B21B6; }
+  .status-dispatched { background:#DBEAFE; border:1px solid rgba(37,99,235,0.3); color:#1E3A8A; }
+  .status-delivered { background:#DCFCE7; border:1px solid rgba(22,163,74,0.3); color:#166534; }
+  .status-cancelled { background:#FEE2E2; border:1px solid rgba(185,28,28,0.45); color:#991B1B; }
+  .cancelled-msg { margin-top:8px; padding:14px 16px; border-radius:12px; background:#FEF2F2; border:1px solid rgba(185,28,28,0.25); color:#991B1B; font-size:14px; line-height:1.55; }
+  .order-card-body { padding:24px 28px; }
+  .order-items { margin-bottom:24px; }
+  .order-items h4 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#666666; margin-bottom:14px; font-weight:600; }
+  .order-item-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #F0F0F0; font-size:14px; }
+  .order-item-row:last-child { border:none; }
+  .order-item-name { color:#111111; font-weight:500; }
+  .order-item-price { color:#5B21B6; font-weight:700; font-family:var(--font-display); }
+  .order-total-row { display:flex; justify-content:space-between; padding:14px 0; border-top:2px solid #E5E5E5; font-size:16px; }
+  .order-total-row span:first-child { font-family:var(--font-display); font-weight:700; color:#111111; }
+  .order-total-row span:last-child { font-family:var(--font-display); font-weight:700; color:#5B21B6; font-size:20px; }
+  .progress-section { margin-top:24px; }
+  .progress-section h4 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#666666; margin-bottom:20px; font-weight:600; }
+  .steps { display:flex; flex-direction:column; gap:0; }
+  .step { display:flex; gap:16px; position:relative; }
+  .step-left { display:flex; flex-direction:column; align-items:center; width:32px; flex-shrink:0; }
+  .step-dot-outer { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .step-dot-outer.done { background:#5B21B6; }
+  .step-dot-outer.active { background:#F59E0B; animation:pulse 2s ease-in-out infinite; }
+  .step-dot-outer.inactive { background:#F5F5F5; border:2px solid #E5E5E5; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0.4)} 50%{box-shadow:0 0 0 8px rgba(245,158,11,0)} }
+  .step-dot-icon { font-size:14px; }
+  .step-line { width:2px; flex:1; min-height:20px; background:#E5E5E5; margin:2px 0; }
+  .step-line.done { background:#5B21B6; }
+  .step-content { padding:4px 0 24px; flex:1; }
+  .step-title { font-size:15px; font-weight:600; color:#111111; margin-bottom:4px; }
+  .step-title.inactive { color:#AAAAAA; }
+  .step-desc { font-size:13px; color:#666666; line-height:1.5; }
+  .step-time { font-size:11px; color:#5B21B6; margin-top:4px; }
+  .customer-info { background:#F9F9F9; border:1px solid #E5E5E5; border-radius:12px; padding:20px; margin-top:20px; }
+  .customer-info h4 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#666666; margin-bottom:14px; font-weight:600; }
+  .info-row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #F0F0F0; font-size:13px; gap:12px; }
+  .info-row:last-child { border:none; }
+  .info-row span:first-child { color:#666666; }
+  .info-row span:last-child { color:#111111; font-weight:500; text-align:right; }
+  .help-section { max-width:700px; margin:0 auto 80px; padding:0 24px; }
+  .help-card { background:#111111; border-radius:16px; padding:28px 32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  .help-text h4 { font-family:var(--font-display); font-size:16px; margin-bottom:6px; color:#FFFFFF; }
+  .help-text p { font-size:13px; color:rgba(255,255,255,0.7); }
+  .wa-btn { background:linear-gradient(135deg,#25d366,#128c7e); color:#FFFFFF; padding:12px 28px; border-radius:8px; text-decoration:none; font-size:14px; font-weight:600; transition:all 0.2s; }
+  .wa-btn:hover { transform:translateY(-1px); }
+  a.wa-btn[style*="#0A6FA6"]:hover { background:#085A87 !important; }
+  footer { background:#111111; padding:40px 60px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  .footer-logo { font-family:var(--font-display); font-size:16px; font-weight:800; color:#FFFFFF; }
+  .footer-links { display:flex; gap:20px; list-style:none; flex-wrap:wrap; }
+  .footer-links a { color:rgba(255,255,255,0.6); text-decoration:none; font-size:13px; transition:color 0.2s; }
+  .footer-links a:hover { color:#FFFFFF; }
+  .footer-copy { font-size:12px; color:rgba(255,255,255,0.4); }
+  .whatsapp-btn { position:fixed; bottom:30px; right:30px; z-index:999; width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,#25d366,#128c7e); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 25px rgba(37,211,102,0.5); text-decoration:none; font-size:26px; transition:all 0.3s; }
+  .whatsapp-btn:hover { transform:scale(1.1); }
+  @media(max-width:600px){
+    .order-card-header{flex-direction:column;align-items:flex-start;}
+    .search-box{flex-direction:column;}
+    .search-btn{width:100%;}
+    footer{padding:30px 24px;flex-direction:column;text-align:center;}
+    .help-card{flex-direction:column;text-align:center;}
+  }
+`;
+
+type OrderResult = {
+  id: string;
+  status: "pending" | "confirmed" | "dispatched" | "delivered" | "cancelled";
+  items: { name: string; price: number; qty: number }[];
+  total: number;
+  currency: string;
+  paymentMethod: string;
+  name: string;
+  email: string;
+  phone: string;
+  postcode: string;
+  date: string;
+};
+
+const statusOrder = ["pending", "confirmed", "dispatched", "delivered"] as const;
+
+export default function OrderTrackingPage() {
+  const [query, setQuery] = useState("");
+  const [email, setEmail] = useState("");
+  const [result, setResult] = useState<OrderResult | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const contact = useContactConfig();
+  const { t } = useSiteContent();
+
+  // Prefill from query string (?order_id=&email=) without changing email templates.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const oid = (sp.get("order_id") || sp.get("orderId") || "").trim();
+    const em = (sp.get("email") || "").trim();
+    if (oid) setQuery(oid);
+    if (em) setEmail(em);
+  }, []);
+
+  const statusSteps = [
+    { key: "pending", icon: "🕐", title: t("track_step1_title", "Order Received"), desc: t("track_step1_desc", "We have received your order and payment receipt.") },
+    { key: "confirmed", icon: "✅", title: t("track_step2_title", "Payment Verified"), desc: t("track_step2_desc", "Your payment has been verified and order confirmed.") },
+    { key: "dispatched", icon: "🚚", title: t("track_step3_title", "Dispatched"), desc: t("track_step3_desc", "Your order is on its way! Delivery in 2-3 working days.") },
+    { key: "delivered", icon: "📦", title: t("track_step4_title", "Delivered"), desc: t("track_step4_desc", "Your order has been delivered. Enjoy!") },
+  ];
+
+  const handleSearch = async () => {
+    const trimmedId = query.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedId || !trimmedEmail) return;
+    setSearching(true);
+    setResult(null);
+    setNotFound(false);
+    try {
+      const params = new URLSearchParams({
+        order_id: trimmedId,
+        email: trimmedEmail,
+      });
+      const res = await fetch(`/api/track?${params.toString()}`);
+      const data = await res.json();
+      if (res.ok && data.order) {
+        const o = data.order;
+        const c = o.customer || {};
+        const items = (data.items || []).map((it: any) => ({
+          name: it.product_name,
+          price: parseFloat(it.price),
+          qty: it.quantity,
+        }));
+        setResult({
+          id: o.order_id,
+          status: o.status,
+          items,
+          total: parseFloat(o.total),
+          currency: o.currency || "GBP",
+          paymentMethod: o.payment_method || "—",
+          // Masked contact from API — clear em dash for any empty field.
+          name: c.name || "—",
+          email: c.email || "—",
+          phone: c.phone || "—",
+          postcode: c.postcode || "—",
+          date: o.created_at ? new Date(o.created_at).toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }) : "—",
+        });
+      } else {
+        setNotFound(true);
+      }
+    } catch {
+      setNotFound(true);
+    }
+    setSearching(false);
+  };
+
+  const currentStatusIndex =
+    result && result.status !== "cancelled"
+      ? (statusOrder as readonly string[]).indexOf(result.status)
+      : -1;
+
+  const statusBadgeClass = (status: string) => {
+    if (status === "pending") return "order-status-badge status-pending";
+    if (status === "confirmed") return "order-status-badge status-confirmed";
+    if (status === "dispatched") return "order-status-badge status-dispatched";
+    if (status === "cancelled") return "order-status-badge status-cancelled";
+    return "order-status-badge status-delivered";
+  };
+
+  const statusLabel = (status: string) => {
+    if (status === "pending") return t("track_status_pending", "Pending Verification");
+    if (status === "confirmed") return t("track_status_confirmed", "Confirmed");
+    if (status === "dispatched") return t("track_status_dispatched", "Dispatched");
+    if (status === "cancelled") return t("track_status_cancelled", "Cancelled");
+    return t("track_status_delivered", "Delivered");
+  };
+
+  return (
+    <>
+      <style>{styles}</style>
+
+      <Navbar cta="shop" shopHref="/" />
+
+      <main className="page-wrapper">
+        <div className="page-header">
+          <div className="section-tag">✦ {t("track_tag", "Order Tracking")}</div>
+          <h1 className="page-title">{t("track_title", "Track Your Order")}</h1>
+          <p className="page-sub">{t("track_subtitle", "Enter your Order ID to check the latest status of your order.")}</p>
+        </div>
+
+        <div className="search-section">
+          <div className="search-fields">
+            <div>
+              <label className="field-label" htmlFor="track-order-id">Order ID</label>
+              <input
+                id="track-order-id"
+                className="search-input"
+                type="text"
+                placeholder={t("track_placeholder", "e.g. FK44-62305")}
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && handleSearch()}
+                autoComplete="off"
+                required
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="track-email">{t("track_email_label", "Email used for the order")}</label>
+              <input
+                id="track-email"
+                className="search-input"
+                type="email"
+                placeholder={t("track_email_placeholder", "you@example.com")}
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && handleSearch()}
+                autoComplete="email"
+                required
+              />
+              <p className="field-help">{t("track_email_help", "Use the same email address you entered at checkout.")}</p>
+            </div>
+            <div className="search-box">
+              <button className="search-btn" onClick={handleSearch} disabled={searching || !query.trim() || !email.trim()}>
+                {searching ? t("track_searching", "Searching...") : t("track_btn", "Track Order")}
+              </button>
+            </div>
+          </div>
+          {notFound && (
+            <p className="error-msg">
+              ❌ {t("track_not_found", "Order not found. Please check your Order ID and email, then try again.")}
+            </p>
+          )}
+        </div>
+
+        {result && (
+          <div className="result-section">
+            <div className="order-card">
+              <div className="order-card-header">
+                <div>
+                  <div className="order-id-label">Order ID</div>
+                  <div className="order-id-value">{result.id}</div>
+                </div>
+                <div className={statusBadgeClass(result.status)}>{statusLabel(result.status)}</div>
+              </div>
+
+              <div className="order-card-body">
+                <div className="order-items">
+                  <h4>Items Ordered</h4>
+                  {result.items.map((item, i) => (
+                    <div className="order-item-row" key={i}>
+                      <span className="order-item-name">{item.name} × {item.qty}</span>
+                      <span className="order-item-price">£{(item.price * item.qty).toFixed(2)}</span>
+                    </div>
+                  ))}
+                  <div className="order-total-row">
+                    <span>Total</span>
+                    <span>£{result.total.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                {result.status === "cancelled" ? (
+                  <div className="cancelled-msg" data-testid="track-cancelled-msg">
+                    {t(
+                      "track_cancelled_msg",
+                      "This order has been cancelled. Please contact us if you have any questions."
+                    )}
+                  </div>
+                ) : (
+                <div className="progress-section">
+                  <h4>Order Progress</h4>
+                  <div className="steps">
+                    {statusSteps.map((step, i) => {
+                      const isDone = i < currentStatusIndex;
+                      const isActive = i === currentStatusIndex;
+                      const isInactive = i > currentStatusIndex;
+                      const isLast = i === statusSteps.length - 1;
+                      return (
+                        <div className="step" key={step.key}>
+                          <div className="step-left">
+                            <div className={`step-dot-outer ${isDone ? "done" : isActive ? "active" : "inactive"}`}>
+                              <span className="step-dot-icon">{step.icon}</span>
+                            </div>
+                            {!isLast && <div className={`step-line ${isDone ? "done" : ""}`} />}
+                          </div>
+                          <div className="step-content">
+                            <div className={`step-title ${isInactive ? "inactive" : ""}`}>{step.title}</div>
+                            <div className="step-desc">{step.desc}</div>
+                            {(isDone || isActive) && (
+                              <div className="step-time">{isActive ? "Current Status" : "Completed"} — {result.date}</div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                )}
+
+                <div className="customer-info">
+                  <h4>Order Details</h4>
+                  <div className="info-row"><span>Name</span><span>{result.name || "—"}</span></div>
+                  <div className="info-row"><span>Email</span><span>{result.email || "—"}</span></div>
+                  <div className="info-row"><span>Phone</span><span>{result.phone || "—"}</span></div>
+                  <div className="info-row"><span>Postcode</span><span>{result.postcode || "—"}</span></div>
+                  <div className="info-row"><span>Payment</span><span>{result.paymentMethod || "—"}</span></div>
+                  <div className="info-row"><span>Order Date</span><span>{result.date || "—"}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="help-section" style={{ marginTop: result ? "24px" : "50px" }}>
+          <div className="help-card">
+            <div className="help-text">
+              <h4>{t("track_help_title", "Need Help?")}</h4>
+              <p>{t("track_help_body", "Cannot find your order or have a question? Chat with us on WhatsApp or Telegram.")}</p>
+            </div>
+            <a href={contact.whatsappUrl} className="wa-btn" target="_blank" rel="noopener noreferrer">
+              💬 {t("track_wa_btn", "WhatsApp Us")}
+            </a>
+            <a href={contact.telegramUrl} className="wa-btn" target="_blank" rel="noopener noreferrer" style={{background:"#0A6FA6"}}>
+              ✈️ Telegram {contact.telegram}
+            </a>
+          </div>
+        </div>
+        <Footer />
+      </main>
+
+    </>
+  );
+}
