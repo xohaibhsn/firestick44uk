@@ -244,6 +244,8 @@ export default function HomeClient({
     home_newsletter: { title:"Stay in the Loop", subtitle:"Get the latest guides, tips and offers", button_text:"Subscribe" },
   });
   const reviewsTrackRef = useRef<HTMLDivElement | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
   const [customerReviews, setCustomerReviews] = useState<PublicCustomerReview[]>([]);
   const [writeReviewOpen, setWriteReviewOpen] = useState(false);
 
@@ -367,11 +369,21 @@ export default function HomeClient({
   );
   const writeReviewHelper = t(HOME_REVIEWS_HELPER_KEY, HOME_REVIEWS_HELPER_DEFAULT);
 
+  const reviewsScrollBehavior = (): ScrollBehavior => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return "auto";
+    }
+    return "smooth";
+  };
+
   const scrollReviewsBy = (dir: -1 | 1) => {
     const el = reviewsTrackRef.current;
     if (!el) return;
     const amount = Math.max(260, Math.floor(el.clientWidth * 0.85));
-    el.scrollBy({ left: dir * amount, behavior: "smooth" });
+    el.scrollBy({ left: dir * amount, behavior: reviewsScrollBehavior() });
   };
 
   const onReviewsTrackKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -383,13 +395,58 @@ export default function HomeClient({
       scrollReviewsBy(-1);
     } else if (e.key === "Home") {
       e.preventDefault();
-      reviewsTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+      reviewsTrackRef.current?.scrollTo({
+        left: 0,
+        behavior: reviewsScrollBehavior(),
+      });
     } else if (e.key === "End") {
       e.preventDefault();
       const el = reviewsTrackRef.current;
-      if (el) el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+      if (el) {
+        el.scrollTo({
+          left: el.scrollWidth,
+          behavior: reviewsScrollBehavior(),
+        });
+      }
     }
   };
+
+  useEffect(() => {
+    const el = reviewsTrackRef.current;
+    if (!el) {
+      setCanPrev(false);
+      setCanNext(false);
+      return;
+    }
+
+    const updateReviewsNav = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      const eps = 2;
+      const overflow = maxScroll > eps;
+      setCanPrev(overflow && el.scrollLeft > eps);
+      setCanNext(overflow && el.scrollLeft < maxScroll - eps);
+    };
+
+    updateReviewsNav();
+    el.addEventListener("scroll", updateReviewsNav, { passive: true });
+
+    let ro: ResizeObserver | null = null;
+    const onWinResize = () => updateReviewsNav();
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => updateReviewsNav());
+      ro.observe(el);
+    } else {
+      window.addEventListener("resize", onWinResize);
+    }
+
+    return () => {
+      el.removeEventListener("scroll", updateReviewsNav);
+      if (ro) ro.disconnect();
+      else window.removeEventListener("resize", onWinResize);
+    };
+  }, [publishedReviews.length]);
+
+  const showReviewsNav = canPrev || canNext;
 
   return (
     <>
@@ -671,9 +728,29 @@ export default function HomeClient({
         .reviews-write-btn:focus-visible { outline:2px solid #5B21B6; outline-offset:3px; }
         .reviews-write-helper { margin:12px auto 0; max-width:560px; font-family:var(--font-body); font-size:13px; line-height:1.55; color:#475569; }
         .reviews-carousel-wrap { position:relative; margin-top:8px; min-height:200px; }
-        .reviews-nav { display:none; }
-        .reviews-track { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-        .review-card { padding:22px 20px; border-radius:12px; background:#FFFFFF; border:1px solid #E5E5E5; transition:box-shadow 0.3s, transform 0.3s, border-color 0.3s; min-height:200px; display:flex; flex-direction:column; gap:10px; }
+        .reviews-nav { display:flex; position:absolute; top:50%; z-index:2; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; border:1px solid #E5E5E5; background:#FFFFFF; color:#111111; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+        .reviews-nav:focus-visible { outline:2px solid #5B21B6; outline-offset:3px; }
+        .reviews-nav:disabled { opacity:0.35; cursor:default; }
+        .reviews-nav[hidden] { display:none; }
+        .reviews-nav-prev { left:0; }
+        .reviews-nav-next { right:0; }
+        .reviews-track {
+          display:flex;
+          gap:16px;
+          overflow-x:auto;
+          overflow-y:hidden;
+          scroll-snap-type:x mandatory;
+          scroll-padding-inline:4px;
+          -webkit-overflow-scrolling:touch;
+          padding:4px 52px 12px;
+          scrollbar-width:thin;
+        }
+        .reviews-track::-webkit-scrollbar { height:6px; }
+        .reviews-track::-webkit-scrollbar-thumb { background:#D1D5DB; border-radius:4px; }
+        .review-card { padding:22px 20px; border-radius:12px; background:#FFFFFF; border:1px solid #E5E5E5; transition:box-shadow 0.3s, transform 0.3s, border-color 0.3s; min-height:200px; display:flex; flex-direction:column; gap:10px; flex:0 0 calc((100% - 48px) / 4); min-width:240px; scroll-snap-align:start; }
+        @media (min-width:769px) and (max-width:1099px) {
+          .review-card { flex-basis:calc((100% - 32px) / 3); }
+        }
         .review-card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.08); transform:translateY(-2px); border-color:#5B21B6; }
         .review-card:focus-visible { outline:2px solid #5B21B6; outline-offset:3px; }
         .review-card-top { display:flex; align-items:center; gap:12px; }
@@ -1071,11 +1148,15 @@ export default function HomeClient({
                   type="button"
                   className="reviews-nav reviews-nav-prev"
                   aria-label="Previous reviews"
+                  aria-controls="home-reviews-track"
+                  hidden={!showReviewsNav}
+                  disabled={!canPrev}
                   onClick={() => scrollReviewsBy(-1)}
                 >
                   ‹
                 </button>
                 <div
+                  id="home-reviews-track"
                   className="reviews-track"
                   ref={reviewsTrackRef}
                   role="region"
@@ -1092,6 +1173,9 @@ export default function HomeClient({
                   type="button"
                   className="reviews-nav reviews-nav-next"
                   aria-label="Next reviews"
+                  aria-controls="home-reviews-track"
+                  hidden={!showReviewsNav}
+                  disabled={!canNext}
                   onClick={() => scrollReviewsBy(1)}
                 >
                   ›

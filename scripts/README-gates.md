@@ -5,7 +5,7 @@
 Run with Node **20.20.2**:
 
 1. Every `scripts/phase-*-tests.js` **except** anything under `scripts/legacy-f4uk/`
-2. Every `scripts/phx-*-tests.js`
+2. Every `scripts/phx-*-tests.js` (includes `phx-016-tests.js` — home reviews single-row scroll)
 
 Example (PowerShell):
 
