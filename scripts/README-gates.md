@@ -5,7 +5,8 @@
 Run with Node **20.20.2**:
 
 1. Every `scripts/phase-*-tests.js` **except** anything under `scripts/legacy-f4uk/`
-2. Every `scripts/phx-*-tests.js` (includes `phx-016-tests.js` — home reviews single-row scroll)
+2. Every `scripts/phx-*-tests.js` (includes `phx-014-tests.js`, `phx-016-tests.js`, …)
+3. Every `scripts/phx-salvage/phx-salv-*-tests.js` (PHX-014 behavioural salvage; `GAP` lines allowed)
 
 Example (PowerShell):
 
@@ -13,6 +14,8 @@ Example (PowerShell):
 $env:PATH = 'C:\Users\LENOVO\.local-tools\node-v20.20.2-win-x64;' + $env:PATH
 Get-ChildItem scripts\phase-*-tests.js | ForEach-Object { node $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
 Get-ChildItem scripts\phx-*-tests.js | ForEach-Object { node $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+Get-ChildItem scripts\phx-salvage\phx-salv-*-tests.js | ForEach-Object { node $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+# or: node scripts/phx-salvage/run-all.js
 ```
 
 ## Also required on the gated tree
@@ -28,5 +31,6 @@ Get-ChildItem scripts\phx-*-tests.js | ForEach-Object { node $_.FullName; if ($L
 
 ## Exclusions
 
-- `scripts/legacy-f4uk/**` — history-bound F4UK suites (see that folder’s README)
+- `scripts/legacy-f4uk/**` — history-bound F4UK suites (see that folder’s README); behavioural KEEP asserts re-gated via `scripts/phx-salvage/`
 - `scripts/retired/**`, `scripts/legacy-archive/**` — not part of the gate
+- `scripts/phx-salvage/_lib/**` — helpers only (not suites)

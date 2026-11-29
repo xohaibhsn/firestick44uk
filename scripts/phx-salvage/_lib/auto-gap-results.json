@@ -1,0 +1,332 @@
+[
+  {
+    "file": "phx-salv-ab7b-r3-grounded-research-route-tests.js",
+    "status": "still-failing"
+  },
+  {
+    "file": "phx-salv-ads-conv-70-tests.js",
+    "status": "ok",
+    "pass": 34,
+    "gap": 15,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-ads-csp-77-tests.js",
+    "status": "ok",
+    "pass": 18,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-cart-visibility-47-tests.js",
+    "status": "ok",
+    "pass": 50,
+    "gap": 1,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-city-cleanup-64-tests.js",
+    "status": "crash",
+    "detail": "Error: Cannot find module '@/lib/siteConfig'"
+  },
+  {
+    "file": "phx-salv-cod-restore-54-tests.js",
+    "status": "ok",
+    "pass": 17,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-harden-79-tests.js",
+    "status": "ok",
+    "pass": 53,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-home-reviews-61-tests.js",
+    "status": "ok",
+    "pass": 41,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-hygiene-80-tests.js",
+    "status": "ok",
+    "pass": 15,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-insights-live-63-tests.js",
+    "status": "ok",
+    "pass": 17,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-insights-slim-67-tests.js",
+    "status": "ok",
+    "pass": 132,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-mobile-menu-37-tests.js",
+    "status": "ok",
+    "pass": 18,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-106-tests.js",
+    "status": "ok",
+    "pass": 208,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-116-tests.js",
+    "status": "crash",
+    "detail": "Error: Cannot find module './backup/offsite-db-backup'"
+  },
+  {
+    "file": "phx-salv-multi-122-tests.js",
+    "status": "ok",
+    "pass": 65,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-123-tests.js",
+    "status": "ok",
+    "pass": 49,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-124-tests.js",
+    "status": "ok",
+    "pass": 57,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-125-tests.js",
+    "status": "ok",
+    "pass": 72,
+    "gap": 7,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-multi-126-tests.js",
+    "status": "ok",
+    "pass": 68,
+    "gap": 5,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-multi-128-tests.js",
+    "status": "crash",
+    "detail": "Error: ENOENT: no such file or directory, open 'C:\\Users\\LENOVO\\OneDrive\\Desktop\\Web Dev\\fire_44\\scripts\\phase-multi-126-tests.js'"
+  },
+  {
+    "file": "phx-salv-multi-130-tests.js",
+    "status": "ok",
+    "pass": 63,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-131-tests.js",
+    "status": "ok",
+    "pass": 48,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-132-tests.js",
+    "status": "ok",
+    "pass": 33,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-multi-133-tests.js",
+    "status": "ok",
+    "pass": 42,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-multi-135-tests.js",
+    "status": "crash",
+    "detail": "Error: ENOENT: no such file or directory, open 'C:\\Users\\LENOVO\\OneDrive\\Desktop\\Web Dev\\fire_44\\scripts\\phase-multi-135-tests.js'"
+  },
+  {
+    "file": "phx-salv-multi-136-tests.js",
+    "status": "ok",
+    "pass": 55,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-multi-137-tests.js",
+    "status": "ok",
+    "pass": 143,
+    "gap": 14,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-multi-138-tests.js",
+    "status": "ok",
+    "pass": 27,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-139-tests.js",
+    "status": "ok",
+    "pass": 52,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-140-tests.js",
+    "status": "crash",
+    "detail": "Error: Cannot find module './migrate-content-drafts.js'"
+  },
+  {
+    "file": "phx-salv-multi-142-tests.js",
+    "status": "ok",
+    "pass": 57,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-143-tests.js",
+    "status": "crash",
+    "detail": "Error: fatal: path 'app/sidhu/page.tsx' exists on disk, but not in '7cbc93c561425584163189314c9ac238e5b03917'"
+  },
+  {
+    "file": "phx-salv-multi-144-tests.js",
+    "status": "ok",
+    "pass": 68,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-145-tests.js",
+    "status": "crash",
+    "detail": "Error: fatal: path 'lib/adminAuth.ts' exists on disk, but not in 'fd803547c730aae3055adb71463a59a67c07cc7c'"
+  },
+  {
+    "file": "phx-salv-multi-146-tests.js",
+    "status": "crash",
+    "detail": "  if (r.status !== 0) throw new Error(r.stderr || `git show failed: ${ref}:${rel}`); | Error: fatal: path 'app/products/ProductsClient.tsx' exists on disk, but not in 'd90a101f0a6b4dc2e3402fa1652150a7f9bfe6b3'"
+  },
+  {
+    "file": "phx-salv-multi-147-tests.js",
+    "status": "crash",
+    "detail": "  if (r.status !== 0) throw new Error(r.stderr || `git show failed: ${ref}:${rel}`); | Error: fatal: path 'app/cart/page.tsx' exists on disk, but not in 'afdbbb0071d33a582d72c7dc713e3740ee627fb7'"
+  },
+  {
+    "file": "phx-salv-multi-148-tests.js",
+    "status": "crash",
+    "detail": "  if (r.status !== 0) throw new Error(r.stderr || `git show failed: ${ref}:${rel}`); | Error: fatal: path 'hooks/useSharedSecondTicker.ts' exists on disk, but not in 'b5c242535f664dbbfbef5993778b45be98ceeff7'"
+  },
+  {
+    "file": "phx-salv-multi-149-tests.js",
+    "status": "crash",
+    "detail": "  if (r.status !== 0) throw new Error(r.stderr || `git show failed: ${ref}:${rel}`); | Error: fatal: path 'components/TrackingConsent.tsx' exists on disk, but not in 'e4b96262c43c10cac347cc124338c652716a5ede'"
+  },
+  {
+    "file": "phx-salv-multi-150-tests.js",
+    "status": "crash",
+    "detail": "Error: fatal: path 'app/sidhu/page.tsx' exists on disk, but not in 'da2d1951aab6129ca3a29baf906bd785675e9748'"
+  },
+  {
+    "file": "phx-salv-multi-151-tests.js",
+    "status": "ok",
+    "pass": 47,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-153-tests.js",
+    "status": "ok",
+    "pass": 22,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-154-tests.js",
+    "status": "ok",
+    "pass": 6,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-155-tests.js",
+    "status": "ok",
+    "pass": 35,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-156-tests.js",
+    "status": "ok",
+    "pass": 30,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-157-tests.js",
+    "status": "ok",
+    "pass": 40,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-159-tests.js",
+    "status": "ok",
+    "pass": 24,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-160-tests.js",
+    "status": "ok",
+    "pass": 26,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-multi-97-tests.js",
+    "status": "ok",
+    "pass": 64,
+    "gap": 0,
+    "rounds": 1
+  },
+  {
+    "file": "phx-salv-seasonal-rebase-38-tests.js",
+    "status": "ok",
+    "pass": 17,
+    "gap": 1,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-seasonal-ux-72-tests.js",
+    "status": "ok",
+    "pass": 82,
+    "gap": 2,
+    "rounds": 2
+  },
+  {
+    "file": "phx-salv-windup-59-tests.js",
+    "status": "ok",
+    "pass": 42,
+    "gap": 3,
+    "rounds": 2
+  }
+]
