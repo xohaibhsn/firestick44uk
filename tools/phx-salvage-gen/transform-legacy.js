@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * One-shot helper: copy a legacy suite into phx-salvage with ROOT + ok tagging.
  * HISTORY asserts are disabled by name via SKIP_HISTORY set (caller-provided).

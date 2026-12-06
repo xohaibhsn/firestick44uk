@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * Transform Tier B legacy suites → phx-salv-* with HISTORY auto-skip.
  */

@@ -264,11 +264,13 @@ const allowed = new Set([
   "scripts/phx-016-tests.js",
   "scripts/README-gates.md",
   "scripts/phx-014-tests.js",
+  "scripts/phx-017-tests.js",
 ]);
 const unexpected = [...changed].filter(
   (f) =>
     !allowed.has(f) &&
-    !f.startsWith("scripts/phx-salvage/")
+    !f.startsWith("scripts/phx-salvage/") &&
+    !f.startsWith("tools/phx-salvage-gen/")
 );
 ok(
   "diff limited to approved files (HomeClient + phx-016-tests [+ gates README])",

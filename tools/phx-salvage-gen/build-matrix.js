@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * Build salvage-matrix.csv — row sums == original ok() count.
  * Parse ambiguity: dynamic ok()` names / chained suites can yield PASS > regex ok-count;

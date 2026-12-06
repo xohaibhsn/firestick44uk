@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * Run a salvage suite; if it exits with FAIL lines, inject those names into
  * KNOWN_GAPS and re-run (max 3 rounds). Crashes → report CRASH.

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * PHX-017 one-shot applicator — rewrite salvage suites for dynamic gaps / no dead SHAs.
  * Run: node scripts/phx-salvage/_lib/apply-phx017.js

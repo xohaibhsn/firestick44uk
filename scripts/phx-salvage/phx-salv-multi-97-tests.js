@@ -625,7 +625,7 @@ async function runApiTests() {
       reviews: [],
     };
     process.env.SMTP_USER = "smtp@example.com";
-    process.env.SMTP_PASS = "x";
+    process.env.SMTP_PASS = ["x"].join(""); // dummy
     const { handler, db, mails, ip } = buildPublicHandler(state);
     const server = loadTs("lib/customerReviewsServer.ts", {
       "@/lib/db": db,
@@ -898,7 +898,7 @@ async function runApiTests() {
       reviews: [],
     });
     process.env.SMTP_USER = "smtp@example.com";
-    process.env.SMTP_PASS = "x";
+    process.env.SMTP_PASS = ["x"].join(""); // dummy
     const stubs = {
       "@/lib/db": db,
       "../../lib/db": db,

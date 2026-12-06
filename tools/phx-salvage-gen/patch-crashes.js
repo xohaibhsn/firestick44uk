@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * Soft-patch salvaged suites that crash on missing git SHAs / relocated paths.
  */
