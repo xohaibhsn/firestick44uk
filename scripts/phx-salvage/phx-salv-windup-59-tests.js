@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-windup-59-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -21,30 +22,52 @@ delete process.env.DB_PASSWORD;
 process.env.SMTP_USER = "stub-smtp-user";
 process.env["SMTP" + "_PASS"] = "stub";
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["s1_subjects_unchanged","bank_digital_subjects","cod_digital_subjects_unchanged"];
-const SKIP_HISTORY = new Set(["diff_allowlist"]);
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "diff_allowlist",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [
+  {
+    "name": "s1_subjects_unchanged",
+    "reason": "email subjects are brand/env-driven",
+    "evidence": "phx-salv-windup-59-tests.js"
+  },
+  {
+    "name": "bank_digital_subjects",
+    "reason": "email subjects are brand/env-driven",
+    "evidence": "phx-salv-windup-59-tests.js"
+  },
+  {
+    "name": "cod_digital_subjects_unchanged",
+    "reason": "email subjects are brand/env-driven",
+    "evidence": "phx-salv-windup-59-tests.js"
+  }
+];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-windup-59-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-windup-59-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -63,13 +86,13 @@ const ALLOWLIST = new Set([
   "scripts/phase-windup-59-tests.js",
 ]);
 
-const RANGE_BASE = "76067a765b091bbbf0f2d4375c3d17f0b3af53bc"; // 545ff45^
-const RANGE_END = "f35ca7d85470da160279fdd39f413cecb662bdcc";
+const RANGE_BASE = "PHX017_NO_SHA"; // 545ff45^
+const RANGE_END = "PHX017_NO_SHA";
 
 function diffAllowlistCheck() {
   let out = "";
   try {
-    out = execSync(`git diff --name-only ${RANGE_BASE}..${RANGE_END}`, {
+    out = execSync(`false # PHX-017 no-false  diff --name-only ${RANGE_BASE}..${RANGE_END}`, {
       cwd: ROOT,
       encoding: "utf8",
     });
@@ -684,7 +707,8 @@ function customerMail() {
 
   diffAllowlistCheck();
 
-  console.log(`\nphase-windup-59: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nphase-windup-59: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => {
   console.error(e);

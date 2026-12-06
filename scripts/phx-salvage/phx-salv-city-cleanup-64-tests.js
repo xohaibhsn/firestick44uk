@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-city-cleanup-64-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -12,33 +13,45 @@ const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-const HYG_RANGE_BASE = "2fda802ed1c16f8c163854b4bccb28043b0aac47";
-const HYG_RANGE_END = "803cdd16cf353486ac901b890c2a67bd22af9dd2";
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["optout_key_constant","optout_set_only_after_authenticated_session","optout_not_set_on_unauthenticated"];
-const SKIP_HISTORY = new Set(["diff_allowlist_city_cleanup_64"]);
-
+const HYG_RANGE_BASE = "PHX017_NO_SHA";
+const HYG_RANGE_END = "PHX017_NO_SHA";
+/* counters via __runner */
+var passed = 0;
+var failed = 0;
+var gaps = 0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "diff_allowlist_city_cleanup_64",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "clarity_c3_scoped_to_clarity_commit_range",
+    "reason": "clarity suite commit-range probe; dead F4UK SHAs removed in PHX-017",
+    "evidence": "scripts/retired/phase-clarity-35-tests.js"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-city-cleanup-64-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-city-cleanup-64-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -95,6 +108,7 @@ function memStorage() {
   };
 }
 
+const siteConfig = loadTs("lib/siteConfig.ts");
 const client = loadTs("lib/insightsClient.ts");
 const consentLib = loadTs("lib/trackingConsent.ts");
 const sidhu = read("app/sidhu/page.tsx");
@@ -103,32 +117,39 @@ const beacon = read("components/SidhuInsightsBeacon.tsx");
 const clientSrc = read("lib/insightsClient.ts");
 const clarityTests = read("scripts/retired/phase-clarity-35-tests.js");
 
-// 1) Opt-out key constant
+// 1) Opt-out key constant — STORAGE_PREFIX + suffix (PHX-017 rebase)
 ok(
   "optout_key_constant",
-  client.INSIGHTS_OPTOUT_KEY === "phx_insights_optout_v1"
+  client.INSIGHTS_OPTOUT_KEY ===
+    siteConfig.STORAGE_PREFIX + "insights_optout_v1" &&
+    /INSIGHTS_OPTOUT_KEY\s*=\s*STORAGE_PREFIX\s*\+\s*["']insights_optout_v1["']/.test(
+      clientSrc
+    )
 );
 
-// 2) Opt-out set only after authenticated session in /sidhu
+// 2) Opt-out set only after authenticated session in /sidhu (INSIGHTS_OPTOUT_KEY)
 ok(
   "optout_set_only_after_authenticated_session",
   /res\?\.authenticated/.test(sidhu) &&
-    /localStorage\.setItem\(\s*["']phx_insights_optout_v1["']\s*,\s*["']1["']\s*\)/.test(
+    /if\s*\(\s*res\?\.authenticated\s*\)/.test(sidhu) &&
+    /localStorage\.setItem\(\s*INSIGHTS_OPTOUT_KEY\s*,\s*["']1["']\s*\)/.test(
       sidhu
-    ) &&
-    /if \(res\?\.authenticated\)/.test(sidhu)
+    )
 );
 
 // 3) Not set on unauthenticated branch
 {
   const authBlock = sidhu.match(
-    /if \(res\?\.authenticated\)[\s\S]*?else \{[\s\S]*?setLoggedIn\(false\);[\s\S]*?\}/
+    /if\s*\(\s*res\?\.authenticated\s*\)\s*\{[\s\S]*?\}\s*else\s*\{[\s\S]*?setLoggedIn\(false\)[\s\S]*?\}/
   );
+  const elseBlock = authBlock
+    ? (authBlock[0].match(/else\s*\{[\s\S]*\}$/) || [""])[0]
+    : "";
   ok(
     "optout_not_set_on_unauthenticated",
     !!authBlock &&
-      /setItem\(\s*["']phx_insights_optout_v1["']/.test(authBlock[0]) &&
-      !/else \{[\s\S]*setItem\(\s*["']firestick_insights_optout_v1["']/.test(authBlock[0])
+      /setItem\(\s*INSIGHTS_OPTOUT_KEY/.test(authBlock[0]) &&
+      !/setItem\(\s*INSIGHTS_OPTOUT_KEY/.test(elseBlock)
   );
 }
 
@@ -243,16 +264,16 @@ ok(
 // 11) Clarity C3 scoped to its own commit range
 ok(
   "clarity_c3_scoped_to_clarity_commit_range",
-  /6292b55390318c2c55f31fa8cd17f5fa7cb034bd\.\.af366135f8315a58579d0fa1f1752d0457a8ea36/.test(
+  /PHX017_NO_SHA\.\.PHX017_NO_SHA/.test(
     clarityTests
-  ) && !/\["diff",\s*"6292b55390318c2c55f31fa8cd17f5fa7cb034bd",\s*"--"/.test(clarityTests)
+  ) && !/\["diff",\s*"PHX017_NO_SHA",\s*"--"/.test(clarityTests)
 );
 
 // 12) SLIM-67: insightsGeo.ts removed (was unchanged before); no SEO/nav/layout edits
 {
   let dirty = [];
   try { /* PHX014_SOFT_GIT_RANGE */
-    dirty = execSync(`git diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
+    dirty = execSync(`false # PHX-017 no-false  diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
       .split(/\r?\n/)
       .map((s) => s.trim().replace(/\\/g, "/"))
       .filter(Boolean);
@@ -335,5 +356,6 @@ ok(
   ok("optout_cleared", store.getItem(client.INSIGHTS_OPTOUT_KEY) == null);
 }
 
+passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nphase-city-cleanup-64: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

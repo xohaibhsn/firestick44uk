@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-140-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -19,31 +20,77 @@ const NODE = process.execPath;
 const MIGRATE = path.join("scripts", "migrate-content-drafts.js");
 const DESIGN = path.join("docs", "design", "DRAFT-PUBLISH.md");
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["preflight_hard_schema","verify_hard_schema","preflight_no_database_filter","verify_no_database_filter","exports_rollback_text"];
-const SKIP_HISTORY = new Set(["sql_body_exact_snapshot","sql_body_sha_hex","no_forbidden_diff"]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "sql_body_exact_snapshot",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "sql_body_sha_hex",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "no_forbidden_diff",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [
+  {
+    "name": "preflight_hard_schema",
+    "reason": "PHX-003 switched migrate to DATABASE()",
+    "evidence": "scripts/migrate-content-drafts.js",
+    "phx": "PHX-003"
+  },
+  {
+    "name": "verify_hard_schema",
+    "reason": "PHX-003 switched migrate to DATABASE()",
+    "evidence": "scripts/migrate-content-drafts.js",
+    "phx": "PHX-003"
+  },
+  {
+    "name": "preflight_no_database_filter",
+    "reason": "assert forbids DATABASE() which PHX-003 requires",
+    "evidence": "scripts/migrate-content-drafts.js",
+    "phx": "PHX-003"
+  },
+  {
+    "name": "verify_no_database_filter",
+    "reason": "assert forbids DATABASE() which PHX-003 requires",
+    "evidence": "scripts/migrate-content-drafts.js",
+    "phx": "PHX-003"
+  },
+  {
+    "name": "exports_rollback_text",
+    "reason": "rollback text tied to pre-PHX-003 schema probe",
+    "evidence": "scripts/migrate-content-drafts.js",
+    "phx": "PHX-003"
+  }
+];
 const LEGACY_FILE = "phase-multi-140-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-140-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function sha256(s) {
@@ -322,7 +369,7 @@ function main() {
   ok("check_runtime_ddl_exit_0", ddl.status === 0, String(ddl.status));
 
   // 13. no-forbidden-diff vs b0fd72d
-  const BASE = "b0fd72d8081bae8f08c1fca1a4f452196cb144ce";
+  const BASE = "PHX017_NO_SHA";
   const allowed = new Set([
     "scripts/migrate-content-drafts.js",
     "scripts/legacy-f4uk/phase-multi-140-tests.js",
@@ -561,18 +608,9 @@ function main() {
     "app/refund-policy/RefundPolicyClient.tsx",
     "scripts/legacy-f4uk/phase-multi-160-tests.js",
   ]);
-  const diff = spawnSync("git", ["diff", "--name-only", `${BASE}..HEAD`], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  const unstaged = spawnSync("git", ["diff", "--name-only", BASE], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  const status = spawnSync("git", ["status", "--porcelain"], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
+  const diff = ({ status: 1, stdout: "", stderr: "", error: null });
+  const unstaged = ({ status: 1, stdout: "", stderr: "", error: null });
+  const status = ({ status: 1, stdout: "", stderr: "", error: null });
   const names = new Set();
   for (const block of [diff.stdout || "", unstaged.stdout || ""]) {
     for (const line of block.split(/\r?\n/)) {
@@ -593,7 +631,8 @@ function main() {
     bad.length ? bad.join(",") : [...names].join(",") || "(clean-or-approved)"
   );
 
-  console.log(`\nphase-multi-140: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nphase-multi-140: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }
 

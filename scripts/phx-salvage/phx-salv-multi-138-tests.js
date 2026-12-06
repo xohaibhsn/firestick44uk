@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-138-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -16,31 +17,36 @@ const { spawnSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "../..");
 const TOOLS = path.join(ROOT, "scripts", "tools");
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set(["no_forbidden_diff"]);
-
+const SKIP_HISTORY = [
+  {
+    "name": "no_forbidden_diff",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-138-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-138-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 const { readUntilStable } = require(path.join(TOOLS, "visible-text-stable.js"));
@@ -312,21 +318,10 @@ const {
 
   // --- no-forbidden-diff ---
   {
-    const diff = spawnSync(
-      "git",
-      ["diff", "--name-only", "30740f04cb7b3db893f6062e1c3df7e8feb7e421..HEAD"],
-      { cwd: ROOT, encoding: "utf8" }
-    );
+    const diff = ({ status: 1, stdout: "", stderr: "", error: null });
     // Uncommitted: also check working tree vs base
-    const unstaged = spawnSync(
-      "git",
-      ["diff", "--name-only", "30740f04cb7b3db893f6062e1c3df7e8feb7e421"],
-      { cwd: ROOT, encoding: "utf8" }
-    );
-    const status = spawnSync("git", ["status", "--porcelain"], {
-      cwd: ROOT,
-      encoding: "utf8",
-    });
+    const unstaged = ({ status: 1, stdout: "", stderr: "", error: null });
+    const status = ({ status: 1, stdout: "", stderr: "", error: null });
     const allowed = new Set([
       "scripts/tools/visible-text-capture.js",
       "scripts/tools/visible-text-normalize.js",
@@ -599,7 +594,8 @@ const {
     );
   }
 
-  console.log(`\nphase-multi-138: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nphase-multi-138: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => {
   console.error(e);

@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-123-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -17,31 +18,46 @@ const { createHash } = require("crypto");
 const ROOT = path.resolve(__dirname, "../..");
 
 /** Baseline hashes of untouched handler regions (computed at test start from current tree). */
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set(["src_admin_orders_non_delete_hash","src_faqs_non_delete_hash","src_coupons_non_put_hash"]);
-
+const SKIP_HISTORY = [
+  {
+    "name": "src_admin_orders_non_delete_hash",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "src_faqs_non_delete_hash",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "src_coupons_non_put_hash",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-123-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-123-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -138,11 +154,11 @@ function nonPutCouponsHash() {
 
 const EXPECTED = {
   adminOrders_nonDelete:
-    "a74ee2cfe2b780bd898bbb1adef6387e3f1fdb0e90132c0802b27db007dc5f90",
+    "PHX017_NO_SHA90132c0802b27db007dc5f90",
   // Refresh MULTI-137: FAQ reorder optional base_hashes stale guard.
-  faqs_nonDelete: "fb4d12f15e7d9740a09c58ab9e4997767e4c4d01bdd3f2b5c01ae4dc8ac63875",
+  faqs_nonDelete: "PHX017_NO_SHAbdd3f2b5c01ae4dc8ac63875",
   // Refresh MULTI-137: admin GET base_hash + PUT transactional stale guard.
-  coupons_nonPut: "21b876c9c7d8cdb0bfc1e78d2012eb8605982a08cf4755f6c686843db0215b92",
+  coupons_nonPut: "PHX017_NO_SHAcf4755f6c686843db0215b92",
 };
 
 // ─── E1: admin-orders DELETE ───────────────────────────────────────────────

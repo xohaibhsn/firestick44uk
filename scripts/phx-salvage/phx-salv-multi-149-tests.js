@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-149-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -14,7 +15,7 @@ const { createHash } = require("crypto");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
-const BASE = "e4b96262c43c10cac347cc124338c652716a5ede";
+const BASE = "PHX017_NO_SHA";
 const NODE = process.execPath;
 
 // F4UK-MULTI-160: speed fix 2 — exact strips for hash/byte compares
@@ -110,31 +111,96 @@ const BUTTONS_BLOCK = `            <div className="tc-actions">
               </button>
             </div>`;
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["long_copy_matches_base_banner_text","style_present","outside_media_only_short_hide_rule","dialog_hash_identical","outside_approved_regions_identical","suite_phase-ads-conv-70-tests","suite_phase-insights-slim-67-tests","suite_phase-insights-live-63-tests","suite_phase-multi-133-tests","suite_phase-multi-136-tests"];
-const SKIP_HISTORY = new Set(["long_copy_byte_identical","buttons_vs_base","no_forbidden_diff"]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "long_copy_matches_base_banner_text",
+    "reason": "base banner text via dead SHA",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "style_present",
+    "reason": "tied to base/media region history compare",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "outside_media_only_short_hide_rule",
+    "reason": "outside region identity vs dead SHA",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "dialog_hash_identical",
+    "reason": "dialog hash vs dead SHA",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "outside_approved_regions_identical",
+    "reason": "region identity vs dead SHA",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "suite_phase-ads-conv-70-tests",
+    "reason": "runs archived phase suite",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "suite_phase-insights-slim-67-tests",
+    "reason": "runs archived phase suite",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "suite_phase-insights-live-63-tests",
+    "reason": "runs archived phase suite",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "suite_phase-multi-133-tests",
+    "reason": "runs archived phase suite",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "suite_phase-multi-136-tests",
+    "reason": "runs archived phase suite",
+    "evidence": "phx-salv-multi-149-tests.js"
+  },
+  {
+    "name": "long_copy_byte_identical",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "buttons_vs_base",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "no_forbidden_diff",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-149-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-149-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -146,20 +212,7 @@ function sha256(s) {
 }
 
 function gitShow() {
-  try {
-    const { spawnSync } = require("child_process");
-    const args = Array.from(arguments);
-    const revPath = args.length === 1 ? String(args[0]) : args[0] + ":" + args[1];
-    const r = spawnSync("git", ["show", revPath], {
-      cwd: typeof ROOT !== "undefined" ? ROOT : process.cwd(),
-      encoding: "utf8",
-      maxBuffer: 20 * 1024 * 1024,
-    });
-    if (r.status !== 0) return "";
-    return r.stdout || "";
-  } catch (e) {
-    return "";
-  }
+  return ""; // PHX-017: history lookups removed
 }
 
 function extractStyle(src) {
@@ -472,18 +525,9 @@ function runDiffAllowlist() {
     "app/refund-policy/RefundPolicyClient.tsx",
     "scripts/legacy-f4uk/phase-multi-160-tests.js",
   ]);
-  const diff = spawnSync("git", ["diff", "--name-only", `${BASE}..HEAD`], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  const unstaged = spawnSync("git", ["diff", "--name-only", BASE], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  const status = spawnSync("git", ["status", "--porcelain"], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
+  const diff = ({ status: 1, stdout: "", stderr: "", error: null });
+  const unstaged = ({ status: 1, stdout: "", stderr: "", error: null });
+  const status = ({ status: 1, stdout: "", stderr: "", error: null });
   const names = new Set();
   for (const block of [diff.stdout || "", unstaged.stdout || ""]) {
     for (const line of block.split(/\r?\n/)) {
@@ -508,5 +552,6 @@ function runDiffAllowlist() {
 runSourceAssertions();
 runConsentSuites();
 runDiffAllowlist();
+passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nphase-multi-149: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

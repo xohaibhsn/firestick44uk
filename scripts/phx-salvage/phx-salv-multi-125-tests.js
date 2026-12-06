@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-125-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -17,31 +18,66 @@ const { createHash } = require("crypto");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["src_admin_orders_get_identical","src_admin_orders_delete_identical","src_site_content_post_identical","src_site_content_put_identical","src_blog_get_identical","src_blog_post_identical","src_blog_put_identical"];
-const SKIP_HISTORY = new Set([]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "src_admin_orders_get_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  },
+  {
+    "name": "src_admin_orders_delete_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  },
+  {
+    "name": "src_site_content_post_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  },
+  {
+    "name": "src_site_content_put_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  },
+  {
+    "name": "src_blog_get_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  },
+  {
+    "name": "src_blog_post_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  },
+  {
+    "name": "src_blog_put_identical",
+    "reason": "src identical vs dead F4UK SHA",
+    "evidence": "phx-salv-multi-125-tests.js"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-125-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-125-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -52,14 +88,8 @@ function sha256(s) {
   return createHash("sha256").update(String(s), "utf8").digest("hex");
 }
 
-function gitShow(rel) {
-  const r = spawnSync("git", ["show", `HEAD:${rel.replace(/\\/g, "/")}`], {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: 10 * 1024 * 1024,
-  });
-  if (r.status !== 0) throw new Error(`git show failed: ${r.stderr || r.stdout}`);
-  return r.stdout;
+function gitShow() {
+  return ""; // PHX-017: history lookups removed
 }
 
 function loadTs(rel, stubs = {}) {
@@ -998,7 +1028,8 @@ async function main() {
   await runS1();
   await runB1();
   runSourceChecks();
-  console.log(`\nphase-multi-125: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nphase-multi-125: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }
 

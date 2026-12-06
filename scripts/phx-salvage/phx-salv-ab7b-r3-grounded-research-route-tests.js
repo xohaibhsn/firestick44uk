@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-ab7b-r3-grounded-research-route-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -12,28 +13,37 @@ const { EventEmitter } = require("events");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "../..");
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["I_repo_refs_only_r3"];
-const SKIP_HISTORY = new Set(["I_repo_refs_only_r3"]);
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "I_repo_refs_only_r3",
+    "reason": "repo-ref inventory vs archived phase path",
+    "evidence": "phx-salv-ab7b-r3-grounded-research-route-tests.js"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-ab7b-r3-grounded-research-route-tests.js";
 
-function ok(name, condition, detail = "") {
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (SKIP_HISTORY.has(name)) return;
-  if (KNOWN_GAPS.includes(name)) {
-    gaps += 1;
-    console.log(`GAP   ${name} ${tag}${detail ? ` — ${detail}` : ""}`);
-    return;
-  }
-  if (condition) {
-    passed += 1;
-    console.log(`PASS  ${name} ${tag}${detail ? ` — ${detail}` : ""}`);
-  } else {
-    failed += 1;
-    console.error(`FAIL  ${name} ${tag}${detail ? ` — ${detail}` : ""}`);
-  }
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-ab7b-r3-grounded-research-route-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
+function ok(name, cond, detail) {
+  detail = detail || "";
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {

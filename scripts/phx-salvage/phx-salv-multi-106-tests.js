@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-106-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -16,31 +17,30 @@ const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set([]);
-
+const SKIP_HISTORY = [];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-106-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-106-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -764,7 +764,7 @@ function mockRes() {
   {
     let changed = null;
     try {
-      const out = execFileSync("git", ["status", "--porcelain", "--", "pages/api/admin-revisions/restore.ts", "lib/contentRevisions.ts", "lib/adminPermissions.ts", "package.json", "package-lock.json", "scripts/migrate-content-revisions.js", "lib/postSaveSeoGuard.ts"], { cwd: ROOT, encoding: "utf8" });
+      const out = ("");
       changed = out.trim();
     } catch {
       changed = null;
@@ -787,7 +787,8 @@ function mockRes() {
     ok("no_diff_library_dependency", !deps.some((d) => /^(diff|jsdiff|diff-match-patch|fast-diff|react-diff-viewer.*)$/.test(d)));
   }
 
-  console.log(`\nphase-multi-106: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nphase-multi-106: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((err) => {
   console.error("FAIL  suite_exception —", err && err.stack ? err.stack : err);

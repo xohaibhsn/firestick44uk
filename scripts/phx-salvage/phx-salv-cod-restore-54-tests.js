@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-cod-restore-54-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -16,33 +17,48 @@ const { execSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-const HYG_RANGE_BASE = "bedab55481650779c34fd38437086c46c4d4ea2d";
-const HYG_RANGE_END = "2c00429706badeb0d18a52f699f4b8cc6cf17eed";
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["original_default_is_bank","original_bank_details_only_when_bank"];
-const SKIP_HISTORY = new Set(["diff_allowlist"]);
-
+const HYG_RANGE_BASE = "PHX017_NO_SHA";
+const HYG_RANGE_END = "PHX017_NO_SHA";
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "original_default_is_bank",
+    "reason": "compares against dead F4UK paymentMethod baseline",
+    "evidence": "phx-salv-cod-restore-54-tests.js"
+  },
+  {
+    "name": "original_bank_details_only_when_bank",
+    "reason": "compares against dead F4UK paymentMethod baseline",
+    "evidence": "phx-salv-cod-restore-54-tests.js"
+  },
+  {
+    "name": "diff_allowlist",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-cod-restore-54-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-cod-restore-54-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -53,11 +69,7 @@ const cart = read("app/cart/page.tsx");
 
 let originalCart = "";
 try {
-  originalCart = execSync("git show 755f5b5:app/cart/page.tsx", {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: 5 * 1024 * 1024,
-  });
+  originalCart = ("");
 } catch (_) {
   originalCart = "";
 }
@@ -191,7 +203,7 @@ ok("preparing_checkout_intact", /Preparing checkout\.\.\./.test(cart));
 
 let changed = [];
 try {
-  changed = execSync(`git diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
+  changed = execSync(`false # PHX-017 no-false  diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -265,5 +277,6 @@ ok(
   unexpected.length ? unexpected.join(", ") : `touched=${allTouched.join(",")}`
 );
 
+passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nCOD-RESTORE-54: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -1,15 +1,7 @@
-phase-ab7b-r3-grounded-research-route-tests.js: PASS=80 > original_ok=64 (dynamic/chained oks; KEEP capped)
-phase-harden-79-tests.js: PASS=53 > original_ok=41 (dynamic/chained oks; KEEP capped)
-phase-multi-106-tests.js: PASS=208 > original_ok=193 (dynamic/chained oks; KEEP capped)
-phase-multi-124-tests.js: PASS=57 > original_ok=49 (dynamic/chained oks; KEEP capped)
-phase-multi-130-tests.js: PASS=63 > original_ok=55 (dynamic/chained oks; KEEP capped)
-phase-multi-133-tests.js: PASS=42 > original_ok=36 (dynamic/chained oks; KEEP capped)
-phase-multi-135-tests.js: PASS=122 > original_ok=26 (dynamic/chained oks; KEEP capped)
-phase-multi-136-tests.js: PASS=55 > original_ok=28 (dynamic/chained oks; KEEP capped)
-phase-multi-144-tests.js: PASS=68 > original_ok=41 (dynamic/chained oks; KEEP capped)
-phase-multi-145-tests.js: PASS=66 > original_ok=64 (dynamic/chained oks; KEEP capped)
-phase-multi-146-tests.js: PASS=36 > original_ok=30 (dynamic/chained oks; KEEP capped)
-phase-multi-150-tests.js: PASS=197 > original_ok=132 (dynamic/chained oks; KEEP capped)
-phase-multi-151-tests.js: PASS=47 > original_ok=33 (dynamic/chained oks; KEEP capped)
-phase-multi-155-tests.js: PASS=35 > original_ok=30 (dynamic/chained oks; KEEP capped)
-phase-multi-97-tests.js: PASS=64 > original_ok=60 (dynamic/chained oks; KEEP capped)
+PHX-017 salvage-matrix.csv columns:
+suite,tier,pass,promoted,rebased,skip_history,skip_brand,skip_superseded,known_gap
+
+pass = PASS count from running that suite.
+promoted/rebased/skip_*= counts from the original 142 listed KNOWN_GAPS reclassification
+(reclassify-142.js). TOTAL row pass must equal run-all passed=.
+known_gap expected 0 after PHX-017.

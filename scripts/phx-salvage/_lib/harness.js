@@ -1,6 +1,12 @@
 /**
- * Shared helpers for PHX-014 behavioural salvage suites.
+ * Shared helpers for PHX salvage suites (PHX-014 / PHX-017).
  * Static / mocked only — no network, no real DB, no git history lookups.
+ *
+ * Dynamic gap semantics (PHX-017):
+ *   - listed in KNOWN_GAPS + cond fails  → GAP (allowed, exit 0 contribution)
+ *   - listed in KNOWN_GAPS + cond passes → FAIL stale_gap (suite exits 1)
+ * Every KNOWN_GAPS entry must be { name, reason, evidence }.
+ * Skip maps (HISTORY / BRAND / SUPERSEDED) are silent skips with required metadata.
  */
 "use strict";
 
@@ -11,27 +17,128 @@ const Module = require("module");
 const ROOT = path.resolve(__dirname, "../../..");
 
 function createCounters() {
-  return { passed: 0, failed: 0, gaps: 0 };
+  return { passed: 0, failed: 0, gaps: 0, skipped: 0 };
+}
+
+function indexByName(entries) {
+  const map = new Map();
+  if (!entries) return map;
+  for (const e of entries) {
+    if (!e || typeof e !== "object" || !e.name) {
+      throw new Error("salvage entry must be {name, reason, ...}; got " + JSON.stringify(e));
+    }
+    if (!e.reason || typeof e.reason !== "string") {
+      throw new Error(`salvage entry ${e.name} missing reason`);
+    }
+    map.set(e.name, e);
+  }
+  return map;
+}
+
+/**
+ * Create ok()/gap helpers with dynamic-gap + skip-map semantics.
+ * @param {object} opts
+ * @param {object} opts.counters
+ * @param {string} opts.legacyFile
+ * @param {Array<{name,reason,evidence}>} [opts.knownGaps]
+ * @param {Array<{name,reason,evidence?}>} [opts.skipHistory]
+ * @param {Array<{name,reason,evidence?}>} [opts.skipBrand]
+ * @param {Array<{name,reason,evidence?,phx}>} [opts.skipSuperseded]
+ */
+function createRunner(opts) {
+  const counters = opts.counters || createCounters();
+  const legacyFile = opts.legacyFile;
+  const knownGaps = indexByName(opts.knownGaps || []);
+  const skipHistory = indexByName(opts.skipHistory || []);
+  const skipBrand = indexByName(opts.skipBrand || []);
+  const skipSuperseded = indexByName(opts.skipSuperseded || []);
+
+  for (const [name, e] of knownGaps) {
+    if (!e.evidence || typeof e.evidence !== "string") {
+      throw new Error(`KNOWN_GAP ${name} missing evidence:"file:line"`);
+    }
+  }
+  for (const [name, e] of skipSuperseded) {
+    if (!e.phx || typeof e.phx !== "string") {
+      throw new Error(`SKIP_SUPERSEDED ${name} missing phx task id`);
+    }
+  }
+
+  function tag(name) {
+    return `[legacy:${legacyFile}#${name}]`;
+  }
+
+  function ok(name, cond, detail = "") {
+    if (skipHistory.has(name) || skipBrand.has(name) || skipSuperseded.has(name)) {
+      counters.skipped++;
+      return;
+    }
+    if (knownGaps.has(name)) {
+      if (cond) {
+        counters.failed++;
+        console.error(
+          `FAIL  stale_gap ${name} ${tag(name)}${detail ? " — " + detail : ""}`
+        );
+      } else {
+        counters.gaps++;
+        const g = knownGaps.get(name);
+        console.log(
+          `GAP   ${name} ${tag(name)} — ${g.reason} (${g.evidence})${detail ? " — " + detail : ""}`
+        );
+      }
+      return;
+    }
+    if (cond) {
+      counters.passed++;
+      console.log(`PASS  ${name} ${tag(name)}${detail ? " — " + detail : ""}`);
+    } else {
+      counters.failed++;
+      console.error(`FAIL  ${name} ${tag(name)}${detail ? " — " + detail : ""}`);
+    }
+  }
+
+  /** Lazy form: skip maps avoid evaluating fn (no dead gitShow side effects). */
+  function check(name, fn, detail = "") {
+    if (skipHistory.has(name) || skipBrand.has(name) || skipSuperseded.has(name)) {
+      counters.skipped++;
+      return;
+    }
+    let cond = false;
+    try {
+      cond = !!fn();
+    } catch (e) {
+      cond = false;
+      detail = detail || String(e && e.message ? e.message : e);
+    }
+    ok(name, cond, detail);
+  }
+
+  function gap(name, detail = "") {
+    counters.gaps++;
+    console.log(`GAP   ${name} ${tag(name)}${detail ? " — " + detail : ""}`);
+  }
+
+  return { ok, check, gap, counters, knownGaps, skipHistory, skipBrand, skipSuperseded };
 }
 
 function makeOk(counters, legacyFile) {
   return function ok(name, cond, detail = "") {
-    const tag = `[legacy:${legacyFile}#${name}]`;
+    const t = `[legacy:${legacyFile}#${name}]`;
     if (cond) {
       counters.passed++;
-      console.log(`PASS  ${name} ${tag}${detail ? " — " + detail : ""}`);
+      console.log(`PASS  ${name} ${t}${detail ? " — " + detail : ""}`);
     } else {
       counters.failed++;
-      console.error(`FAIL  ${name} ${tag}${detail ? " — " + detail : ""}`);
+      console.error(`FAIL  ${name} ${t}${detail ? " — " + detail : ""}`);
     }
   };
 }
 
 function makeGap(counters, legacyFile) {
   return function gap(name, detail = "") {
-    const tag = `[legacy:${legacyFile}#${name}]`;
+    const t = `[legacy:${legacyFile}#${name}]`;
     counters.gaps++;
-    console.log(`GAP   ${name} ${tag}${detail ? " — " + detail : ""}`);
+    console.log(`GAP   ${name} ${t}${detail ? " — " + detail : ""}`);
   };
 }
 
@@ -136,9 +243,22 @@ function finish(label, counters) {
   process.exit(counters.failed ? 1 : 0);
 }
 
+/**
+ * Synthetic self-test helper used by phx-017-tests.js.
+ * Returns exit code that a mini suite would produce for one listed assert.
+ */
+function evaluateDynamicGap(listed, cond) {
+  if (!listed) {
+    return cond ? { status: "PASS", exit: 0 } : { status: "FAIL", exit: 1 };
+  }
+  if (cond) return { status: "FAIL_stale_gap", exit: 1 };
+  return { status: "GAP", exit: 0 };
+}
+
 module.exports = {
   ROOT,
   createCounters,
+  createRunner,
   makeOk,
   makeGap,
   read,
@@ -147,4 +267,6 @@ module.exports = {
   makeRes,
   neutralOriginHeaders,
   finish,
+  evaluateDynamicGap,
+  indexByName,
 };

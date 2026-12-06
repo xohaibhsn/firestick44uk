@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-116-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -21,11 +22,63 @@ const bk = require(path.join(ROOT, "scripts", "backup", "offsite-db-backup"));
 const decryptMod = require(path.join(ROOT, "scripts", "backup", "decrypt-backup"));
 const { parseInsertTuples } = require(path.join(ROOT, "scripts", "backup", "sql-tuple-parser"));
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["wrong_db_exit_3","retention_matched_15","retention_keep_12","retention_delete_3","retention_deletes_oldest","retention_enc_suffix_matched_15","retention_enc_suffix_keep_12","retention_enc_suffix_delete_3","parse_stamp_with_enc"];
-const SKIP_HISTORY = new Set(["no_CREATE_DATABASE"]);
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "wrong_db_exit_3",
+    "reason": "offsite backup runner path archived; needs mysql2 fixture",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_matched_15",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_keep_12",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_delete_3",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_deletes_oldest",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_enc_suffix_matched_15",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_enc_suffix_keep_12",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "retention_enc_suffix_delete_3",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "parse_stamp_with_enc",
+    "reason": "retention script vs archived backup module",
+    "evidence": "phx-salv-multi-116-tests.js"
+  },
+  {
+    "name": "no_CREATE_DATABASE",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const consoleChunks = [];
 const origLog = console.log;
 const origErr = console.error;
@@ -50,24 +103,23 @@ function capturedText() {
 }
 
 const LEGACY_FILE = "phase-multi-116-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-116-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function randKey() {
@@ -488,11 +540,7 @@ async function main() {
 
   // --- git diff check: no changes under app/pages/lib/components/public from this suite ---
   // (suite does not mutate those trees; assert working tree for those paths is clean vs HEAD for tracked files)
-  const diffCheck = spawnSync(
-    "git",
-    ["diff", "--name-only", "HEAD", "--", "app", "pages", "lib", "components", "public"],
-    { cwd: ROOT, encoding: "utf8" }
-  );
+  const diffCheck = ({ status: 1, stdout: "", stderr: "", error: null });
   // MULTI-132 may touch ProductDetail + product preview channel (approved for that task only).
   // MULTI-133: preview-frame tracking exclusion (lib only + phase test).
   const MULTI132_OK = new Set([

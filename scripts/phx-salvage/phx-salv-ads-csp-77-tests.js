@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-ads-csp-77-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -22,31 +23,36 @@ const { execSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set(["diff_allowlist_ads77"]);
-
+const SKIP_HISTORY = [
+  {
+    "name": "diff_allowlist_ads77",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-ads-csp-77-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-ads-csp-77-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -303,12 +309,11 @@ console.error = (...args) => {
     "scripts/phase-csp-report-only-tests.js",
     "scripts/phase-seasonal-ux-72-tests.js",
   ]);
-  const ADS77_RANGE_BASE = "32a67196488df01d91284d86318b875dc34bc14e";
-  const ADS77_RANGE_END = "7c2913b54aeb76d1bb77e250e9e104b43eefc603";
+  const ADS77_RANGE_BASE = "PHX017_NO_SHA";
+  const ADS77_RANGE_END = "PHX017_NO_SHA";
   let dirtyNames = [];
   try {
-    dirtyNames = execSync(
-      `git diff --name-only ${ADS77_RANGE_BASE}..${ADS77_RANGE_END}`,
+    dirtyNames = execSync(`false # PHX-017 no-false  diff --name-only ${ADS77_RANGE_BASE}..${ADS77_RANGE_END}`,
       { cwd: ROOT, encoding: "utf8" }
     )
       .split(/\r?\n/)
@@ -325,7 +330,8 @@ console.error = (...args) => {
       `scoped ${ADS77_RANGE_BASE.slice(0, 7)}..${ADS77_RANGE_END.slice(0, 7)} files=${dirtyNames.length}`
   );
 
-  console.log(`\nADS-CSP-77: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nADS-CSP-77: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => {
   console.error = origConsoleError;

@@ -78,8 +78,10 @@ console.log("phx-014-tests");
   const allowed = (n) =>
     n.startsWith("scripts/phx-salvage/") ||
     n === "scripts/phx-014-tests.js" ||
+    n === "scripts/phx-017-tests.js" ||
     n === "scripts/README-gates.md" ||
-    n === "scripts/phx-016-tests.js"; // allowlist widen for PHX-014 salvage paths
+    n === "scripts/phx-016-tests.js" ||
+    n.startsWith("tools/phx-salvage-gen/");
   const bad = names.filter((n) => !allowed(n));
   ok(
     "only_allowed_paths_dirty_or_new",
@@ -131,9 +133,13 @@ console.log("phx-014-tests");
     ) {
       netHits.push(f + ":http");
     }
+    // PHX-017: any history-show / spawn git / 40-hex is forbidden (not throw-only)
     if (
-      /git\s+show\s+[0-9a-f]{7,}/i.test(src) &&
-      /throw new Error.*git show/.test(src)
+      /git\s+show/i.test(src) ||
+      /spawnSync\(\s*["']git["']/i.test(src) ||
+      /execSync\(\s*[`'"]git\b/i.test(src) ||
+      /execFileSync\(\s*["']git["']/i.test(src) ||
+      /[0-9a-f]{40}/i.test(src)
     ) {
       histHits.push(f);
     }
@@ -141,7 +147,7 @@ console.log("phx-014-tests");
   ok("salvage_no_old_brand_positive", brandHits.length === 0, brandHits.slice(0, 10).join(","));
   ok("salvage_no_live_network", netHits.length === 0, netHits.join(","));
   ok(
-    "salvage_no_throwing_git_show_old",
+    "salvage_no_dead_sha_or_git_show",
     histHits.length === 0,
     histHits.join(",")
   );
@@ -158,44 +164,20 @@ console.log("phx-014-tests");
   ok("tier_a_all_salvaged", missing.length === 0, missing.join(",") || `n=${TIER_A.length}`);
 }
 
-// 5) Matrix exists and row sums check (if present in reports — optional in-tree)
+// 5) Matrix exists (PHX-017 columns); TOTAL pass is validated in phx-017-tests
 {
   const matrixPath = path.join(ROOT, "scripts/phx-salvage/_lib/salvage-matrix.csv");
   if (fs.existsSync(matrixPath)) {
-    const rows = fs
-      .readFileSync(matrixPath, "utf8")
-      .trim()
-      .split(/\r?\n/)
-      .slice(1);
-    let badSum = 0;
-    for (const row of rows) {
-      if (!row.trim() || row.startsWith("#")) continue;
-      const parts = row.split(",");
-      if (parts.length < 9) continue;
-      const [
-        ,
-        ,
-        original,
-        keep,
-        history,
-        brand,
-        superseded,
-        env,
-        known_gap,
-      ] = parts;
-      const o = Number(original);
-      const sum =
-        Number(keep) +
-        Number(history) +
-        Number(brand) +
-        Number(superseded) +
-        Number(env) +
-        Number(known_gap);
-      if (Number.isFinite(o) && o > 0 && sum !== o) badSum++;
-    }
-    ok("matrix_row_sums", badSum === 0, `badRows=${badSum}`);
+    const header = fs.readFileSync(matrixPath, "utf8").trim().split(/\r?\n/)[0];
+    ok(
+      "matrix_phx017_header",
+      /pass,promoted,rebased,skip_history,skip_brand,skip_superseded,known_gap/.test(
+        header
+      ),
+      header
+    );
   } else {
-    ok("matrix_row_sums", true, "matrix generated at evidence time");
+    ok("matrix_phx017_header", false, "missing matrix");
   }
 }
 

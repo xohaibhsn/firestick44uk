@@ -3,27 +3,26 @@
  */
 "use strict";
 
-const {
-  createCounters,
-  makeOk,
-  makeGap,
-  read,
-  loadTs,
-  finish,
-} = require("./_lib/harness");
+const { createCounters, makeOk, makeGap, read, loadTs, finish, createRunner } = require("./_lib/harness");
 
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY = "phase-multi-155-tests.js";
 const counters = createCounters();
 const ok = makeOk(counters, LEGACY);
 const gap = makeGap(counters, LEGACY);
-const KNOWN_GAPS = [];
-
+const __runner = createRunner({
+  counters,
+  legacyFile: LEGACY,
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
 function runOrGap(name, cond, detail = "") {
-  if (KNOWN_GAPS.includes(name)) {
-    gap(name, detail || "KNOWN_GAP");
-    return;
-  }
-  ok(name, cond, detail);
+  __runner.ok(name, cond, detail);
 }
 
 console.log("phx-salv-multi-155-tests");

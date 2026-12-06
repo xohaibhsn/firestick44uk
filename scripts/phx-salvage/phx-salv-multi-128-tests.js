@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-128-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -15,31 +16,56 @@ const { spawnSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "../..");
 const NODE = process.execPath;
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["phase_multi_127_still_passes"];
-const SKIP_HISTORY = new Set([]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "phase_multi_127_still_passes",
+    "reason": "runs archived phase-multi-126/127 suite path",
+    "evidence": "phx-salv-multi-128-tests.js"
+  },
+  {
+    "name": "nav_seven_hrefs_order",
+    "reason": "main-vs-head compare required removed history git lookup",
+    "evidence": "phx-salv-multi-128-tests.js"
+  },
+  {
+    "name": "nav_seven_labels_unchanged",
+    "reason": "main-vs-head compare required removed history git lookup",
+    "evidence": "phx-salv-multi-128-tests.js"
+  },
+  {
+    "name": "mini_hide_logic_body_identical",
+    "reason": "main-vs-head identity required removed history git lookup",
+    "evidence": "phx-salv-multi-128-tests.js"
+  },
+  {
+    "name": "check_tracked_secrets_exit_0",
+    "reason": "spawned git/script gate via removed history runner path",
+    "evidence": "phx-salv-multi-128-tests.js"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-128-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-128-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -47,20 +73,7 @@ function read(rel) {
 }
 
 function gitShow() {
-  try {
-    const { spawnSync } = require("child_process");
-    const args = Array.from(arguments);
-    const revPath = args.length === 1 ? String(args[0]) : args[0] + ":" + args[1];
-    const r = spawnSync("git", ["show", revPath], {
-      cwd: typeof ROOT !== "undefined" ? ROOT : process.cwd(),
-      encoding: "utf8",
-      maxBuffer: 20 * 1024 * 1024,
-    });
-    if (r.status !== 0) return "";
-    return r.stdout || "";
-  } catch (e) {
-    return "";
-  }
+  return ""; // PHX-017: history lookups removed
 }
 
 function extractShouldHideBody(src) {

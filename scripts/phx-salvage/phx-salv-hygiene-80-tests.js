@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-hygiene-80-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -15,30 +16,36 @@ const { execSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set(["diff_allowlist_hyg80"]);
+const SKIP_HISTORY = [
+  {
+    "name": "diff_allowlist_hyg80",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-hygiene-80-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-hygiene-80-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -211,12 +218,11 @@ function loadTs(rel, stubs = {}) {
     "app/order-tracking/page.tsx",
     "scripts/phase-hygiene-80-tests.js",
   ]);
-  const HYG80_RANGE_BASE = "13e3835191723853148c31964b86ec607b202c74";
-  const HYG80_RANGE_END = "914930df45ae2f14bc85dd63ea89784b43cc79fb";
+  const HYG80_RANGE_BASE = "PHX017_NO_SHA";
+  const HYG80_RANGE_END = "PHX017_NO_SHA";
   let dirtyNames = [];
   try {
-    dirtyNames = execSync(
-      `git diff --name-only ${HYG80_RANGE_BASE}..${HYG80_RANGE_END}`,
+    dirtyNames = execSync(`false # PHX-017 no-false  diff --name-only ${HYG80_RANGE_BASE}..${HYG80_RANGE_END}`,
       { cwd: ROOT, encoding: "utf8" }
     )
       .split(/\r?\n/)
@@ -233,7 +239,8 @@ function loadTs(rel, stubs = {}) {
       `scoped ${HYG80_RANGE_BASE.slice(0, 7)}..${HYG80_RANGE_END.slice(0, 7)} files=${dirtyNames.length}`
   );
 
-  console.log(`\nHYGIENE-80: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nHYGIENE-80: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => {
   console.error(e);

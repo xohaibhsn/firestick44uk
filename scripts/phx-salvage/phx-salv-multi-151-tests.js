@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-151-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -13,33 +14,43 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
-const BASE = "1e78bdee8b49996f43d6e767f065878a073f50dc";
+const BASE = "PHX017_NO_SHA";
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set(["git_commands_ok","no_forbidden_diff"]);
-
+const SKIP_HISTORY = [
+  {
+    "name": "git_commands_ok",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "no_forbidden_diff",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-151-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-151-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -379,7 +390,7 @@ function runDiffAllowlist() {
   const phaseTestRe = /^scripts\/phase-[a-z0-9-]+-tests\.js$/;
 
   function gitNames(args) {
-    const r = spawnSync("git", args, {
+    const r = spawnSync("false" /* PHX-017 no-git */, args, {
       cwd: ROOT,
       encoding: "utf8",
       maxBuffer: 20 * 1024 * 1024,
@@ -427,7 +438,8 @@ function main() {
   runProductSourceContract();
   runBehaviouralHarness(cmsSrc, productSrc);
   runDiffAllowlist();
-  console.log(`\nMULTI-151 salvage: ${passed} passed, ${failed} failed, ${gaps} gaps`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nMULTI-151 salvage: ${passed} passed, ${failed} failed, ${gaps} gaps`);
   process.exit(failed ? 1 : 0);
 }
 

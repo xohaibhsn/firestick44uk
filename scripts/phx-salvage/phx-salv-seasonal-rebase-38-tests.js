@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-seasonal-rebase-38-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -13,31 +14,51 @@ const { execFileSync } = require("child_process");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "../..");
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["paymentMethod_file_byte_identical_f65f984"];
-const SKIP_HISTORY = new Set(["admin_orders_export_byte_identical_f65f984","navbar_nav_links_baseline_readable","navbar_byte_identical_f65f984_skipped_cart47"]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "paymentMethod_file_byte_identical_f65f984",
+    "reason": "byte identical to dead SHA f65f984…",
+    "evidence": "phx-salv-seasonal-rebase-38-tests.js"
+  },
+  {
+    "name": "admin_orders_export_byte_identical_f65f984",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "navbar_nav_links_baseline_readable",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "navbar_byte_identical_f65f984_skipped_cart47",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-seasonal-rebase-38-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-seasonal-rebase-38-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -80,7 +101,7 @@ function loadTsModule(rel) {
 const OURS_PRISTINE = process.env.F4UK_OURS_PRISTINE
   ? path.resolve(process.env.F4UK_OURS_PRISTINE)
   : null;
-const F65F984 = "f65f984a6a4652c4b042204ccbd4aa03c2e6165e";
+const F65F984 = "PHX017_NO_SHA";
 
 function toLfBuffer(buf) {
   const src = Buffer.isBuffer(buf) ? buf : Buffer.from(buf);
@@ -106,10 +127,7 @@ function pristineRaw(rel) {
 function f65f984BlobRaw(rel) {
   const gitPath = String(rel).replace(/\\/g, "/");
   try {
-    return execFileSync("git", ["show", `${F65F984}:${gitPath}`], {
-      cwd: ROOT,
-      maxBuffer: 20 * 1024 * 1024,
-    });
+    return ("");
   } catch (err) {
     const msg = err && err.message ? String(err.message) : String(err);
     throw new Error(

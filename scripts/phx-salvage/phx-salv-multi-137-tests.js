@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-137-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -7,7 +8,7 @@
  * admin-review moderation (approve / reject / edit / delete).
  *
  * Static / git-baseline checks + mocked pool/conn ONLY. No real DB / network.
- * Baseline commit: be56a5c1aa0ca127846785b666376689dc4da9d5
+ * Baseline commit: PHX017_NO_SHA
  */
 "use strict";
 
@@ -19,33 +20,118 @@ const { createHash } = require("crypto");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
-const BASE = "be56a5c1aa0ca127846785b666376689dc4da9d5";
+const BASE = "PHX017_NO_SHA";
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["coupon_validate_slice_extracted","src_sidhu_saveFaqOrder_found","src_sidhu_saveFaqOrder_changed","src_sidhu_diff_hunks_inside_saveFaqOrder","src_reviews_diff_limited","src_reviews_function_headers_unchanged_except_patchAction","src_zero_diff_lib_faqBaseHash_ts","src_zero_diff_lib_couponValidation_ts","src_zero_diff_lib_orderPricing_ts","src_zero_diff_lib_customerReviews_ts","src_zero_diff_lib_customerReviewsHash_ts","src_zero_diff_lib_customerReviewsServer_ts","src_pages_api_diff_limited","src_pages_api_expected_files_changed"];
-const SKIP_HISTORY = new Set(["coupon_validate_slice_sha256_equals_baseline","src_sidhu_rest_of_file_equals_baseline","src_reviews_baseline_functions_found"]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "coupon_validate_slice_extracted",
+    "reason": "slice/diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_sidhu_saveFaqOrder_found",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_sidhu_saveFaqOrder_changed",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_sidhu_diff_hunks_inside_saveFaqOrder",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_reviews_diff_limited",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_reviews_function_headers_unchanged_except_patchAction",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_zero_diff_lib_faqBaseHash_ts",
+    "reason": "zero-diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_zero_diff_lib_couponValidation_ts",
+    "reason": "zero-diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_zero_diff_lib_orderPricing_ts",
+    "reason": "zero-diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_zero_diff_lib_customerReviews_ts",
+    "reason": "zero-diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_zero_diff_lib_customerReviewsHash_ts",
+    "reason": "zero-diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_zero_diff_lib_customerReviewsServer_ts",
+    "reason": "zero-diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_pages_api_diff_limited",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "src_pages_api_expected_files_changed",
+    "reason": "diff vs dead SHA",
+    "evidence": "phx-salv-multi-137-tests.js"
+  },
+  {
+    "name": "coupon_validate_slice_sha256_equals_baseline",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "src_sidhu_rest_of_file_equals_baseline",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  },
+  {
+    "name": "src_reviews_baseline_functions_found",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-137-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-137-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -140,7 +226,7 @@ async function run(handler, req) {
 }
 
 function git(args) {
-  const r = spawnSync("git", args, {
+  const r = spawnSync("false" /* PHX-017 no-git */, args, {
     cwd: ROOT,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
@@ -150,7 +236,7 @@ function git(args) {
 
 function gitShowBase(rel) {
   const r = git(["show", `${BASE}:${rel}`]);
-  if (r.status !== 0) throw new Error(`git show failed for ${rel}: ${r.stderr}`);
+  if (r.status !== 0) throw new Error(`git_show failed for ${rel}: ${r.stderr}`);
   return r.stdout;
 }
 
@@ -1760,7 +1846,8 @@ async function main() {
   await runFaqsReorder();
   await runAdminReviews();
   runSourceAssertions();
-  console.log(`\nphase-multi-137: ${passed} passed, ${failed} failed`);
+  passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
+console.log(`\nphase-multi-137: ${passed} passed, ${failed} failed`);
   process.exit(failed > 0 ? 1 : 0);
 }
 

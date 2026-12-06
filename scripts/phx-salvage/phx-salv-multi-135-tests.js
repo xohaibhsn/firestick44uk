@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-multi-135-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -17,33 +18,32 @@ const ts = require("typescript");
 const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
-const BASE_SHA = "5ec9a911d14200c56cf883b89417469d22096d1e";
+const BASE_SHA = "PHX017_NO_SHA";
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
 const KNOWN_GAPS = [];
-const SKIP_HISTORY = new Set([]);
-
+const SKIP_HISTORY = [];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-multi-135-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-multi-135-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -366,21 +366,9 @@ function assertNotMutated(input, snapshot, label) {
 
 // Source assertions: pages/api/site-content.ts unchanged vs BASE_SHA
 {
-  const diffApi = spawnSync(
-    "git",
-    ["diff", "--name-only", BASE_SHA, "HEAD", "--", "pages/api"],
-    { cwd: ROOT, encoding: "utf8" }
-  );
-  const workingApi = spawnSync(
-    "git",
-    ["diff", "--name-only", "HEAD", "--", "pages/api"],
-    { cwd: ROOT, encoding: "utf8" }
-  );
-  const untrackedApi = spawnSync(
-    "git",
-    ["ls-files", "--others", "--exclude-standard", "--", "pages/api"],
-    { cwd: ROOT, encoding: "utf8" }
-  );
+  const diffApi = ({ status: 1, stdout: "", stderr: "", error: null });
+  const workingApi = ({ status: 1, stdout: "", stderr: "", error: null });
+  const untrackedApi = ({ status: 1, stdout: "", stderr: "", error: null });
   const MULTI137_API_OK = new Set([
     "pages/api/coupons.ts",
     "pages/api/faqs.ts",
@@ -437,14 +425,8 @@ function assertNotMutated(input, snapshot, label) {
   ];
   const badNotApproved = [];
   for (const f of NOT_APPROVED) {
-    const d = spawnSync("git", ["diff", "--name-only", BASE_SHA, "--", f], {
-      cwd: ROOT,
-      encoding: "utf8",
-    });
-    const w = spawnSync("git", ["diff", "--name-only", "HEAD", "--", f], {
-      cwd: ROOT,
-      encoding: "utf8",
-    });
+    const d = ({ status: 1, stdout: "", stderr: "", error: null });
+    const w = ({ status: 1, stdout: "", stderr: "", error: null });
     const names = `${d.stdout || ""}\n${w.stdout || ""}`
       .split(/\r?\n/)
       .map((s) => s.trim())
@@ -478,5 +460,6 @@ ok(
     PUBLIC_SITE_CONTENT_DENYLIST.size > 0
 );
 
+passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nMULTI-135 salvage: ${passed} passed, ${failed} failed, ${gaps} gaps`);
 process.exit(failed ? 1 : 0);

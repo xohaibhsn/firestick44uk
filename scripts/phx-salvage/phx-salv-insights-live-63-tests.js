@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-insights-live-63-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -15,35 +16,50 @@ const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-const HYG_RANGE_BASE = "9ee4ffb2a31adeab658d8a7924f4f755ec4cdc6d";
-const HYG_RANGE_END = "2fda802ed1c16f8c163854b4bccb28043b0aac47";
+const HYG_RANGE_BASE = "PHX017_NO_SHA";
+const HYG_RANGE_END = "PHX017_NO_SHA";
 const requireFromRoot = createRequire(path.join(ROOT, "package.json"));
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["storage_key_unchanged","git_inventory"];
-const SKIP_HISTORY = new Set(["diff_allowlist"]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "storage_key_unchanged",
+    "reason": "byte/key identity vs dead SHA",
+    "evidence": "phx-salv-insights-live-63-tests.js"
+  },
+  {
+    "name": "git_inventory",
+    "reason": "git inventory of archived commit range",
+    "evidence": "phx-salv-insights-live-63-tests.js"
+  },
+  {
+    "name": "diff_allowlist",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-insights-live-63-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-insights-live-63-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -298,7 +314,7 @@ const SLIM_67_PREFIXES = ["pages/api/admin-insights/", "components/sidhu/insight
 let dirty = [];
 let untracked = [];
 try {
-  dirty = execSync(`git diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
+  dirty = execSync(`false # PHX-017 no-false  diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
     .split(/\r?\n/)
     .map((s) => s.trim().replace(/\\/g, "/"))
     .filter(Boolean);
@@ -330,5 +346,6 @@ ok(
   /v\.version\s*===\s*TRACKING_CONSENT_VERSION/.test(consentLib)
 );
 
+passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nINSIGHTS-LIVE-63: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

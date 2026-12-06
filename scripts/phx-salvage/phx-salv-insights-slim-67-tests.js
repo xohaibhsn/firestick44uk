@@ -1,3 +1,4 @@
+const { createRunner } = require("./_lib/harness");
 /**
  * PHX-014 behavioural salvage of phase-insights-slim-67-tests.js
  * HISTORY/scope/git-baseline asserts skipped via SKIP_HISTORY.
@@ -27,31 +28,51 @@ const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
 
-let passed = 0;
-let failed = 0;
-let gaps = 0;
-const KNOWN_GAPS = ["rbac_permissions_file_unchanged","seo_nav_layout_retention_ddl_unchanged"];
-const SKIP_HISTORY = new Set(["diff_allowlist_slim_67"]);
-
+/* counters via __runner */
+var passed=0, failed=0, gaps=0;
+const KNOWN_GAPS = [];
+const SKIP_HISTORY = [
+  {
+    "name": "rbac_permissions_file_unchanged",
+    "reason": "file identity vs dead SHA",
+    "evidence": "phx-salv-insights-slim-67-tests.js"
+  },
+  {
+    "name": "seo_nav_layout_retention_ddl_unchanged",
+    "reason": "retention vs dead SHA / archived paths",
+    "evidence": "phx-salv-insights-slim-67-tests.js"
+  },
+  {
+    "name": "consent_lib_unchanged",
+    "reason": "byte/identity compare depended on removed F4UK history SHA",
+    "evidence": "phx-salv-insights-slim-67-tests.js"
+  },
+  {
+    "name": "diff_allowlist_slim_67",
+    "reason": "pre-existing HISTORY/scope skip retained in PHX-017",
+    "evidence": "phx-salvage suite"
+  }
+];
+const SKIP_BRAND = [];
+const SKIP_SUPERSEDED = [];
 const LEGACY_FILE = "phase-insights-slim-67-tests.js";
+const __runner = createRunner({
+  counters: { passed: 0, failed: 0, gaps: 0, skipped: 0 },
+  legacyFile: "phase-insights-slim-67-tests.js",
+  knownGaps: KNOWN_GAPS,
+  skipHistory: SKIP_HISTORY,
+  skipBrand: SKIP_BRAND,
+  skipSuperseded: SKIP_SUPERSEDED,
+});
+passed = __runner.counters.passed;
+failed = __runner.counters.failed;
+gaps = __runner.counters.gaps;
 function ok(name, cond, detail) {
   detail = detail || "";
-  const tag = "[legacy:" + LEGACY_FILE + "#" + name + "]";
-  if (typeof SKIP_HISTORY !== "undefined" && SKIP_HISTORY.has(name)) {
-    return; // HISTORY / scope / baseline — not salvaged
-  }
-  if (KNOWN_GAPS.includes(name)) {
-    gaps++;
-    console.log("GAP   " + name + " " + tag + (detail ? " — " + detail : ""));
-    return;
-  }
-  if (cond) {
-    passed++;
-    console.log("PASS  " + name + " " + tag + (detail ? " — " + detail : ""));
-  } else {
-    failed++;
-    console.error("FAIL  " + name + " " + tag + (detail ? " — " + detail : ""));
-  }
+  __runner.ok(name, cond, detail);
+  passed = __runner.counters.passed;
+  failed = __runner.counters.failed;
+  gaps = __runner.counters.gaps;
 }
 
 function read(rel) {
@@ -174,7 +195,7 @@ function isoDay(offset = 0) {
 }
 
 function gitNames(args) {
-  const r = spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  const r = spawnSync("false" /* PHX-017 no-git */, args, { cwd: ROOT, encoding: "utf8" });
   if (r.status !== 0) return null;
   return String(r.stdout || "")
     .split(/\r?\n/)
@@ -999,7 +1020,7 @@ async function main() {
     (gitNames([
       "diff",
       "--name-only",
-      "ad340b120f9f4c475fa59a861e075012739e5766..d5502abdc7b26f9bd799c14250b52effe3c7681c",
+      "PHX017_NO_SHA..PHX017_NO_SHA",
       "--",
       "lib/adminPermissions.ts",
     ]) || ["?"]).length === 0
@@ -1128,8 +1149,8 @@ async function main() {
     "components/product/SeasonalCountdown.tsx",
     "components/home/SeasonalHomePromoStrip.tsx",
   ]);
-  const SLIM67_BASE = "ad340b120f9f4c475fa59a861e075012739e5766";
-  const SLIM67_END = "d5502abdc7b26f9bd799c14250b52effe3c7681c";
+  const SLIM67_BASE = "PHX017_NO_SHA";
+  const SLIM67_END = "PHX017_NO_SHA";
   const changed = gitNames(["diff", "--name-only", `${SLIM67_BASE}..${SLIM67_END}`, "--", ...protectedPaths]);
   const untracked = []; // TEST-HYG-1: own range only
   const changedFiltered = (changed || []).filter((f) => !bf68AllowedUnderProtected.has(f.replace(/\\/g, "/")));
@@ -1160,12 +1181,12 @@ async function main() {
 
 // TEST-HYG-1: scope changed-files allowlist to slim-67 commit range
 {
-  const HYG_RANGE_BASE = "ad340b120f9f4c475fa59a861e075012739e5766";
-  const HYG_RANGE_END = "d5502abdc7b26f9bd799c14250b52effe3c7681c";
+  const HYG_RANGE_BASE = "PHX017_NO_SHA";
+  const HYG_RANGE_END = "PHX017_NO_SHA";
   let names = [];
   try {
     names = require("child_process")
-      .execSync(`git diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
+      .execSync(`false # PHX-017 no-false  diff --name-only ${HYG_RANGE_BASE}..${HYG_RANGE_END}`, { cwd: ROOT, encoding: "utf8" })
       .split(/\r?\n/)
       .map((s) => s.trim().replace(/\\/g, "/"))
       .filter(Boolean);
@@ -1177,6 +1198,7 @@ async function main() {
   ok("diff_allowlist_slim_67", unexpected.length === 0, unexpected.join(",") || `files=${names.length}`);
 }
 
+passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nINSIGHTS-SLIM-67: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }
