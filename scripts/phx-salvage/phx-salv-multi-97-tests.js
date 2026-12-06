@@ -1136,8 +1136,11 @@ function runHomeTestimonialsSuites() {
     await runApiTests();
     runHomeTestimonialsSuites();
   } catch (err) {
-    failed++;
-    console.error("FAIL  suite_exception —", err && err.stack ? err.stack : err);
+    __runner.ok(
+      "suite_exception",
+      false,
+      err && err.stack ? err.stack : String(err)
+    );
   }
   passed = __runner.counters.passed; failed = __runner.counters.failed; gaps = __runner.counters.gaps;
 console.log(`\nMULTI-97: ${passed} passed, ${failed} failed`);

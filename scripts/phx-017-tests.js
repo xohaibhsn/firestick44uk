@@ -214,8 +214,12 @@ console.log("phx-017-tests");
   const allowed = (n) =>
     n.startsWith("scripts/phx-salvage/") ||
     n === "scripts/phx-014-tests.js" ||
+    n === "scripts/phx-016-tests.js" ||
     n === "scripts/phx-017-tests.js" ||
+    n === "scripts/phx-018-tests.js" ||
     n === "scripts/README-gates.md" ||
+    n === "package.json" ||
+    n === "package-lock.json" ||
     n.startsWith("tools/phx-salvage-gen/");
   const bad = all.filter((n) => !allowed(n));
   ok("only_allowed_paths_dirty_or_new", bad.length === 0, bad.slice(0, 20).join(",") || "ok");

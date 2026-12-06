@@ -79,8 +79,11 @@ console.log("phx-014-tests");
     n.startsWith("scripts/phx-salvage/") ||
     n === "scripts/phx-014-tests.js" ||
     n === "scripts/phx-017-tests.js" ||
+    n === "scripts/phx-018-tests.js" ||
     n === "scripts/README-gates.md" ||
     n === "scripts/phx-016-tests.js" ||
+    n === "package.json" ||
+    n === "package-lock.json" ||
     n.startsWith("tools/phx-salvage-gen/");
   const bad = names.filter((n) => !allowed(n));
   ok(

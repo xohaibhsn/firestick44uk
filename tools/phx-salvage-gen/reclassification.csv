@@ -1,0 +1,143 @@
+suite,assert,old_status,new_status,reason,evidence
+ab7b-r3-grounded-research-route,I_repo_refs_only_r3,KNOWN_GAP,SKIP_HISTORY,repo-ref inventory vs archived phase path,phx-salv-ab7b-r3-grounded-research-route-tests.js
+ads-conv-70,purchase_ads_only_fires_conversion,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,purchase_value_currency_txn,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,ga_purchase_only_with_analytics,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,ga_purchase_payload_shape,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,empty_label_no_ads_conversion,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,once_per_order_guard,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,ga4_first_without_label_sets_ga4_guard_only,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,ads_fires_once_when_label_arrives_later,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,no_double_fire_after_both_channels,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,wa_generate_lead,KNOWN_GAP,PROMOTED,passes on current adsConversions,lib/adsConversions.ts
+ads-conv-70,purchase_send_to_format,KNOWN_GAP,REBASED,send_to uses env GOOGLE_ADS_ID; test sets NEXT_PUBLIC_GOOGLE_ADS_ID=AW-TEST000000,lib/adsConversions.ts:206
+ads-conv-70,wa_ads_conversion_beacon,KNOWN_GAP,REBASED,beacon send_to uses env GOOGLE_ADS_ID,lib/adsConversions.ts:245
+ads-conv-70,sidhu_tracking_group_helper,KNOWN_GAP,REBASED,placeholder is AW-XXXXXXXXXX/ not AW-TEST000000/,app/sidhu/page.tsx:9536
+ads-conv-70,ids_unchanged,KNOWN_GAP,REBASED,IDs moved to siteConfig env (PHX-002); assert env-backed exports,lib/siteConfig.ts:39
+ads-conv-70,layout_keeps_verification_meta,KNOWN_GAP,REBASED,verification meta is env-gated GOOGLE_SITE_VERIFICATION ?,app/layout.tsx:211
+cart-visibility-47,main_navbar_blob_readable,KNOWN_GAP,SKIP_HISTORY,history-show of dead F4UK SHA for Navbar blob,phx-salv-cart-visibility-47-tests.js
+city-cleanup-64,optout_key_constant,KNOWN_GAP,REBASED,assert INSIGHTS_OPTOUT_KEY === STORAGE_PREFIX + insights_optout_v1,lib/insightsClient.ts:111
+city-cleanup-64,optout_set_only_after_authenticated_session,KNOWN_GAP,REBASED,sidhu sets INSIGHTS_OPTOUT_KEY inside authenticated branch,app/sidhu/page.tsx:1186
+city-cleanup-64,optout_not_set_on_unauthenticated,KNOWN_GAP,REBASED,unauthenticated branch must not set INSIGHTS_OPTOUT_KEY,app/sidhu/page.tsx:1186
+cod-restore-54,original_default_is_bank,KNOWN_GAP,SKIP_HISTORY,compares against dead F4UK paymentMethod baseline,phx-salv-cod-restore-54-tests.js
+cod-restore-54,original_bank_details_only_when_bank,KNOWN_GAP,SKIP_HISTORY,compares against dead F4UK paymentMethod baseline,phx-salv-cod-restore-54-tests.js
+insights-live-63,storage_key_unchanged,KNOWN_GAP,SKIP_HISTORY,byte/key identity vs dead SHA,phx-salv-insights-live-63-tests.js
+insights-live-63,git_inventory,KNOWN_GAP,SKIP_HISTORY,git inventory of archived commit range,phx-salv-insights-live-63-tests.js
+insights-slim-67,rbac_permissions_file_unchanged,KNOWN_GAP,SKIP_HISTORY,file identity vs dead SHA,phx-salv-insights-slim-67-tests.js
+insights-slim-67,seo_nav_layout_retention_ddl_unchanged,KNOWN_GAP,SKIP_HISTORY,retention vs dead SHA / archived paths,phx-salv-insights-slim-67-tests.js
+multi-116,wrong_db_exit_3,KNOWN_GAP,SKIP_HISTORY,offsite backup runner path archived; needs mysql2 fixture,phx-salv-multi-116-tests.js
+multi-116,retention_matched_15,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,retention_keep_12,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,retention_delete_3,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,retention_deletes_oldest,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,retention_enc_suffix_matched_15,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,retention_enc_suffix_keep_12,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,retention_enc_suffix_delete_3,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-116,parse_stamp_with_enc,KNOWN_GAP,SKIP_HISTORY,retention script vs archived backup module,phx-salv-multi-116-tests.js
+multi-125,src_admin_orders_get_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-125,src_admin_orders_delete_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-125,src_site_content_post_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-125,src_site_content_put_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-125,src_blog_get_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-125,src_blog_post_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-125,src_blog_put_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-125-tests.js
+multi-126,src_staff_get_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-126-tests.js
+multi-126,src_staff_post_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-126-tests.js
+multi-126,src_redirects_get_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-126-tests.js
+multi-126,src_leads_non_delete_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-126-tests.js
+multi-126,src_coupons_delete_identical,KNOWN_GAP,SKIP_HISTORY,src identical vs dead F4UK SHA,phx-salv-multi-126-tests.js
+multi-128,phase_multi_127_still_passes,KNOWN_GAP,SKIP_HISTORY,runs archived phase-multi-126/127 suite path,phx-salv-multi-128-tests.js
+multi-132,phase_tests_exist,KNOWN_GAP,SKIP_HISTORY,phase_tests_exist / archived phase path,phx-salv-multi-132-tests.js
+multi-132,working_tree_approved_only,KNOWN_GAP,SKIP_HISTORY,working_tree_approved_only vs dead baseline,phx-salv-multi-132-tests.js
+multi-133,phase_tests_exist,KNOWN_GAP,SKIP_HISTORY,phase_tests_exist / archived phase path,phx-salv-multi-133-tests.js
+multi-133,working_tree_approved_only,KNOWN_GAP,SKIP_HISTORY,working_tree_approved_only vs dead baseline,phx-salv-multi-133-tests.js
+multi-136,phase_tests_exist,KNOWN_GAP,SKIP_HISTORY,phase_tests_exist / archived phase path,phx-salv-multi-136-tests.js
+multi-136,working_tree_approved_only,KNOWN_GAP,SKIP_HISTORY,working_tree_approved_only vs dead baseline,phx-salv-multi-136-tests.js
+multi-137,coupon_validate_slice_extracted,KNOWN_GAP,SKIP_HISTORY,slice/diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_sidhu_saveFaqOrder_found,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_sidhu_saveFaqOrder_changed,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_sidhu_diff_hunks_inside_saveFaqOrder,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_reviews_diff_limited,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_reviews_function_headers_unchanged_except_patchAction,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_zero_diff_lib_faqBaseHash_ts,KNOWN_GAP,SKIP_HISTORY,zero-diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_zero_diff_lib_couponValidation_ts,KNOWN_GAP,SKIP_HISTORY,zero-diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_zero_diff_lib_orderPricing_ts,KNOWN_GAP,SKIP_HISTORY,zero-diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_zero_diff_lib_customerReviews_ts,KNOWN_GAP,SKIP_HISTORY,zero-diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_zero_diff_lib_customerReviewsHash_ts,KNOWN_GAP,SKIP_HISTORY,zero-diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_zero_diff_lib_customerReviewsServer_ts,KNOWN_GAP,SKIP_HISTORY,zero-diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_pages_api_diff_limited,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-137,src_pages_api_expected_files_changed,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-137-tests.js
+multi-140,preflight_hard_schema,KNOWN_GAP,SKIP_SUPERSEDED,PHX-003 switched migrate to DATABASE(),scripts/migrate-content-drafts.js;phx=PHX-003
+multi-140,verify_hard_schema,KNOWN_GAP,SKIP_SUPERSEDED,PHX-003 switched migrate to DATABASE(),scripts/migrate-content-drafts.js;phx=PHX-003
+multi-140,preflight_no_database_filter,KNOWN_GAP,SKIP_SUPERSEDED,assert forbids DATABASE() which PHX-003 requires,scripts/migrate-content-drafts.js;phx=PHX-003
+multi-140,verify_no_database_filter,KNOWN_GAP,SKIP_SUPERSEDED,assert forbids DATABASE() which PHX-003 requires,scripts/migrate-content-drafts.js;phx=PHX-003
+multi-140,exports_rollback_text,KNOWN_GAP,SKIP_SUPERSEDED,rollback text tied to pre-PHX-003 schema probe,scripts/migrate-content-drafts.js;phx=PHX-003
+multi-143,saveContent_found,KNOWN_GAP,SKIP_HISTORY,base/cur compare via dead SHA,phx-salv-multi-143-tests.js
+multi-143,page_diff_cms_plus_product_draft_wiring,KNOWN_GAP,SKIP_HISTORY,page diff vs dead SHA,phx-salv-multi-143-tests.js
+multi-143,phase_multi_142_exit_0,KNOWN_GAP,SKIP_HISTORY,runs archived phase suite,phx-salv-multi-143-tests.js
+multi-145,login_insert_cols_match_createAdminSession,KNOWN_GAP,REBASED,current-file parity adminAuth.ts vs adminStaffPasswordTx.ts INSERT cols,lib/adminAuth.ts:274
+multi-146,productsClient_diff_small,KNOWN_GAP,SKIP_HISTORY,git numstat vs dead SHA,phx-salv-multi-146-tests.js
+multi-146,base_had_duplicate_pattern,KNOWN_GAP,SKIP_HISTORY,requires base file from dead SHA,phx-salv-multi-146-tests.js
+multi-146,req_star_count_unchanged,KNOWN_GAP,REBASED,assert current cart has exactly 2 req-star markers,app/cart/page.tsx
+multi-146,validateCheckoutContact_call_count,KNOWN_GAP,REBASED,assert validateCheckoutContact present in current cart,app/cart/page.tsx
+multi-146,"attrs_key:""name"",",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_key:""email"",",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_key:""address"",",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_name=""tel""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_autoComplete=""tel-national""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_name=""address-level2""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_autoComplete=""address-level2""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_name=""postal-code""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_autoComplete=""postal-code""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,"attrs_name=""order-notes""",KNOWN_GAP,REBASED,checkout autocomplete attrs on current cart source,app/cart/page.tsx
+multi-146,admin_fields_rest_unchanged,KNOWN_GAP,SKIP_HISTORY,admin fields diff vs dead SHA,phx-salv-multi-146-tests.js
+multi-146,admin_fields_key_count_plus_one,KNOWN_GAP,SKIP_HISTORY,admin fields count vs dead SHA,phx-salv-multi-146-tests.js
+multi-146,globals_css_untouched,KNOWN_GAP,SKIP_HISTORY,globals.css identity vs dead SHA,phx-salv-multi-146-tests.js
+multi-147,req_star_count_unchanged,KNOWN_GAP,REBASED,current cart req-star count without base SHA,app/cart/page.tsx
+multi-147,validateCheckoutContact_call_count,KNOWN_GAP,REBASED,validateCheckoutContact present without base SHA,app/cart/page.tsx
+multi-147,attr_unchanged_key_name_type_text_,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_key_email_type_email,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_key_address_type_tex,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_name_tel_,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_autoComplete_tel_nation,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_name_address_level2_,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_name_postal_code_,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,attr_unchanged_name_order_notes_,KNOWN_GAP,REBASED,src-only autocomplete attr check,app/cart/page.tsx
+multi-147,tucked_css_inside_mobile_block,KNOWN_GAP,REBASED,normalize CRLF before sticky CSS region scan,app/products/[slug]/ProductDetail.tsx
+multi-147,transition_css_inside_mobile_block,KNOWN_GAP,REBASED,normalize CRLF before sticky CSS region scan,app/products/[slug]/ProductDetail.tsx
+multi-147,prefers_reduced_motion_inside_mobile,KNOWN_GAP,REBASED,normalize CRLF before sticky CSS region scan,app/products/[slug]/ProductDetail.tsx
+multi-147,no_display_none_for_sticky_on_mobile,KNOWN_GAP,REBASED,normalize CRLF before sticky CSS region scan,app/products/[slug]/ProductDetail.tsx
+multi-148,ticker_untouched_hash,KNOWN_GAP,SKIP_HISTORY,sha256 vs dead SHA,phx-salv-multi-148-tests.js
+multi-148,blog_numstat_small,KNOWN_GAP,SKIP_HISTORY,git numstat vs dead SHA,phx-salv-multi-148-tests.js
+multi-148,product_detail_only_tuck_region,KNOWN_GAP,SKIP_HISTORY,diff region vs dead SHA,phx-salv-multi-148-tests.js
+multi-149,long_copy_matches_base_banner_text,KNOWN_GAP,SKIP_HISTORY,base banner text via dead SHA,phx-salv-multi-149-tests.js
+multi-149,style_present,KNOWN_GAP,SKIP_HISTORY,tied to base/media region history compare,phx-salv-multi-149-tests.js
+multi-149,outside_media_only_short_hide_rule,KNOWN_GAP,SKIP_HISTORY,outside region identity vs dead SHA,phx-salv-multi-149-tests.js
+multi-149,dialog_hash_identical,KNOWN_GAP,SKIP_HISTORY,dialog hash vs dead SHA,phx-salv-multi-149-tests.js
+multi-149,outside_approved_regions_identical,KNOWN_GAP,SKIP_HISTORY,region identity vs dead SHA,phx-salv-multi-149-tests.js
+multi-149,suite_phase-ads-conv-70-tests,KNOWN_GAP,SKIP_HISTORY,runs archived phase suite,phx-salv-multi-149-tests.js
+multi-149,suite_phase-insights-slim-67-tests,KNOWN_GAP,SKIP_HISTORY,runs archived phase suite,phx-salv-multi-149-tests.js
+multi-149,suite_phase-insights-live-63-tests,KNOWN_GAP,SKIP_HISTORY,runs archived phase suite,phx-salv-multi-149-tests.js
+multi-149,suite_phase-multi-133-tests,KNOWN_GAP,SKIP_HISTORY,runs archived phase suite,phx-salv-multi-149-tests.js
+multi-149,suite_phase-multi-136-tests,KNOWN_GAP,SKIP_HISTORY,runs archived phase suite,phx-salv-multi-149-tests.js
+multi-150,base_contentDrafts_readable,KNOWN_GAP,SKIP_HISTORY,history-show dead SHA contentDrafts,phx-salv-multi-150-tests.js
+multi-150,validateDraftChangesEarly_extracted,KNOWN_GAP,SKIP_HISTORY,extract/sha vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,validateDraftChangesEarly_sha256_identical,KNOWN_GAP,SKIP_HISTORY,sha256 vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,validateDraftChanges_extracted,KNOWN_GAP,SKIP_HISTORY,extract/sha vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,validateDraftChanges_sha256_identical,KNOWN_GAP,SKIP_HISTORY,sha256 vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,parseDraftJson_extracted,KNOWN_GAP,SKIP_HISTORY,extract/sha vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,parseDraftJson_sha256_identical,KNOWN_GAP,SKIP_HISTORY,sha256 vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,loadKnownKeys_extracted,KNOWN_GAP,SKIP_HISTORY,extract/sha vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,loadKnownKeys_sha256_identical,KNOWN_GAP,SKIP_HISTORY,sha256 vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,saveProduct_found_cur_and_base,KNOWN_GAP,SKIP_HISTORY,cur+base via dead SHA,phx-salv-multi-150-tests.js
+multi-150,base_saveProduct_has_no_publish_draft,KNOWN_GAP,SKIP_HISTORY,base saveProduct via dead SHA,phx-salv-multi-150-tests.js
+multi-150,saveProduct_unchanged_minus_publish_draft_spread,KNOWN_GAP,SKIP_HISTORY,diff vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,page_diff_additions_only,KNOWN_GAP,SKIP_HISTORY,page diff vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,page_diff_small,KNOWN_GAP,SKIP_HISTORY,page diff vs dead SHA,phx-salv-multi-150-tests.js
+multi-150,page_diff_contains_approved_wiring,KNOWN_GAP,SKIP_HISTORY,page diff vs dead SHA,phx-salv-multi-150-tests.js
+seasonal-rebase-38,paymentMethod_file_byte_identical_f65f984,KNOWN_GAP,SKIP_HISTORY,byte identical to dead SHA f65f984…,phx-salv-seasonal-rebase-38-tests.js
+seasonal-ux-72,seo_home_canonical_unchanged,KNOWN_GAP,SKIP_BRAND,canonical origin is env-driven brand,phx-salv-seasonal-ux-72-tests.js
+seasonal-ux-72,seo_pdp_canonical_pattern_unchanged,KNOWN_GAP,SKIP_BRAND,canonical origin is env-driven brand,phx-salv-seasonal-ux-72-tests.js
+windup-59,s1_subjects_unchanged,KNOWN_GAP,SKIP_BRAND,email subjects are brand/env-driven,phx-salv-windup-59-tests.js
+windup-59,bank_digital_subjects,KNOWN_GAP,SKIP_BRAND,email subjects are brand/env-driven,phx-salv-windup-59-tests.js
+windup-59,cod_digital_subjects_unchanged,KNOWN_GAP,SKIP_BRAND,email subjects are brand/env-driven,phx-salv-windup-59-tests.js

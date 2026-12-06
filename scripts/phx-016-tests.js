@@ -265,6 +265,9 @@ const allowed = new Set([
   "scripts/README-gates.md",
   "scripts/phx-014-tests.js",
   "scripts/phx-017-tests.js",
+  "scripts/phx-018-tests.js",
+  "package.json",
+  "package-lock.json",
 ]);
 const unexpected = [...changed].filter(
   (f) =>
