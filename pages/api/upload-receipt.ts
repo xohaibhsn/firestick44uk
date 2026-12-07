@@ -64,12 +64,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       id: randomId,
     });
     return res.status(200).json({ path: saved.receiptPath });
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error instanceof MediaStorageError) {
-      return res.status(error.status).json({ error: error.message });
+      return res.status(error.status).json({ error: error.publicMessage });
     }
     // Do not log file contents, paths with PII, or raw credentials.
-    console.error("[upload-receipt]", error?.name || "Error", error?.http_code || error?.code || "");
+    const e = error as { name?: string; http_code?: number; code?: string };
+    console.error("[upload-receipt]", e?.name || "Error", e?.http_code || e?.code || "");
     return res.status(500).json({ error: "Upload failed" });
   }
 }

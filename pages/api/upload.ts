@@ -194,7 +194,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ path: uploadedUrl, mediaId });
   } catch (error: unknown) {
     if (error instanceof MediaStorageError) {
-      return res.status(error.status).json({ error: error.message });
+      return res.status(error.status).json({ error: error.publicMessage });
     }
     console.error("[upload]", (error as Error)?.message || error);
     return res.status(500).json({ error: "Upload failed" });

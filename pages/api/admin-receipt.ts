@@ -31,7 +31,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     abs = resolveReceiptAbsolutePath(file);
   } catch (err) {
     if (err instanceof MediaStorageError) {
-      return res.status(err.status).json({ error: err.message });
+      return res.status(err.status).json({ error: err.publicMessage });
     }
     return res.status(404).end();
   }

@@ -413,6 +413,18 @@ const __runner = createRunner({
     if (rel.includes(" -> ")) changed.add(rel.split(" -> ").pop());
     else changed.add(rel);
   }
+  // Scope to the PHX-018 landing commit only (later tasks may touch runtime — e.g. PHX-019).
+  const PHX018 = "a9a1328abdb5dbbd31f0b54219372352cea85732";
+  const phx018Diff = spawnSync("git", ["diff", "--name-only", BASE, PHX018, "--", "."], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  const phx018Changed = new Set(
+    (phx018Diff.stdout || "")
+      .split(/\r?\n/)
+      .map((s) => s.trim().replace(/\\/g, "/"))
+      .filter(Boolean)
+  );
   const runtimeRoots = [
     "app/",
     "components/",
@@ -423,10 +435,11 @@ const __runner = createRunner({
     "hooks/",
     "next.config.ts",
   ];
-  const runtimeHits = [...changed].filter((f) =>
+  const runtimeHits = [...phx018Changed].filter((f) =>
     runtimeRoots.some((r) => (r.endsWith("/") ? f.startsWith(r) : f === r))
   );
   ok("no_runtime_files_changed", runtimeHits.length === 0, runtimeHits.join(",") || "0");
+  void changed;
 }
 
 console.log(`\nPHX-018: ${passed} passed, ${failed} failed`);

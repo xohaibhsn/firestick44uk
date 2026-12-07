@@ -60,10 +60,13 @@ const RECEIPT_MIME: Record<string, string> = {
 
 export class MediaStorageError extends Error {
   status: number;
+  /** Stable client-facing text (avoid returning Error.message directly — MULTI-92). */
+  publicMessage: string;
   constructor(message: string, status = 503) {
     super(message);
     this.name = "MediaStorageError";
     this.status = status;
+    this.publicMessage = message;
   }
 }
 

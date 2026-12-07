@@ -99,7 +99,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         provider = "local";
       } catch (err: unknown) {
         if (err instanceof MediaStorageError) {
-          return res.status(err.status).json({ error: err.message });
+          return res.status(err.status).json({ error: err.publicMessage });
         }
         console.error("[upload-favicon] local write failed", (err as Error)?.message || err);
         return res.status(500).json({ error: "Favicon upload failed" });
@@ -203,7 +203,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ success: true, url: publicUrl });
   } catch (error: unknown) {
     if (error instanceof MediaStorageError) {
-      return res.status(error.status).json({ error: error.message });
+      return res.status(error.status).json({ error: error.publicMessage });
     }
     console.error("[upload-favicon]", (error as Error)?.message || error);
     return res.status(500).json({ error: "Favicon upload failed" });
