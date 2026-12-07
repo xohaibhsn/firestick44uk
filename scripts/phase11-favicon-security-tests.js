@@ -102,19 +102,21 @@ function dataUrl(mime, buf) {
 }
 
 /**
- * Resolve a known-safe local favicon path from a captured upload URL.
- * Only `/uploads/favicon/<basename>` under `public/uploads/favicon` is allowed.
+ * Resolve a known-safe local favicon path from a captured upload URL (PHX-019).
+ * Only `/media/favicon/<basename>` under MEDIA_STORAGE_DIR/public/favicon is allowed.
  * Returns null on any traversal / unexpected shape.
  */
 function resolveSafeLocalFaviconPath(url) {
   const raw = String(url || "").trim().split("?")[0];
-  if (!raw.startsWith("/uploads/favicon/")) return null;
+  if (!raw.startsWith("/media/favicon/")) return null;
   const baseName = path.basename(raw);
-  if (!baseName || baseName !== raw.slice("/uploads/favicon/".length)) return null;
+  if (!baseName || baseName !== raw.slice("/media/favicon/".length)) return null;
   if (baseName.includes("..") || baseName.includes("/") || baseName.includes("\\")) return null;
-  if (!/^favicon-\d+\.(png|jpe?g|ico|webp)$/i.test(baseName)) return null;
+  if (!/^[A-Za-z0-9_-]{8,200}\.(png|jpe?g|ico|webp)$/i.test(baseName)) return null;
 
-  const faviconDir = path.resolve(process.cwd(), "public", "uploads", "favicon");
+  const mediaRoot =
+    process.env.MEDIA_STORAGE_DIR || path.resolve(process.cwd(), ".local-media");
+  const faviconDir = path.resolve(mediaRoot, "public", "favicon");
   const resolved = path.resolve(faviconDir, baseName);
   const rel = path.relative(faviconDir, resolved);
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return null;
@@ -354,7 +356,7 @@ async function main() {
       !/DELETE FROM media_assets[\s\S]{0,120}original_name\s+LIKE\s+['"]%?phase11/.test(selfSrc);
     const localPathGuard =
       /resolveSafeLocalFaviconPath/.test(selfSrc) &&
-      /public['",\s]*uploads['",\s]*favicon/.test(selfSrc) &&
+      (/public['",\s]*favicon/.test(selfSrc) || /MEDIA_STORAGE_DIR/.test(selfSrc)) &&
       /startsWith\("\.\."\)/.test(selfSrc);
     const faviconRestore =
       /UPDATE site_content SET content_value=\? WHERE content_key='favicon_url'/.test(selfSrc) &&
@@ -391,9 +393,11 @@ async function main() {
 
     // Local path helper unit checks (no filesystem writes)
     {
-      const okPath = resolveSafeLocalFaviconPath("/uploads/favicon/favicon-1234567890123.png?v=1");
-      const trav = resolveSafeLocalFaviconPath("/uploads/favicon/../../etc/passwd");
-      const outside = resolveSafeLocalFaviconPath("/uploads/other/x.png");
+      const okPath = resolveSafeLocalFaviconPath(
+        "/media/favicon/abcdef0123456789abcdef0123456789.png?v=1"
+      );
+      const trav = resolveSafeLocalFaviconPath("/media/favicon/../../etc/passwd");
+      const outside = resolveSafeLocalFaviconPath("/media/other/x.png");
       const abs = resolveSafeLocalFaviconPath("C:\\\\Windows\\\\evil.png");
       mark(
         "S2",

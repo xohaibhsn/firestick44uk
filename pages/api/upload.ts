@@ -1,6 +1,4 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import fs from "fs";
-import path from "path";
 import sharp from "sharp";
 import { requireAdmin } from "../../lib/adminAuth";
 import { canUploadPurpose, resolveUploadPurpose } from "../../lib/adminPermissions";
@@ -13,6 +11,12 @@ import {
   sanitizeUploadFilename,
 } from "../../lib/imageUploadValidation";
 import { getClientIp } from "../../lib/rateLimit";
+import {
+  isCloudinaryProviderActive,
+  MediaStorageError,
+  purposeToPublicBucket,
+  savePublicMediaFile,
+} from "../../lib/mediaStorage";
 
 /** Cap libvips worker threads for this Hostinger account (HOST-PROC-2). */
 sharp.concurrency(1);
@@ -87,11 +91,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let height: number | null = null;
     let resourceType: string | null = "image";
 
-    if (
-      process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
-    ) {
+    if (isCloudinaryProviderActive()) {
       const cloudinary = (await import("../../lib/cloudinary")).default;
       const uploadOptions: any = { folder: cloudinaryFolder };
 
@@ -132,32 +132,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       height = result.height != null ? Number(result.height) : null;
       resourceType = result.resource_type || "image";
     } else {
-      const localSub = isLogo ? "logo" : isWhatsAppIcon ? "whatsapp" : "";
-      const uploadsDir = path.join(process.cwd(), "public", "uploads", localSub);
-      if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
-
-      const stamped = `${Date.now()}-${safeName}`;
+      const bucket = purposeToPublicBucket(resolved.purpose);
+      let buffer = parsed.data.buffer;
+      let outExt =
+        parsed.data.format === "jpeg" ? "jpg" : String(parsed.data.format || "png").toLowerCase();
 
       if (!preserveImage) {
         try {
-          const webpName = stamped.replace(/\.[^.]+$/, ".webp");
-          await sharp(parsed.data.buffer)
+          buffer = await sharp(parsed.data.buffer)
             .resize(800, 800, { fit: "inside", withoutEnlargement: true })
             .webp({ quality: 85 })
-            .toFile(path.join(uploadsDir, webpName));
-          uploadedUrl = `/uploads/${webpName}`;
+            .toBuffer();
+          outExt = "webp";
           format = "webp";
-          bytes = fs.statSync(path.join(uploadsDir, webpName)).size;
         } catch {
-          fs.writeFileSync(path.join(uploadsDir, stamped), parsed.data.buffer);
-          const sub = localSub ? `${localSub}/` : "";
-          uploadedUrl = `/uploads/${sub}${stamped}`;
+          /* keep original buffer/ext */
         }
-      } else {
-        fs.writeFileSync(path.join(uploadsDir, stamped), parsed.data.buffer);
-        const sub = localSub ? `${localSub}/` : "";
-        uploadedUrl = `/uploads/${sub}${stamped}`;
       }
+
+      const saved = savePublicMediaFile({
+        bucket,
+        ext: outExt,
+        buffer,
+      });
+      uploadedUrl = saved.publicUrl;
+      bytes = saved.bytes;
       provider = "local";
     }
 
@@ -194,6 +193,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     return res.status(200).json({ path: uploadedUrl, mediaId });
   } catch (error: unknown) {
+    if (error instanceof MediaStorageError) {
+      return res.status(error.status).json({ error: error.message });
+    }
     console.error("[upload]", (error as Error)?.message || error);
     return res.status(500).json({ error: "Upload failed" });
   }

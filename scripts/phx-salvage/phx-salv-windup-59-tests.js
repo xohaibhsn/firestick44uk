@@ -454,7 +454,7 @@ function customerMail() {
     baseBody({
       payment_method: "bank",
       items: [{ id: 3, qty: 1 }],
-      receipt_path: "/uploads/receipts/testrcpt01.jpg",
+      receipt_path: "/media-private/receipts/testrcpt01.jpg",
       notes: "Customer note <b>hi</b>",
     })
   );

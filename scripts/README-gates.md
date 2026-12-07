@@ -34,3 +34,15 @@ Get-ChildItem scripts\phx-salvage\phx-salv-*-tests.js | ForEach-Object { node $_
 - `scripts/legacy-f4uk/**` — history-bound F4UK suites (see that folder’s README); behavioural KEEP asserts re-gated via `scripts/phx-salvage/`
 - `scripts/retired/**`, `scripts/legacy-archive/**` — not part of the gate
 - `scripts/phx-salvage/_lib/**` — helpers only (not suites)
+
+## Local media storage (PHX-019)
+
+| Env | Required | Notes |
+|---|---|---|
+| `MEDIA_STORAGE_DIR` | **Yes in production** | Absolute path **outside** the app directory. Exact Hostinger path is decided in PHX-004. Dev/test defaults to `<repo>/.local-media` when unset. |
+| `MEDIA_PROVIDER` | No (default `local`) | `local` \| `cloudinary`. Cloudinary is used **only** when `MEDIA_PROVIDER=cloudinary` **and** all `CLOUDINARY_*` are set. |
+
+The media directory must be included in the PHX-007 backup plan (owner decision; do not change `scripts/backup/**` here).
+
+Public URLs: `/media/<bucket>/<file>` (served by `/api/media`).  
+Private receipts: `/media-private/receipts/<file>` (admin-only `/api/admin-receipt`).

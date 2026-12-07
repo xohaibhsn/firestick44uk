@@ -1,10 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import crypto from "crypto";
-import fs from "fs";
-import path from "path";
 import { getClientIp, rateLimit } from "../../lib/rateLimit";
 import { parseReceiptDataUrl } from "../../lib/receiptUploadContract";
 import { MEDIA_FOLDER_PREFIX } from "../../lib/siteConfig";
+import {
+  isCloudinaryProviderActive,
+  MediaStorageError,
+  saveReceiptFile,
+} from "../../lib/mediaStorage";
 
 // Next.js requires a string literal here (imported constants are rejected).
 export const config = {
@@ -31,11 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const randomId = crypto.randomBytes(16).toString("hex");
     const dataUri = `data:${mime};base64,${buffer.toString("base64")}`;
 
-    if (
-      process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
-    ) {
+    if (isCloudinaryProviderActive()) {
       const cloudinary = (await import("../../lib/cloudinary")).default;
       const isPdf = mime === "application/pdf";
       const result = await cloudinary.uploader.upload(dataUri, {
@@ -51,30 +50,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(200).json({ path: result.secure_url });
     }
 
-    // Local fallback (dev without Cloudinary)
-    const uploadsDir = path.join(process.cwd(), "public", "uploads", "receipts");
-    const resolvedDir = path.resolve(uploadsDir);
-    if (!resolvedDir.startsWith(path.resolve(path.join(process.cwd(), "public", "uploads")))) {
-      return res.status(500).json({ error: "Upload path error" });
-    }
-    if (!fs.existsSync(resolvedDir)) fs.mkdirSync(resolvedDir, { recursive: true });
-
     const ext =
       mime === "application/pdf"
-        ? ".pdf"
+        ? "pdf"
         : mime === "image/png"
-          ? ".png"
+          ? "png"
           : mime === "image/webp"
-            ? ".webp"
-            : ".jpg";
-    const outName = `${randomId}${ext}`;
-    const outPath = path.resolve(resolvedDir, outName);
-    if (!outPath.startsWith(resolvedDir + path.sep)) {
-      return res.status(400).json({ error: "Invalid filename" });
-    }
-    fs.writeFileSync(outPath, buffer);
-    return res.status(200).json({ path: `/uploads/receipts/${outName}` });
+            ? "webp"
+            : "jpg";
+    const saved = saveReceiptFile({
+      ext,
+      buffer,
+      id: randomId,
+    });
+    return res.status(200).json({ path: saved.receiptPath });
   } catch (error: any) {
+    if (error instanceof MediaStorageError) {
+      return res.status(error.status).json({ error: error.message });
+    }
     // Do not log file contents, paths with PII, or raw credentials.
     console.error("[upload-receipt]", error?.name || "Error", error?.http_code || error?.code || "");
     return res.status(500).json({ error: "Upload failed" });

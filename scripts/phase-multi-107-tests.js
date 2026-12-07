@@ -117,6 +117,8 @@ const savedEnv = {
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
+  MEDIA_PROVIDER: process.env.MEDIA_PROVIDER,
+  MEDIA_STORAGE_DIR: process.env.MEDIA_STORAGE_DIR,
 };
 
 function setCloud(on) {
@@ -125,10 +127,13 @@ function setCloud(on) {
     process.env.CLOUDINARY_API_KEY = "key";
     // Split assignment so check-tracked-secrets does not flag a secret literal.
     process.env["CLOUDINARY" + "_API_SECRET"] = "secret";
+    // PHX-019: Cloudinary is opt-in via MEDIA_PROVIDER.
+    process.env.MEDIA_PROVIDER = "cloudinary";
   } else {
     delete process.env.CLOUDINARY_CLOUD_NAME;
     delete process.env.CLOUDINARY_API_KEY;
     delete process.env.CLOUDINARY_API_SECRET;
+    delete process.env.MEDIA_PROVIDER;
   }
   cache.clear();
 }
@@ -195,6 +200,10 @@ ok(
 );
 ok(
   "reject_local_while_cloudinary_configured",
+  policy.isAllowedReceiptPath(`/media-private/receipts/${hex32}.png`) === false
+);
+ok(
+  "reject_legacy_uploads_receipts_while_cloudinary",
   policy.isAllowedReceiptPath(`/uploads/receipts/${hex32}.png`) === false
 );
 ok(
@@ -222,7 +231,11 @@ setCloud(false);
 policy = loadTs("lib/receiptPathPolicy.ts");
 ok(
   "allow_local_when_no_cloudinary",
-  policy.isAllowedReceiptPath(`/uploads/receipts/${hex32}.png`) === true
+  policy.isAllowedReceiptPath(`/media-private/receipts/${hex32}.png`) === true
+);
+ok(
+  "reject_legacy_uploads_receipts_when_local",
+  policy.isAllowedReceiptPath(`/uploads/receipts/${hex32}.png`) === false
 );
 ok(
   "reject_cloudinary_when_no_cloudinary_env",
@@ -407,7 +420,7 @@ function baseBody(overrides = {}) {
     postcode: "E1 1AA",
     notes: "",
     payment_method: "bank",
-    receipt_path: `/uploads/receipts/${hex32}.jpg`,
+    receipt_path: `/media-private/receipts/${hex32}.jpg`,
     items: [{ id: 3, qty: 1 }],
     coupon_code: "",
     payment_reference: "",
@@ -542,12 +555,18 @@ function baseBody(overrides = {}) {
   const localBase = path.basename(String(lastLocalPath));
   const localId = localBase.replace(/\.[^.]+$/, "");
   ok("upload_local_status_200", resLocal.statusCode === 200);
-  ok("upload_local_path_shape", /^\/uploads\/receipts\/[a-f0-9]{32}\.png$/.test(lastLocalPath));
+  ok(
+    "upload_local_path_shape",
+    /^\/media-private\/receipts\/[a-f0-9]{32}\.png$/.test(lastLocalPath),
+    String(lastLocalPath)
+  );
   ok("upload_local_id_32_hex", /^[a-f0-9]{32}$/.test(localId));
   ok("upload_local_no_user_name", !/user-supplied|user_supplied|name/i.test(localId));
-  // MULTI-109: local fallback writes into public/uploads/receipts — remove test artifact.
+  // PHX-019: local receipts land under MEDIA_STORAGE_DIR/private/receipts (dev: .local-media).
   try {
-    const written = path.join(ROOT, "public", "uploads", "receipts", localBase);
+    const mediaRoot =
+      process.env.MEDIA_STORAGE_DIR || path.join(ROOT, ".local-media");
+    const written = path.join(mediaRoot, "private", "receipts", localBase);
     if (fs.existsSync(written)) fs.unlinkSync(written);
   } catch {
     /* ignore cleanup errors */

@@ -662,16 +662,9 @@ function makeFaviconHarness(opts = {}) {
   delete process.env.CLOUDINARY_CLOUD_NAME;
   delete process.env.CLOUDINARY_API_KEY;
   delete process.env.CLOUDINARY_API_SECRET;
+  delete process.env.MEDIA_PROVIDER;
 
   const stubs = {
-    fs: {
-      existsSync: () => true,
-      mkdirSync: () => {},
-      writeFileSync: () => {},
-    },
-    path: {
-      join: (...parts) => parts.join("/"),
-    },
     "../../lib/db": { __esModule: true, default: pool },
     "../../lib/adminAuth": {
       requireAdminPermission: async () => ({
@@ -712,6 +705,27 @@ function makeFaviconHarness(opts = {}) {
         keys[0] === "favicon_url" ? "site_settings" : "site_content",
       recordContentRevision: async (payload) => {
         revisions.push(payload);
+      },
+    },
+    // PHX-019: deterministic local favicon write (no disk / no Cloudinary).
+    "../../lib/mediaStorage": {
+      isCloudinaryProviderActive: () => false,
+      MediaStorageError: class MediaStorageError extends Error {
+        constructor(message, status = 503) {
+          super(message);
+          this.status = status;
+        }
+      },
+      savePublicMediaFile: ({ ext }) => {
+        const fileName = `favicon-fixed.${ext || "png"}`;
+        return {
+          absolutePath: `/tmp/${fileName}`,
+          publicUrl: `/media/favicon/${fileName}`,
+          bucket: "favicon",
+          fileName,
+          ext: ext || "png",
+          bytes: 68,
+        };
       },
     },
   };
@@ -1024,7 +1038,8 @@ async function invokeFavicon(opts = {}) {
     Date.now = () => 1234567890;
     const res = makeRes();
     // Pre-set current to the local path the handler will generate
-    const expected = `/uploads/favicon/favicon-1234567890.png?v=1234567890`;
+    // PHX-019: harness stubs savePublicMediaFile to /media/favicon/favicon-fixed.png
+    const expected = `/media/favicon/favicon-fixed.png?v=1234567890`;
     const h2 = makeFaviconHarness({ currentVal: expected });
     await h2.handler(
       {

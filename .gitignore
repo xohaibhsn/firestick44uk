@@ -49,6 +49,9 @@ tmp_*.json
 public/downloads/5GNext-vpn.apk
 public/uploads/receipts/
 
+# PHX-019 local media root (dev/test default when MEDIA_STORAGE_DIR unset)
+.local-media/
+
 # backups / encrypted dumps
 backups/
 *.enc

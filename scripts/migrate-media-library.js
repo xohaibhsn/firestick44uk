@@ -36,7 +36,7 @@ function detectProvider(url) {
   const cloud = process.env.CLOUDINARY_CLOUD_NAME || "";
   if (cloud && u.includes(`res.cloudinary.com/${cloud}/`)) return "cloudinary";
   if (u.includes("res.cloudinary.com/")) return "cloudinary";
-  if (u.startsWith("/uploads/")) return "local";
+  if (u.startsWith("/media/") || u.startsWith("/uploads/")) return "local";
   return "external";
 }
 

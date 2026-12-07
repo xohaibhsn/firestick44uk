@@ -389,7 +389,7 @@ function writes(calls) {
         "Receipt upload is invalid — please upload your receipt again."
   );
 
-  const localPath = `/uploads/receipts/${"a".repeat(32)}.jpg`;
+  const localPath = `/media-private/receipts/${"a".repeat(32)}.jpg`;
   res = await invokeOrders(orderBody({ payment_method: "bank", receipt_path: localPath }));
   ok("bank_valid_local_200", res.statusCode === 200 && res.body?.success === true);
   ok("bank_valid_local_stored", lastOrderReceipt === localPath);

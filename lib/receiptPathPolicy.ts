@@ -1,23 +1,18 @@
 /**
  * Allowlist for checkout receipt_path values.
  * Accepts empty string (no receipt / COD) or the exact shape produced by
- * POST /api/upload-receipt (Cloudinary receipts folder, or local fallback
- * only when Cloudinary env is not configured).
+ * POST /api/upload-receipt:
+ *   - Local (default): /media-private/receipts/<id>.<ext>
+ *   - Cloudinary: only when MEDIA_PROVIDER=cloudinary AND CLOUDINARY_* are set
+ * Legacy /uploads/receipts/ paths are rejected (PHX-019; no legacy rows on this site).
  */
 
 import { MEDIA_FOLDER_PREFIX } from "@/lib/siteConfig";
+import { isCloudinaryProviderActive } from "@/lib/mediaProvider";
 
 const MAX_LEN = 500;
 const NAME_RE = /^[A-Za-z0-9_-]{8,200}$/;
 const EXT_RE = /^(?:jpg|jpeg|png|webp|pdf)$/i;
-
-function cloudinaryConfigured(): boolean {
-  return Boolean(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
-  );
-}
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -40,9 +35,9 @@ export function isAllowedReceiptPath(value: unknown): boolean {
   if (value.startsWith("//")) return false;
   if (/^http:\/\//i.test(value)) return false;
 
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
-
-  if (cloudinaryConfigured() && cloudName) {
+  if (isCloudinaryProviderActive()) {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
+    if (!cloudName) return false;
     // Exact Cloudinary delivery URL under MEDIA_FOLDER_PREFIX/receipts.
     // Covers image + raw resource types (PDF via resource_type "auto") and optional vN version segment.
     const folder = escapeRegExp(`${MEDIA_FOLDER_PREFIX}/receipts`);
@@ -54,10 +49,9 @@ export function isAllowedReceiptPath(value: unknown): boolean {
     return NAME_RE.test(m[1]) && EXT_RE.test(m[2]);
   }
 
-  // Dev/local fallback — only when Cloudinary is not configured.
-  const local = /^\/uploads\/receipts\/([A-Za-z0-9_-]{8,200})\.(jpg|jpeg|png|webp|pdf)$/.exec(
-    value
-  );
+  // Local private receipt path (PHX-019). Old /uploads/receipts/ form is not accepted.
+  const local =
+    /^\/media-private\/receipts\/([A-Za-z0-9_-]{8,200})\.(jpg|jpeg|png|webp|pdf)$/.exec(value);
   if (!local) return false;
   return NAME_RE.test(local[1]) && EXT_RE.test(local[2]);
 }

@@ -21,7 +21,7 @@ export function detectMediaProvider(url: string, cloudName?: string): MediaProvi
   const cloud = cloudName || "";
   if (cloud && u.includes(`res.cloudinary.com/${cloud}/`)) return "cloudinary";
   if (u.includes("res.cloudinary.com/")) return "cloudinary";
-  if (u.startsWith("/uploads/")) return "local";
+  if (u.startsWith("/media/") || u.startsWith("/uploads/")) return "local";
   return "external";
 }
 

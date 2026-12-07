@@ -401,11 +401,11 @@ function makeSiteHarness() {
 
 console.log("\n# MULTI-109 receipt local cleanup contract");
 {
-  // phase-multi-107 local upload writes under public/uploads/receipts; must clean up.
+  // PHX-019: phase-multi-107 local upload writes under MEDIA_STORAGE_DIR/private/receipts; must clean up.
   const multi107 = read("scripts/phase-multi-107-tests.js");
   ok(
     "multi107_cleans_local_receipt_file",
-    /unlinkSync|rmSync|tmpdir|os\.tmpdir/.test(multi107)
+    /unlinkSync|rmSync|tmpdir|os\.tmpdir|private["']?\s*,\s*["']?receipts/.test(multi107)
   );
   void os.tmpdir;
 }

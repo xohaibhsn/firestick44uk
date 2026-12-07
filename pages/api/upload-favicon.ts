@@ -1,6 +1,4 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import fs from "fs";
-import path from "path";
 import pool from "../../lib/db";
 import { requireAdminPermission } from "../../lib/adminAuth";
 import { recordMediaAsset } from "../../lib/mediaLibraryServer";
@@ -19,20 +17,17 @@ import {
   recordContentRevision,
 } from "../../lib/contentRevisions";
 import { MEDIA_FOLDER_PREFIX } from "../../lib/siteConfig";
+import {
+  isCloudinaryProviderActive,
+  MediaStorageError,
+  savePublicMediaFile,
+} from "../../lib/mediaStorage";
 
 export const config = { api: { bodyParser: { sizeLimit: "2mb" } } };
 
 function clientIp(req: NextApiRequest): string | null {
   const ip = getClientIp(req).slice(0, 64);
   return ip === "unknown" ? null : ip;
-}
-
-function hasCloudinary(): boolean {
-  return !!(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-    process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_SECRET
-  );
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -66,7 +61,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let height: number | null = null;
     let resourceType: string = "image";
 
-    if (hasCloudinary()) {
+    if (isCloudinaryProviderActive()) {
       try {
         const cloudinary = (await import("../../lib/cloudinary")).default;
         // Unique public_id so Cloudinary URL changes on each upload (busts CDN/browser cache)
@@ -92,16 +87,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(500).json({ error: "Favicon upload failed" });
       }
     } else {
-      // Local/dev fallback when Cloudinary is not configured (production Hostinger has keys).
       try {
-        const dir = path.join(process.cwd(), "public", "uploads", "favicon");
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
         const ext = format === "jpeg" ? "jpg" : format;
-        const filename = `favicon-${stamp}.${ext}`;
-        fs.writeFileSync(path.join(dir, filename), parsed.data.buffer);
-        publicUrl = `/uploads/favicon/${filename}?v=${stamp}`;
+        const saved = savePublicMediaFile({
+          bucket: "favicon",
+          ext,
+          buffer: parsed.data.buffer,
+        });
+        publicUrl = `${saved.publicUrl}?v=${stamp}`;
+        bytes = saved.bytes;
         provider = "local";
       } catch (err: unknown) {
+        if (err instanceof MediaStorageError) {
+          return res.status(err.status).json({ error: err.message });
+        }
         console.error("[upload-favicon] local write failed", (err as Error)?.message || err);
         return res.status(500).json({ error: "Favicon upload failed" });
       }
@@ -203,6 +202,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     return res.status(200).json({ success: true, url: publicUrl });
   } catch (error: unknown) {
+    if (error instanceof MediaStorageError) {
+      return res.status(error.status).json({ error: error.message });
+    }
     console.error("[upload-favicon]", (error as Error)?.message || error);
     return res.status(500).json({ error: "Favicon upload failed" });
   }

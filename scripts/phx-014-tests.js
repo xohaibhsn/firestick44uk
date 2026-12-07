@@ -80,6 +80,7 @@ console.log("phx-014-tests");
     n === "scripts/phx-014-tests.js" ||
     n === "scripts/phx-017-tests.js" ||
     n === "scripts/phx-018-tests.js" ||
+    n === "scripts/phx-019-tests.js" ||
     n === "scripts/README-gates.md" ||
     n === "scripts/phx-016-tests.js" ||
     n === "package.json" ||

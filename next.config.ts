@@ -70,6 +70,13 @@ const nextConfig: NextConfig = {
     return [
       // Browsers auto-request /favicon.ico — serve dynamic DB favicon
       { source: "/favicon.ico", destination: "/api/favicon" },
+      // PHX-019: persistent local media outside app dir (public buckets)
+      { source: "/media/:path*", destination: "/api/media?p=:path*" },
+      // PHX-019: private bank receipts (admin-only handler)
+      {
+        source: "/media-private/receipts/:file",
+        destination: "/api/admin-receipt?f=:file",
+      },
     ];
   },
   async headers() {
