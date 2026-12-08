@@ -82,12 +82,22 @@ console.log("phx-014-tests");
     n === "scripts/phx-018-tests.js" ||
     n === "scripts/phx-019-tests.js" ||
     n === "scripts/phx-020-tests.js" ||
+    n === "scripts/phx-021-tests.js" ||
+    n === "scripts/phx-env-check.js" ||
+    n === "scripts/phx-smoke.js" ||
     n === "scripts/phx-010-tests.js" ||
     n === "scripts/README-gates.md" ||
     n === "scripts/phx-016-tests.js" ||
+    n === "config/phx-env-manifest.json" ||
+    n === "lib/envManifest.ts" ||
+    n === "pages/api/admin-env-health.ts" ||
+    n === "docs/PHX-DEPLOY-RUNBOOK.md" ||
+    n === ".gitattributes" ||
     n === "package.json" ||
     n === "package-lock.json" ||
-    n.startsWith("tools/phx-salvage-gen/");
+    n.startsWith("tools/phx-salvage-gen/") ||
+    n.startsWith("tools/admin-hash/") ||
+    n.startsWith("tools/evidence/");
   const bad = names.filter((n) => !allowed(n));
   ok(
     "only_allowed_paths_dirty_or_new",

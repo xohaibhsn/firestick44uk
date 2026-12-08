@@ -5,7 +5,7 @@
 Run with Node **20.20.2**:
 
 1. Every `scripts/phase-*-tests.js` **except** anything under `scripts/legacy-f4uk/`
-2. Every `scripts/phx-*-tests.js` (includes `phx-010-tests.js`, `phx-014-tests.js`, `phx-016-tests.js`, `phx-017-tests.js`, `phx-018-tests.js`, `phx-019-tests.js`, `phx-020-tests.js`, …)
+2. Every `scripts/phx-*-tests.js` (includes `phx-010-tests.js`, `phx-014-tests.js`, `phx-016-tests.js`, `phx-017-tests.js`, `phx-018-tests.js`, `phx-019-tests.js`, `phx-020-tests.js`, `phx-021-tests.js`, …)
 3. Every `scripts/phx-salvage/phx-salv-*-tests.js` (PHX-014/017 behavioural salvage; dynamic `GAP` / `FAIL stale_gap`)
 
 Example (PowerShell):
@@ -28,6 +28,26 @@ Get-ChildItem scripts\phx-salvage\phx-salv-*-tests.js | ForEach-Object { node $_
 - `git diff --check`
 - isolated secret scan
 - Tree binding: gated tree OID must equal `HEAD^{tree}`
+- Evidence encoding: `node tools/evidence/check-encoding.js <report-folder>` must exit 0 (0 UTF-8 BOM, 0 UTF-16)
+
+## Evidence artifacts (BOM-free)
+
+PowerShell 5.1 `Out-File -Encoding utf8` writes a **UTF-8 BOM**. Future report/log artifacts must be produced via:
+
+```powershell
+cmd /c "your-command 2>&1" | node tools/evidence/write-utf8.js path\to\out.log
+node tools/evidence/check-encoding.js path\to\report-folder
+```
+
+Zip only after `check-encoding` exits 0.
+
+## Deploy readiness (PHX-021)
+
+- Admin hash (clipboard only): `tools/admin-hash/make-admin-hash.cmd`
+- Env manifest: `config/phx-env-manifest.json` · validator `lib/envManifest.ts` · CLI `node scripts/phx-env-check.js`
+- Admin probe: `GET /api/admin-env-health`
+- Smoke: `node scripts/phx-smoke.js --base https://<domain>`
+- Runbook: `docs/PHX-DEPLOY-RUNBOOK.md`
 
 ## Exclusions
 

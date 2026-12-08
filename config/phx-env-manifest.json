@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "vars": [
+    {
+      "name": "DB_HOST",
+      "required": "prod",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "MariaDB host from hPanel",
+      "setBy": "cursor"
+    },
+    {
+      "name": "DB_PORT",
+      "required": "prod",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Usually 3306",
+      "setBy": "cursor"
+    },
+    {
+      "name": "DB_USER",
+      "required": "prod",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "DB user for this project only",
+      "setBy": "cursor"
+    },
+    {
+      "name": "DB_PASSWORD",
+      "required": "prod",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "Owner creates in hPanel; Cursor never sees it",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "DB_NAME",
+      "required": "prod",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Must NOT match other-project or staging denylist DB names",
+      "setBy": "cursor"
+    },
+    {
+      "name": "SMTP_USER",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "email",
+      "note": "Hostinger mailbox; SMTP host/port hard-coded in app",
+      "setBy": "cursor"
+    },
+    {
+      "name": "SMTP_PASS",
+      "required": "optional",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "Mailbox password; set when SMTP ready",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "ADMIN_PASSWORD_HASH",
+      "required": "prod",
+      "secret": true,
+      "buildTime": false,
+      "format": "bcrypt",
+      "note": "Generate with tools/admin-hash; username is fixed admin",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "required": "legacy",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "Unused when ADMIN_PASSWORD_HASH is valid; remove if set",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "ADMIN_PASSWORD_SHA256",
+      "required": "legacy",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "Unused when ADMIN_PASSWORD_HASH is valid; remove if set",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "MEDIA_STORAGE_DIR",
+      "required": "prod",
+      "secret": false,
+      "buildTime": false,
+      "format": "abs-path",
+      "note": "Absolute path OUTSIDE app dir (decide real path in PHX-004)",
+      "setBy": "cursor"
+    },
+    {
+      "name": "MEDIA_PROVIDER",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "enum:local,cloudinary",
+      "note": "Default local; cloudinary only when set + CLOUDINARY_*",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_SITE_URL",
+      "required": "prod",
+      "secret": false,
+      "buildTime": true,
+      "format": "url-https",
+      "note": "Build-time; change requires rebuild",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_BRAND_NAME",
+      "required": "prod",
+      "secret": false,
+      "buildTime": true,
+      "format": "text",
+      "note": "Public brand display name",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_SITE_INDEXABLE",
+      "required": "prod",
+      "secret": false,
+      "buildTime": true,
+      "format": "bool-string",
+      "note": "Must be false before go-live (PHX-007)",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_MEDIA_FOLDER_PREFIX",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "text",
+      "note": "Cloudinary/media folder prefix; default site",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_GA4_ID",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "ga4",
+      "note": "GA4 measurement id",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_GOOGLE_ADS_ID",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "ads",
+      "note": "Google Ads AW- id",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "text",
+      "note": "Search Console verification token",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_CONTACT_WHATSAPP",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "digits",
+      "note": "WhatsApp digits only",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_CONTACT_TELEGRAM",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "telegram",
+      "note": "Telegram handle or t.me path",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_CONTACT_PHONE",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "digits",
+      "note": "Public phone digits",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NEXT_PUBLIC_CONTACT_EMAIL",
+      "required": "optional",
+      "secret": false,
+      "buildTime": true,
+      "format": "email",
+      "note": "Public contact email",
+      "setBy": "cursor"
+    },
+    {
+      "name": "CLOUDINARY_CLOUD_NAME",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Only when MEDIA_PROVIDER=cloudinary",
+      "setBy": "cursor"
+    },
+    {
+      "name": "CLOUDINARY_API_KEY",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Only when MEDIA_PROVIDER=cloudinary",
+      "setBy": "cursor"
+    },
+    {
+      "name": "CLOUDINARY_API_SECRET",
+      "required": "optional",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "Owner paste; only when using Cloudinary",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "BACKUP_ENC_KEY",
+      "required": "optional",
+      "secret": true,
+      "buildTime": false,
+      "format": "hex64",
+      "note": "64 hex chars for offsite backup encryption",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "BACKUP_EXPECTED_DB",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Expected DB name guard for backup scripts",
+      "setBy": "cursor"
+    },
+    {
+      "name": "BACKUP_CLOUD_FOLDER",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Cloudinary folder for backup blobs",
+      "setBy": "cursor"
+    },
+    {
+      "name": "PHX_BOOTSTRAP_APPLY",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Must be 1 only when intentionally applying bootstrap",
+      "setBy": "cursor"
+    },
+    {
+      "name": "PHX_EXPECTED_DB_NAME",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Must equal DB_NAME for bootstrap --apply",
+      "setBy": "cursor"
+    },
+    {
+      "name": "PHX_BOOTSTRAP_SUMMARY_PATH",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Optional summary output path for bootstrap",
+      "setBy": "cursor"
+    },
+    {
+      "name": "OPENAI_API_KEY",
+      "required": "optional",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "SEO AI optional",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "OPENAI_SEO_MODEL",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Optional OpenAI model id",
+      "setBy": "cursor"
+    },
+    {
+      "name": "GEMINI_API_KEY",
+      "required": "optional",
+      "secret": true,
+      "buildTime": false,
+      "format": "text",
+      "note": "SEO AI optional",
+      "setBy": "owner-paste"
+    },
+    {
+      "name": "GEMINI_SEO_MODEL",
+      "required": "optional",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "Optional Gemini model id",
+      "setBy": "cursor"
+    },
+    {
+      "name": "NODE_ENV",
+      "required": "prod",
+      "secret": false,
+      "buildTime": false,
+      "format": "text",
+      "note": "production on Hostinger",
+      "setBy": "cursor"
+    }
+  ]
+}
