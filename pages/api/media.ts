@@ -55,7 +55,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(304).end();
   }
   const ims = req.headers["if-modified-since"];
-  if (ims && Date.parse(String(ims)) >= Math.floor(stat.mtimeMs)) {
+  // Compare at second precision (IMS / Last-Modified are second-resolution).
+  if (ims && Date.parse(String(ims)) >= Math.floor(stat.mtimeMs / 1000) * 1000) {
     return res.status(304).end();
   }
 

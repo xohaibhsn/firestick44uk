@@ -359,9 +359,11 @@ export function resolvePublicMediaAbsolutePath(
   const abs = path.resolve(storageRoot, "public", cleaned);
   const publicRoot = path.resolve(storageRoot, "public");
   if (!isPathInside(publicRoot, abs)) return null;
-  // Never allow private tree via this resolver
+  // Never allow private tree via this resolver (relative to storage root only —
+  // do not substring-match "private" on the absolute path; MEDIA_STORAGE_DIR
+  // itself may legitimately contain a "private" path segment).
   const privateRoot = path.resolve(storageRoot, "private");
-  if (isPathInside(privateRoot, abs) || abs.toLowerCase().includes(`${path.sep}private${path.sep}`)) {
+  if (isPathInside(privateRoot, abs)) {
     return null;
   }
   return abs;

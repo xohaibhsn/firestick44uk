@@ -14,6 +14,11 @@ export const HOME_NAV_OFFSET_PX = 80;
 /** Reserved announcement-bar height (SSR + client; avoids CLS). */
 export const HOME_PROMO_BAR_HEIGHT_PX = 44;
 
+/** Pre-mount countdown placeholder (SSR + first client paint; avoids #418). */
+const COUNTDOWN_PLACEHOLDER = "--:--:--";
+/** Fits longest compact label "9d 23:59:59" under tabular-nums. */
+const COUNTDOWN_PILL_MIN_CH = "11ch";
+
 const PROMO_STYLE_TOKENS = {
   classic: {
     barBg: "#4C1D95",
@@ -45,6 +50,7 @@ const PROMO_STYLE_TOKENS = {
  * Slim home announcement bar. Text/CTA/href/endsAt come from SSR props only (no network).
  * Whole bar is one link; compact Nd HH:MM:SS countdown via shared ticker (not PDP boxes).
  * Sits fixed directly below the navbar; hides client-side when countdown hits 0.
+ * Mounted gate: SSR + first client render share the placeholder pill (no #418).
  */
 export default function SeasonalHomePromoStrip({
   text,
@@ -62,16 +68,26 @@ export default function SeasonalHomePromoStrip({
   onEnded?: () => void;
   promoStyle?: SeasonalPromoStyle;
 }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const style = normalizeSeasonalPromoStyle(promoStyle);
   const tokens = PROMO_STYLE_TOKENS[style];
   const endMs = endsAt ? parseUtcSqlToMs(endsAt) : null;
   const ticking = endMs != null;
   const nowMs = useSharedSecondTicker(ticking);
-  const remainingSec =
-    ticking && endMs != null ? Math.floor((endMs - nowMs) / 1000) : null;
-  const ended = remainingSec != null && remainingSec <= 0;
   const endedNotified = useRef(false);
   const [hidden, setHidden] = useState(false);
+
+  const remainingSec =
+    mounted && ticking && endMs != null
+      ? Math.floor((endMs - nowMs) / 1000)
+      : null;
+  const ended = mounted && remainingSec != null && remainingSec <= 0;
+  const compact =
+    mounted && remainingSec != null
+      ? formatSeasonalCompactHms(remainingSec)
+      : null;
 
   useEffect(() => {
     endedNotified.current = false;
@@ -79,17 +95,17 @@ export default function SeasonalHomePromoStrip({
   }, [endsAt]);
 
   useEffect(() => {
-    if (!ended || endedNotified.current) return;
+    if (!mounted || !ended || endedNotified.current) return;
     endedNotified.current = true;
     setHidden(true);
     onEnded?.();
-  }, [ended, onEnded]);
+  }, [mounted, ended, onEnded]);
 
-  if (hidden || ended) return null;
+  // Hide only after mount so SSR and first client paint stay identical.
+  if (mounted && (hidden || ended)) return null;
 
-  const compact =
-    remainingSec == null ? "" : formatSeasonalCompactHms(remainingSec);
   const ariaLabel = `${text} — opens offer`;
+  const countdownText = compact ?? COUNTDOWN_PLACEHOLDER;
 
   return (
     <a
@@ -160,7 +176,7 @@ export default function SeasonalHomePromoStrip({
       >
         <span aria-hidden="true">🔥 </span>
         {text}
-        {compact ? (
+        {ticking ? (
           <>
             {" · ends in "}
             <span
@@ -177,9 +193,11 @@ export default function SeasonalHomePromoStrip({
                 fontVariantNumeric: "tabular-nums",
                 letterSpacing: "0.01em",
                 whiteSpace: "nowrap",
+                minWidth: COUNTDOWN_PILL_MIN_CH,
+                textAlign: "center",
               }}
             >
-              {compact}
+              {countdownText}
             </span>
           </>
         ) : null}

@@ -400,26 +400,42 @@ console.log("phx-019-tests");
     }
     ok("reject_disallowed_ext", bad && bad.status === 400);
 
-    // atomic failure cleans tmp — force rename failure by writing to invalid dest via monkey
+    // atomic failure cleans tmp — stub fs.renameSync so atomicWriteFile's catch path runs
     {
       const dir = path.join(outside, "public", "general");
-      const tmpName = `.tmp-failtest-${Date.now()}`;
-      const tmpPath = path.join(dir, tmpName);
-      fs.writeFileSync(tmpPath, Buffer.from("x"));
-      // Simulate cleanup path: unlink after failed rename
+      const beforeTmp = new Set(
+        fs.readdirSync(dir).filter((f) => f.startsWith(".tmp-"))
+      );
+      const origRename = fs.renameSync;
+      let renameHits = 0;
+      fs.renameSync = function (...args) {
+        renameHits++;
+        throw new Error("phx019_forced_rename_failure");
+      };
+      let atomicErr = null;
       try {
-        fs.renameSync(tmpPath, path.join(dir, "..", "..", "..", "nope-out-of-tree"));
-      } catch {
-        try {
-          if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-        } catch {
-          /* ignore */
-        }
+        storage.savePublicMediaFile({
+          bucket: "general",
+          ext: "png",
+          buffer: TINY_PNG,
+          root: outside,
+        });
+      } catch (e) {
+        atomicErr = e;
+      } finally {
+        fs.renameSync = origRename;
       }
+      const afterTmp = fs.readdirSync(dir).filter((f) => f.startsWith(".tmp-"));
+      const leaked = afterTmp.filter((f) => !beforeTmp.has(f));
       ok(
         "atomic_failure_cleans_tmp",
-        !fs.existsSync(tmpPath),
-        fs.existsSync(tmpPath) ? "tmp remains" : "cleaned"
+        renameHits >= 1 && leaked.length === 0,
+        leaked.length ? `tmp remains: ${leaked.join(",")}` : `renameHits=${renameHits}`
+      );
+      ok(
+        "atomic_failure_propagates",
+        !!atomicErr && /phx019_forced_rename_failure/.test(String(atomicErr.message || atomicErr)),
+        atomicErr ? String(atomicErr.message || atomicErr) : "no throw"
       );
     }
 

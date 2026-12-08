@@ -5,7 +5,7 @@
 Run with Node **20.20.2**:
 
 1. Every `scripts/phase-*-tests.js` **except** anything under `scripts/legacy-f4uk/`
-2. Every `scripts/phx-*-tests.js` (includes `phx-014-tests.js`, `phx-016-tests.js`, `phx-017-tests.js`, `phx-018-tests.js`, …)
+2. Every `scripts/phx-*-tests.js` (includes `phx-010-tests.js`, `phx-014-tests.js`, `phx-016-tests.js`, `phx-017-tests.js`, `phx-018-tests.js`, `phx-019-tests.js`, `phx-020-tests.js`, …)
 3. Every `scripts/phx-salvage/phx-salv-*-tests.js` (PHX-014/017 behavioural salvage; dynamic `GAP` / `FAIL stale_gap`)
 
 Example (PowerShell):

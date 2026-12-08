@@ -237,70 +237,30 @@ ok(
   !!sumJsxNow && !!sumJsxBase && sumJsxNow === sumJsxBase
 );
 
-// ── Diff limited to approved files ─────────────────────────────────────────
-const nameOnly = spawnSync(
+// ── Diff limited to approved files (scoped to PHX-016 landing commit) ─────
+// Later tasks may touch runtime (e.g. PHX-019/020) — do not accumulate allowlists.
+const PHX016 = "9e3c4261c3b6d36f6b298e1baddc638be5156eeb";
+const phx016Diff = spawnSync(
   "git",
-  ["diff", "--name-only", BASE, "--", "."],
+  ["diff", "--name-only", BASE, PHX016, "--", "."],
   { cwd: ROOT, encoding: "utf8" }
 );
-const status = spawnSync("git", ["status", "--porcelain"], {
-  cwd: ROOT,
-  encoding: "utf8",
-});
-const changed = new Set();
-for (const line of (nameOnly.stdout || "").split(/\r?\n/)) {
-  const t = line.trim();
-  if (t) changed.add(t.replace(/\\/g, "/"));
-}
-for (const line of (status.stdout || "").split(/\r?\n/)) {
-  const t = line.trim();
-  if (!t) continue;
-  const rel = t.replace(/^[A-Z?]{1,2}\s+/, "").replace(/\\/g, "/");
-  if (rel.includes(" -> ")) changed.add(rel.split(" -> ").pop());
-  else changed.add(rel);
-}
+const changed = new Set(
+  (phx016Diff.stdout || "")
+    .split(/\r?\n/)
+    .map((s) => s.trim().replace(/\\/g, "/"))
+    .filter(Boolean)
+);
 const allowed = new Set([
   "app/HomeClient.tsx",
   "scripts/phx-016-tests.js",
   "scripts/README-gates.md",
-  "scripts/phx-014-tests.js",
-  "scripts/phx-017-tests.js",
-  "scripts/phx-018-tests.js",
-  "scripts/phx-019-tests.js",
-  "package.json",
-  "package-lock.json",
-  // PHX-019 local media storage (subsequent task; keep cumulative gate green)
-  ".gitignore",
-  "lib/mediaLibrary.ts",
-  "lib/mediaProvider.ts",
-  "lib/mediaStorage.ts",
-  "lib/receiptPathPolicy.ts",
-  "next.config.ts",
-  "pages/api/admin-receipt.ts",
-  "pages/api/media.ts",
-  "pages/api/upload.ts",
-  "pages/api/upload-favicon.ts",
-  "pages/api/upload-receipt.ts",
-  "scripts/migrate-media-library.js",
-  "scripts/phase-checkout-contact-69-tests.js",
-  "scripts/phase-multi-107-tests.js",
-  "scripts/phase-multi-108-tests.js",
-  "scripts/phase-multi-109-tests.js",
-  "scripts/phase-multi-91-tests.js",
-  "scripts/phase-pay-cms-66-tests.js",
-  "scripts/phase-vat-fix-84-tests.js",
-  "scripts/phase11-favicon-security-tests.js",
 ]);
-const unexpected = [...changed].filter(
-  (f) =>
-    !allowed.has(f) &&
-    !f.startsWith("scripts/phx-salvage/") &&
-    !f.startsWith("tools/phx-salvage-gen/")
-);
+const unexpected = [...changed].filter((f) => !allowed.has(f));
 ok(
   "diff limited to approved files (HomeClient + phx-016-tests [+ gates README])",
   unexpected.length === 0,
-  unexpected.length ? unexpected.join(", ") : [...changed].join(", ") || "(clean vs staged)"
+  unexpected.length ? unexpected.join(", ") : [...changed].join(", ") || "(clean landing)"
 );
 
 ok(
