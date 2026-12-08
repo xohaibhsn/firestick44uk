@@ -3,6 +3,7 @@
  * PHX-021 — generate ADMIN_PASSWORD_HASH (bcrypt cost 12).
  * NEVER prints the hash. Copies to clipboard via clip.exe stdin only, then clears.
  */
+/* eslint-disable @typescript-eslint/no-require-imports */
 "use strict";
 
 const { spawn } = require("child_process");
@@ -122,10 +123,6 @@ function promptHidden(question) {
     }
     stdin.on("data", onData);
   });
-}
-
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
 }
 
 async function clearClipboardSoon(spawner) {

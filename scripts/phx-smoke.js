@@ -12,8 +12,6 @@ const path = require("path");
 const http = require("http");
 const https = require("https");
 
-const ROOT = path.resolve(__dirname, "..");
-
 const EXPECTED_HEADERS = [
   "x-content-type-options",
   "referrer-policy",

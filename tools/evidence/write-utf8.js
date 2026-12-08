@@ -3,6 +3,7 @@
  * PHX-021 — write stdin to <outFile> as UTF-8 WITHOUT BOM.
  * Usage:  cmd 2>&1 | node tools/evidence/write-utf8.js out.log
  */
+/* eslint-disable @typescript-eslint/no-require-imports */
 "use strict";
 
 const fs = require("fs");

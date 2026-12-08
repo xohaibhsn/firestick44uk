@@ -4,6 +4,7 @@
  * Usage: node tools/evidence/check-encoding.js <dir>
  * Exit 1 if any matching file is found.
  */
+/* eslint-disable @typescript-eslint/no-require-imports */
 "use strict";
 
 const fs = require("fs");
